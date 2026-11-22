@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.20. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.21. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,13 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.21 (11/22/2026)
+- **Vehicle checks count primary ambulances from the schedule.** The main percent is the units with a crew posted today (M51, M52, M54, and M53 in summer), one ambulance each, so three units on the schedule means three rigs for 100% from the start of the day. It no longer changes as crews sign in. Each unit's rig is the first rig its crew checks, then a rig claimed for it, then its usual primary (shown as expected). A rig counts at 75% or more, same as Fleet Health
+- Each station shows its own primary count (for example Station 51: M51 on 25A and M54 on 19, 1 of 2)
+- **Second number: all ambulances in service** (primaries plus spares like 14 and 18), since every ambulance gets a daily check. Spares show as "Spare · daily check"
+- "Also due today" now comes from the Checker's own rotation on the Worker (for example SAR 51 on Sunday) and shows Checked when done
+- Desk card, Today tile, Wall slide and the Today summary line all use the new count
 
 ### v3.20 (11/19/2026)
 - **FD13 required checks match FD13 Apparatus Check 1.6.2.** Shifts A, B, C repeat every day (11/18/2026 is A shift; A green, B blue, C red). Each day has three required checks at 33% each: Engine 51 and Squad 51 (mandatory daily) and the shift rig (Water Tender 51 on A, Engine 52 on B, Water Tender 52 on C). A check counts when a Pre Shift check was submitted for that rig that day

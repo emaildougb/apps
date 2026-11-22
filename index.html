@@ -685,7 +685,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.20';
+var HUB_VERSION = '3.21';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1224,21 +1224,38 @@ function rigState(r) {
   if (c && c.pct > 0) return { key: 'part', tag: 'In progress ' + c.pct + '%', cls: 'warn', detail: c.byName || '' };
   return { key: 'due', tag: 'Not yet', cls: 'warn', detail: 'Due by 11:00' };
 }
+/* 3.21 (Doug 11/22): the main percent is primary ambulances, and the count comes from the SCHEDULE, not from who has
+   signed in yet. Every unit with a crew posted today (M51, M52, M54, M53 in summer) needs its ambulance checked, so three
+   units on the schedule means three rigs for 100%, from 07:30 on. Each unit's rig is the first rig its crew checks, then
+   a rig claimed for it, then its usual primary (crewRigs). A rig counts at 75% or more, same as Fleet Health.
+   Second number: every ambulance in service (primaries plus spares like 14 and 18), because all of them get a daily check. */
 function fleetSummary() {
-  var rigs = (FLEET.data && FLEET.data.rigs) || [], byRig = {}, cr = crewRigs();
-  Object.keys(cr).forEach(function(c){ if (!cr[c].last) byRig[cr[c].rig.rig] = c; });
-  var hasMap = Object.keys(byRig).length > 0;
+  var rigs = (FLEET.data && FLEET.data.rigs) || [], cr = crewRigs(), byRig = {};
+  var crews = (HUB && HUB.crews && HUB.crews[HUB.day]) || {}, info = (HUB && HUB.crewInfo) || {};
+  Object.keys(cr).forEach(function(c){ byRig[cr[c].rig.rig] = c; });
   var rows = rigs.map(function(r){
-    var s = rigState(r), crew = hasMap ? byRig[r.rig] : (r.claim && r.claim.crew);
-    var tagLine = crew ? crew + ' today' : (r.oos ? '' : 'Spare');
-    return { rig: rigLabel(r.rig), station: String(r.station || ''), state: s, line: [tagLine, s.detail].filter(Boolean).join(' · ') };
+    var s = rigState(r), crew = byRig[r.rig] || '', exp = crew && cr[crew].last;
+    var tagLine = crew ? crew + ' today' + (exp ? ' (expected)' : '') : (r.oos ? '' : 'Spare · daily check');
+    return { rig: rigLabel(r.rig), id: r.rig, station: String(r.station || ''), state: s, crew: crew, primary: !!crew, line: [tagLine, s.detail].filter(Boolean).join(' · ') };
   });
-  /* 3.9: the percent counts only rigs a crew is on today. Out of service rigs and spares don't count. */
-  rows.forEach(function(x, i){ x.crew = hasMap ? !!byRig[rigs[i].rig] : !!(rigs[i].claim && rigs[i].claim.crew); });
-  var inSvc = rows.filter(function(x){ return x.state.key !== 'oos' && x.crew; });
-  if (!inSvc.length) inSvc = rows.filter(function(x){ return x.state.key !== 'oos'; });
-  var done = inSvc.filter(function(x){ return x.state.key === 'ok'; }).length;
-  return { rows: rows, total: inSvc.length, done: done, pct: inSvc.length ? Math.round(done / inSvc.length * 100) : 0 };
+  var units = CALLS.filter(function(c){ return crews[c] && crews[c].length; }).map(function(c){
+    var a = cr[c], row = a ? rows.filter(function(x){ return x.id === a.rig.rig; })[0] : null;
+    var st = String((row && row.station) || (a && a.rig.station) || (info[c] && info[c].station) || '51');
+    return { call: c, rig: a ? rigLabel(a.rig.rig) : '', station: st, done: !!(row && row.state.key === 'ok') };
+  });
+  var done = units.filter(function(u){ return u.done; }).length, total = units.length;
+  var stations = {};
+  units.forEach(function(u){ var x = stations[u.station] = stations[u.station] || { done: 0, total: 0 }; x.total++; if (u.done) x.done++; });
+  var all = rows.filter(function(x){ return x.state.key !== 'oos'; }), allDone = all.filter(function(x){ return x.state.key === 'ok'; }).length;
+  rows.sort(function(a, b){ return (b.primary ? 1 : 0) - (a.primary ? 1 : 0); });
+  return { rows: rows, units: units, stations: stations, total: total, done: done, pct: total ? Math.round(done / total * 100) : 0,
+    allTotal: all.length, allDone: allDone, allPct: all.length ? Math.round(allDone / all.length * 100) : 0 };
+}
+/* 3.21: the other units due today come from the Worker's rotation (fleet.due), not a list in this page */
+function dueOthers() {
+  var d = (FLEET.data && FLEET.data.due) || null;
+  if (d) return d.map(function(x){ return { name: x.rig, done: !!(x.check && x.check.pct >= 75) }; });
+  return (RIG_DAYS[DAYS[dutyDate().getDay()]] || []).map(function(n){ return { name: n, done: false }; });
 }
 function gaugeColor(pct) { return pct === 100 ? 'var(--good)' : pct >= 75 ? 'var(--warn)' : 'var(--bad)'; }
 function ring(size, stroke, pct, color) {
@@ -1250,8 +1267,8 @@ function ring(size, stroke, pct, color) {
 function rowHtml(x) { return '<div class="row"><div class="grow"><b>' + esc(x.rig) + '</b><div class="sub">' + esc(x.line) + '</div></div><span class="tag ' + x.state.cls + '">' + esc(x.state.tag) + '</span></div>'; }
 function renderChecksDesk() {
   if (isFire()) { renderFireChecks(); return; }   /* 3.18 */
-  var body = $('checks-body'), day = DAYS[dutyDate().getDay()], extra = RIG_DAYS[day] || [];
-  var extraHtml = extra.length ? '<p class="stn">Also due today, ' + day + '</p>' + extra.map(function(u){ return '<div class="row"><div class="grow"><b>' + esc(u) + '</b><div class="sub">Weekly check</div></div><span class="tag dim">Due today</span></div>'; }).join('') : '';
+  var body = $('checks-body'), day = DAYS[dutyDate().getDay()], extra = dueOthers();
+  var extraHtml = extra.length ? '<p class="stn">Also due today, ' + day + '</p>' + extra.map(function(u){ return '<div class="row"><div class="grow"><b>' + esc(u.name) + '</b><div class="sub">Weekly check</div></div><span class="tag ' + (u.done ? 'good' : 'dim') + '">' + (u.done ? 'Checked' : 'Due today') + '</span></div>'; }).join('') : '';
   if (!FLEET.data) {
     $('checks-meta').textContent = '';
     body.innerHTML = '<p class="empty">Live vehicle status isn’t connected to the Hub yet. Open the <a href="https://checks.northcountryems.org/">Apparatus Checker</a> to see today’s checks.</p>' + extraHtml;
@@ -1259,10 +1276,14 @@ function renderChecksDesk() {
   }
   var s = fleetSummary(), col = gaugeColor(s.pct);
   $('checks-meta').textContent = FLEET.err ? 'Reconnecting' : '';
-  var html = '<div class="gauge">' + ring(64, 7, s.pct, col) + '<div><div class="num">' + s.pct + '% <span class="lbl">' + s.done + ' of ' + s.total + ' in service checked</span></div><div class="lbl" style="color:' + col + '">' + (s.pct === 100 ? 'All done' : 'Due by 11:00') + '</div></div></div>';
+  var html = '<div class="gauge">' + ring(64, 7, s.pct, col) + '<div><div class="num">' + s.pct + '% <span class="lbl">' + s.done + ' of ' + s.total + ' primary ambulances checked</span></div>' +
+    '<div class="lbl">' + s.total + (s.total === 1 ? ' unit' : ' units') + ' on today’s schedule: ' + esc(s.units.map(function(u){ return u.call + (u.rig ? ' (' + u.rig + ')' : ''); }).join(', ')) + '</div>' +
+    '<div class="lbl">All ambulances in service: ' + s.allDone + ' of ' + s.allTotal + ' (' + s.allPct + '%)</div>' +
+    '<div class="lbl" style="color:' + col + '">' + (s.pct === 100 ? 'Primaries done' : 'Due by 11:00') + '</div></div></div>';
   ['51', '52'].forEach(function(st){
     var rows = s.rows.filter(function(x){ return x.station === st; }); if (!rows.length) return;
-    html += '<p class="stn">Station ' + st + '</p>' + rows.map(rowHtml).join('');
+    var sp = s.stations[st];
+    html += '<p class="stn">Station ' + st + (sp ? ' · ' + sp.done + ' of ' + sp.total + ' primary' : '') + '</p>' + rows.map(rowHtml).join('');
   });
   var other = s.rows.filter(function(x){ return x.station !== '51' && x.station !== '52'; });
   if (other.length) html += '<p class="stn">Other</p>' + other.map(rowHtml).join('');
@@ -1416,7 +1437,7 @@ function renderAll() {
 function checksLine() {
   if (isFire() || !FLEET.data) return '';
   var s = fleetSummary(), left = s.total - s.done;
-  return left > 0 ? ' · ' + left + (left === 1 ? ' rig' : ' rigs') + ' still to check before 11:00' : (s.total ? ' · every rig in service is checked' : '');
+  return left > 0 ? ' · ' + left + (left === 1 ? ' primary ambulance' : ' primary ambulances') + ' still to check before 11:00' : (s.total ? ' · every primary ambulance is checked' : '');
 }
 function renderDeskHome() {
   /* Crews today: one card per unit, Station 51 on the left, Station 52 on the right */
@@ -1453,7 +1474,7 @@ function renderDeskHome() {
   else if (isFire()) veh = '<a class="stat" href="https://apparatus.fd13.org/" style="color:inherit;text-decoration:none">' + ring(52, 7, 0, '#3b1013') + '<div><div class="l">FD13 Apparatus Check</div><div class="v">\u2014</div><div class="w sub">' + (FCHK.err ? (FCHK.err === 'not connected yet' ? 'Not connected to the Hub yet' : 'Can\u2019t reach the checks right now') : 'Loading') + '</div></div></a>';
   else if (FLEET.data) {
     var s = fleetSummary(), col = gaugeColor(s.pct), left = s.total - s.done;
-    veh = '<div class="stat">' + ring(52, 7, s.pct, col) + '<div><div class="l">Vehicles checked today</div><div class="v">' + s.pct + '% · ' + s.done + ' of ' + s.total + '</div><div class="w" style="color:' + col + '">' + (left > 0 ? 'Watch: ' + left + ' due by 11:00' : 'All checked') + '</div></div></div>';
+    veh = '<div class="stat">' + ring(52, 7, s.pct, col) + '<div><div class="l">Primary ambulances checked</div><div class="v">' + s.pct + '% · ' + s.done + ' of ' + s.total + '</div><div class="w" style="color:' + col + '">' + (left > 0 ? 'Watch: ' + left + ' due by 11:00' : 'All primaries checked') + '</div><div class="w sub">All ambulances ' + s.allDone + ' of ' + s.allTotal + '</div></div></div>';
   } else veh = '<div class="stat">' + ring(52, 7, 0, '#2a2a2a') + '<div><div class="l">Vehicles checked today</div><div class="v">—</div><div class="w sub">Loading</div></div></div>';
   $('stats-body').innerHTML = veh +
     (isFire() ? '' : shiftsStat()) +
@@ -1632,20 +1653,21 @@ function wHead(title, sub, idx, n) {
     '<div class="w-notice' + (nt ? ' show' + (NOTICE.urgent ? ' urgent' : '') : '') + '"><b>' + (nt && NOTICE.urgent ? 'Urgent' : 'Notice') + '</b><span>' + (nt ? esc(NOTICE.message) : '') + '</span></div>';
 }
 function wallChecks(idx, n) {
-  var s = fleetSummary(), col = gaugeColor(s.pct), day = DAYS[dutyDate().getDay()], extra = RIG_DAYS[day] || [];
-  var notYet = s.rows.filter(function(x){ return x.state.key === 'due' || x.state.key === 'part'; }).length;
+  var s = fleetSummary(), col = gaugeColor(s.pct), day = DAYS[dutyDate().getDay()], extra = dueOthers().filter(function(u){ return !u.done; }).map(function(u){ return u.name; });
+  var notYet = s.total - s.done;
   var cols = ['51', '52'].map(function(st){
     var rows = s.rows.filter(function(x){ return x.station === st; }); if (!rows.length) return '';
-    return '<div style="min-width:0"><p class="w-faint">Station ' + st + '</p>' + rows.map(function(x){
+    var sp = s.stations[st];
+    return '<div style="min-width:0"><p class="w-faint">Station ' + st + (sp ? ' · ' + sp.done + ' of ' + sp.total + ' primary' : '') + '</p>' + rows.map(function(x){
       return '<div class="w-row"><div class="w-unit">' + esc(x.rig) + '</div><div style="flex:1;min-width:0"><span class="w-tag" style="background:var(--' + x.state.cls + '-bg);color:var(--' + x.state.cls + ')">' + esc(x.state.tag) + '</span><div class="w-detail">' + esc(x.line) + '</div></div></div>';
     }).join('') + '</div>';
   }).join('');
   var ex = extra.length ? '<div style="grid-column:1/-1;margin-top:24px"><p class="w-faint">Also due today, ' + day + '</p><div style="font-size:44px;font-weight:600">' + extra.map(esc).join(' · ') + '</div></div>' : '';
-  return wHead('Vehicle checks', notYet === 0 ? 'Every rig in service is checked' : notYet + (notYet === 1 ? ' rig' : ' rigs') + ' not checked yet', idx, n) +
+  return wHead('Vehicle checks', notYet === 0 ? 'Every primary ambulance is checked' : notYet + ' of ' + s.total + ' primary ambulances not checked yet', idx, n) +
     '<div style="display:grid;grid-template-columns:460px minmax(0,1fr);gap:24px;flex:1;min-height:0">' +
-    '<div class="w-panel" style="display:flex;flex-direction:column;align-items:center;gap:24px"><div class="w-label" style="align-self:flex-start">Checked today</div>' +
+    '<div class="w-panel" style="display:flex;flex-direction:column;align-items:center;gap:24px"><div class="w-label" style="align-self:flex-start">Primary ambulances</div>' +
     '<div style="position:relative;width:340px;height:340px">' + ring(340, 22, s.pct, col) + '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="w-big">' + s.pct + '<span style="font-size:48px;color:var(--muted)">%</span></div><div style="font-size:26px;color:' + col + '">' + (s.pct === 100 ? 'Good' : s.pct >= 75 ? 'Watch' : 'Needs attention') + '</div></div></div>' +
-    '<div style="font-size:30px">' + s.done + ' of ' + s.total + ' in service</div><div style="font-size:24px;color:var(--faint)">All due by 11:00</div></div>' +
+    '<div style="font-size:30px">' + s.done + ' of ' + s.total + ' on today’s schedule</div><div style="font-size:26px;color:var(--muted)">All ambulances ' + s.allDone + ' of ' + s.allTotal + ' (' + s.allPct + '%)</div><div style="font-size:24px;color:var(--faint)">All due by 11:00</div></div>' +
     '<div class="w-panel" style="padding:28px 40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;align-content:start">' + cols + ex + '</div></div>';
 }
 function wallDuties(idx, n) {
