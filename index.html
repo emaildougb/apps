@@ -710,7 +710,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.7';
+var HUB_VERSION = '3.22.8';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1076,7 +1076,8 @@ function fxWeekDays(day) {   /* Monday to Sunday holding day */
   for (var i = 0; i < 7; i++) out.push(new Date(mon + i * 864e5).toISOString().slice(0, 10));
   return out;
 }
-function fxPre(r) { return !!(r && (r.checksToday || []).some(function(c){ return /pre\s*shift/i.test(c.chk || ''); })); }
+/* 3.22.8 (11/24): the FD13 checker's Pre Shift tab may be named "Daily Check" (Mike's rename). Count both names, so old and new records match. */
+function fxPre(r) { return !!(r && (r.checksToday || []).some(function(c){ return /pre\s*shift|daily\s*check/i.test(c.chk || ''); })); }
 function fxRig(id) { return ((FCHK.data && FCHK.data.rigs) || []).filter(function(r){ return r.id === id; })[0] || null; }
 function fxName(id) { var r = fxRig(id); return r ? r.name : ({ eng51: 'Engine 51', sq51: 'Squad 51', wt51: 'Water Tender 51', eng52: 'Engine 52', wt52: 'Water Tender 52', eng50: 'Engine 50', brush51: 'Brush 51' })[id] || id; }
 function fxWeekDone(id) {
