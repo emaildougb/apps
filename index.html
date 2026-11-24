@@ -700,7 +700,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.3';
+var HUB_VERSION = '3.22.4';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1719,7 +1719,7 @@ var SZ_CORNUCOPIA = '<svg width="290" height="112" viewBox="0 0 150 58" style="p
   '<circle cx="118" cy="29" r="4" fill="#6b3a7a"/><circle cx="125" cy="27" r="4" fill="#6b3a7a"/><circle cx="121" cy="34" r="4" fill="#6b3a7a"/><circle cx="128" cy="33" r="4" fill="#6b3a7a"/>' +
   '<ellipse cx="142" cy="52" rx="7" ry="5" fill="#5f8a2e"/></svg>';
 /* bottom right: a simple turkey */
-var SZ_TURKEY = '<svg width="160" height="122" viewBox="0 0 84 64" style="position:absolute;right:10px;bottom:26px;opacity:.92;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
+var SZ_TURKEY = '<svg width="160" height="122" viewBox="0 0 84 64" style="position:absolute;right:4px;bottom:58px;opacity:.95;transform:scaleX(-1);filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
   ['#8f3b1b', '#c9862a', '#b4531f', '#d9a441', '#a8421a', '#c9862a', '#8f3b1b'].map(function(c, i){ var a = (-165 + i * 25) * Math.PI / 180, x = 38 + Math.cos(a) * 22, y = 40 + Math.sin(a) * 22;
     return '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="7" ry="13" fill="' + c + '" transform="rotate(' + (-75 + i * 25).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>'; }).join('') +
   '<ellipse cx="38" cy="44" rx="14" ry="13" fill="#6b4320"/><circle cx="52" cy="32" r="7" fill="#7a5030"/>' +
