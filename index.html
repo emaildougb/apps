@@ -700,7 +700,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.1';
+var HUB_VERSION = '3.22.2';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1690,6 +1690,16 @@ function szFallers(n, make, durA, durB) {
   }
   return h;
 }
+/* 3.22.2: Doug's photos (season/ folder, backgrounds cut out). leaf1 to leaf3 fall; the branch hangs at the top,
+   the leaf pile runs along the bottom, the cornucopia sits on it bottom left. */
+var SZ_LEAF_IMG = ['season/leaf1.webp', 'season/leaf2.webp', 'season/leaf3.webp'];
+function szLeafImg(i) {
+  var w = Math.round(szRand(38, 58));
+  return '<img src="' + SZ_LEAF_IMG[i % SZ_LEAF_IMG.length] + '" alt="" width="' + w + '" style="height:auto;opacity:' + szRand(.75, .95).toFixed(2) + ';animation-duration:' + szRand(2.5, 4.5).toFixed(1) + 's;--r0:' + Math.round(szRand(-70, -15)) + 'deg;--r1:' + Math.round(szRand(15, 70)) + 'deg">';
+}
+var SZ_FALL_SCENE = '<div style="position:absolute;left:0;right:0;bottom:0;height:92px;background:url(season/ground.webp) repeat-x left bottom/auto 92px"></div>' +
+  '<img src="season/branch.webp" alt="" style="position:absolute;top:0;left:50%;transform:translateX(-50%);height:170px;width:auto;opacity:.92;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)">' +
+  '<img src="season/cornucopia.webp" alt="" style="position:absolute;left:6px;bottom:28px;width:230px;height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7))">';
 function szLeaf(i) {
   var sz = Math.round(szRand(20, 32)), c = SZ_LEAF_COL[i % SZ_LEAF_COL.length], d = SZ_LEAF[i % 2];
   return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" style="opacity:' + szRand(.45, .7).toFixed(2) + ';animation-duration:' + szRand(2.5, 4.5).toFixed(1) + 's;--r0:' + Math.round(szRand(-60, -10)) + 'deg;--r1:' + Math.round(szRand(10, 60)) + 'deg"><path d="' + d + '" fill="' + c + '"/><path d="M12 6 V22" stroke="#5a2a10" stroke-width="1" opacity=".6"/></svg>';
@@ -1708,7 +1718,7 @@ var SZ_CORNUCOPIA = '<svg width="290" height="112" viewBox="0 0 150 58" style="p
   '<circle cx="118" cy="29" r="4" fill="#6b3a7a"/><circle cx="125" cy="27" r="4" fill="#6b3a7a"/><circle cx="121" cy="34" r="4" fill="#6b3a7a"/><circle cx="128" cy="33" r="4" fill="#6b3a7a"/>' +
   '<ellipse cx="142" cy="52" rx="7" ry="5" fill="#5f8a2e"/></svg>';
 /* bottom right: a simple turkey */
-var SZ_TURKEY = '<svg width="160" height="122" viewBox="0 0 84 64" style="position:absolute;right:10px;bottom:0;opacity:.92;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
+var SZ_TURKEY = '<svg width="160" height="122" viewBox="0 0 84 64" style="position:absolute;right:10px;bottom:26px;opacity:.92;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
   ['#8f3b1b', '#c9862a', '#b4531f', '#d9a441', '#a8421a', '#c9862a', '#8f3b1b'].map(function(c, i){ var a = (-165 + i * 25) * Math.PI / 180, x = 38 + Math.cos(a) * 22, y = 40 + Math.sin(a) * 22;
     return '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="7" ry="13" fill="' + c + '" transform="rotate(' + (-75 + i * 25).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>'; }).join('') +
   '<ellipse cx="38" cy="44" rx="14" ry="13" fill="#6b4320"/><circle cx="52" cy="32" r="7" fill="#7a5030"/>' +
@@ -1736,7 +1746,7 @@ function applySeason() {
   SEASON.cur = t;
   if (t === 'thanksgiving') {
     back.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,#c9862a 20%,#d9a441 50%,#c9862a 80%,transparent);opacity:.8"></div>';
-    front.innerHTML = szFallers(14, szLeaf, 18, 28) + SZ_CORNUCOPIA + SZ_TURKEY;
+    front.innerHTML = szFallers(14, szLeafImg, 18, 28) + SZ_FALL_SCENE + SZ_TURKEY;
   } else if (t === 'christmas') {
     back.innerHTML = '';
     front.innerHTML = szFallers(30, szFlake, 16, 26) + '<svg width="1920" height="60" viewBox="0 0 1920 60" style="position:absolute;left:0;top:0">' + szLights('left') + szLights('right') + '</svg>' + SZ_TREE;
