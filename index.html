@@ -700,7 +700,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.2';
+var HUB_VERSION = '3.22.3';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1698,7 +1698,8 @@ function szLeafImg(i) {
   return '<img src="' + SZ_LEAF_IMG[i % SZ_LEAF_IMG.length] + '" alt="" width="' + w + '" style="height:auto;opacity:' + szRand(.75, .95).toFixed(2) + ';animation-duration:' + szRand(2.5, 4.5).toFixed(1) + 's;--r0:' + Math.round(szRand(-70, -15)) + 'deg;--r1:' + Math.round(szRand(15, 70)) + 'deg">';
 }
 var SZ_FALL_SCENE = '<div style="position:absolute;left:0;right:0;bottom:0;height:92px;background:url(season/ground.webp) repeat-x left bottom/auto 92px"></div>' +
-  '<img src="season/branch.webp" alt="" style="position:absolute;top:0;left:50%;transform:translateX(-50%);height:170px;width:auto;opacity:.92;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)">' +
+  '<img src="season/branch.webp" alt="" style="position:absolute;top:0;left:0;height:150px;width:auto;opacity:.95;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%)">' +
+  '<img src="season/branch.webp" alt="" style="position:absolute;top:0;right:0;height:150px;width:auto;opacity:.95;transform:scaleX(-1);-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%)">' +
   '<img src="season/cornucopia.webp" alt="" style="position:absolute;left:6px;bottom:28px;width:230px;height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7))">';
 function szLeaf(i) {
   var sz = Math.round(szRand(20, 32)), c = SZ_LEAF_COL[i % SZ_LEAF_COL.length], d = SZ_LEAF[i % 2];

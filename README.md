@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.22.2. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.22.3. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.22.3 (11/24/2026)
+
+- Thanksgiving: Doug's branch now sits in the top left and top right corners (the right one mirrored), fading toward the middle, instead of one branch at top center. The title and clock stay readable.
 
 ### v3.22.2 (11/24/2026)
 - Thanksgiving uses Doug's photos (new `season/` folder, backgrounds cut out, WebP): three real oak leaves falling, a branch of fall leaves hanging at the top center, a leaf pile along the bottom, and the wicker cornucopia sitting on it bottom left. The turkey is still the drawn one. Christmas is unchanged until Doug sends pictures
