@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.22.6. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.22.7. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,11 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.22.7 (11/24/2026)
+
+- Training (Doug): the Wall slide is now **Training this week and next**, today through the Saturday after next, with a Next week divider (it used to show only the next 7 days, so near the end of a month it looked like only the rest of the month). The Desk and phone Training page has a new **Training this week and next** card at the top, and the phone list adds the next two weeks. Same on Station 51, Station 52 and FD13 (one shared training-events.json, no station filter).
+- Seasonal theme on Desk (Doug): a lighter version. Thanksgiving: small branches in the top corners, the leaf pile along the bottom, a small cornucopia and turkey. Christmas: the string lights across the top and a small tree. Nothing falls and nothing takes clicks. Phones stay plain. Same dates and same look on every station.
 
 ### v3.22.6 (11/24/2026)
 

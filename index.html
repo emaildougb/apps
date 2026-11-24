@@ -391,6 +391,10 @@ body.deskui.v-apps .app-btn .t { font-size: 15px; }
 .season { pointer-events: none; overflow: hidden; }
 #season-back { z-index: 0; }
 #season-front { z-index: 2; }
+/* 3.22.7 (Doug 11/24): a lighter version on Desk. Nothing falls, nothing takes clicks, kept off the sidebar links and buttons */
+#season-desk { position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; display: none; }
+body.deskui #season-desk.on { display: block; }
+body.deskui.sz-desk #app { padding-bottom: 64px; }
 .sz-fall { position: absolute; top: -60px; left: 0; will-change: transform; animation: szFall linear infinite; }
 .sz-fall > * { display: block; animation: szSway ease-in-out infinite alternate; }
 @keyframes szFall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--dx, 0px), 1160px, 0); } }
@@ -608,6 +612,11 @@ body.fire .ems-only { display: none !important; }
       <p class="map-credit">Radar NOAA. Wildfires NIFC. Helicopters from public ADS-B (adsb.lol). Cameras WSDOT. Map Esri, © OpenStreetMap contributors.</p>
     </section>
 
+    <section class="panel span-12" id="tc2-panel" data-tab="training" data-desk="training" aria-labelledby="h-tc2">
+      <div class="ph"><h2 id="h-tc2">Training this week and next</h2><span class="sub" id="tc2-sub"></span></div>
+      <div id="tc2-body"><p class="empty" style="margin:0">Loading…</p></div>
+    </section>
+
     <section class="panel span-12" id="pr-panel" data-tab="training" data-desk="training" aria-labelledby="h-pr">
       <div class="ph"><h2 id="h-pr">Weekly Protocol Review</h2><a class="sub" href="This%20Week%20in%20Training/" target="_blank" rel="noopener">Open the station screen page</a></div>
       <div id="pr-body"><p class="empty" style="margin:0">Loading…</p></div>
@@ -688,6 +697,7 @@ body.fire .ems-only { display: none !important; }
   </div>
 </div>
 
+<div id="season-desk" aria-hidden="true"></div>
 <!-- Wall: the station TV. Cycles on its own; moving the mouse or tapping shows Back to Desk -->
 <div id="wall" class="hide" aria-live="off">
   <div class="stage season" id="season-back" aria-hidden="true"></div>
@@ -700,7 +710,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.6';
+var HUB_VERSION = '3.22.7';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1736,9 +1746,25 @@ var SZ_TREE = '<svg width="150" height="129" viewBox="0 0 70 60" style="position
   '<path d="M35 0 L37 5 L42 5 L38 8 L40 13 L35 10 L30 13 L32 8 L28 5 L33 5 Z" fill="#ffd24b"/>' +
   ['24,36,#ff4b4b', '44,32,#4b9bff', '30,47,#ffd24b', '47,48,#ff8a3d', '36,22,#4bd16b', '40,41,#ff4b4b'].map(function(v, i){ var a = v.split(',');
     return '<circle class="sz-bulb" style="animation-delay:-' + (i * .6) + 's" cx="' + a[0] + '" cy="' + a[1] + '" r="2.6" fill="' + a[2] + '"/>'; }).join('') + '</svg>';
+var SZ_DESK_MASK = '-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%)';
+function applyDeskSeason(t) {
+  var el = $('season-desk'); if (!el) return;
+  var h = '';
+  if (t === 'thanksgiving') h = '<div style="position:absolute;left:0;right:0;bottom:0;height:44px;background:url(season/ground.webp) repeat-x left bottom/auto 44px"></div>' +
+    '<img src="season/branch.webp" alt="" style="position:absolute;top:0;left:0;height:54px;width:auto;opacity:.75;' + SZ_DESK_MASK + '">' +
+    '<img src="season/branch.webp" alt="" style="position:absolute;top:0;right:0;height:40px;width:auto;opacity:.7;transform:scaleX(-1);' + SZ_DESK_MASK + '">' +
+    '<img src="season/cornucopia.webp" alt="" style="position:absolute;left:4px;bottom:16px;width:120px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">' +
+    '<img src="season/turkey.webp" alt="" style="position:absolute;right:8px;bottom:22px;height:84px;width:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">';
+  else if (t === 'christmas') h = '<svg viewBox="0 0 1920 60" preserveAspectRatio="xMidYMin meet" style="position:absolute;left:0;top:0;width:100%;height:auto">' + szLights('left') + szLights('right') + '</svg>' +
+    '<div style="position:absolute;right:0;bottom:0;width:0;height:0;transform:scale(.6);transform-origin:100% 100%">' + SZ_TREE + '</div>';
+  el.innerHTML = h; el.classList.toggle('on', !!h); document.body.classList.toggle('sz-desk', !!h && t === 'thanksgiving');
+}
 function applySeason() {
   var t = MODE === 'wall' ? seasonNow() : '', back = $('season-back'), front = $('season-front');
-  if (!back || t === SEASON.cur) return;
+  var dt = MODE === 'desk' ? seasonNow() : '';
+  if (!back || (t === SEASON.cur && dt === SEASON.desk)) return;
+  if (dt !== SEASON.desk) { SEASON.desk = dt; applyDeskSeason(dt); }
+  if (t === SEASON.cur) return;
   SEASON.cur = t;
   if (t === 'thanksgiving') {
     back.innerHTML = '';
@@ -1826,10 +1852,14 @@ function wallFireToday(idx, n) {
         u.seats.map(function(s){ return '<div><div style="font-size:' + (many ? 24 : 28) + 'px;color:var(--faint)">' + esc(s.label) + '</div><div style="font-size:' + (many ? 38 : 50) + 'px;font-weight:500;line-height:1.1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(s.names) + '</div></div>'; }).join('') + '</div>';
     }).join('') + '</div>';
 }
-/* 3.12: this week in training on the Wall (today plus 6 days, from training-events.json). Skipped when the week is empty */
+/* 3.12: this week in training on the Wall, from training-events.json.
+   3.22.7 (Doug 11/24): always this week and next week (today through the Saturday after next), the same on every station */
+function trainingEnd() { var t = tcToday(), dow = new Date(t + 'T12:00:00').getDay(); return 6 - dow + 7; }
+function trainingEndYmd() { var x = new Date(tcToday() + 'T12:00:00'); x.setDate(x.getDate() + trainingEnd()); return tcYmd(x); }
+function trainingNextSun() { var t = tcToday(), dow = new Date(t + 'T12:00:00').getDay(); return 7 - dow; }
 function training7() {
-  var today = tcToday(), out = {};
-  tcVisible().forEach(function(o){ var d = ymdDiff(today, o.on); if (d != null && d >= 0 && d <= 6) (out[o.on] = out[o.on] || []).push(o); });
+  var today = tcToday(), out = {}, end = trainingEnd();
+  tcVisible().forEach(function(o){ var d = ymdDiff(today, o.on); if (d != null && d >= 0 && d <= end) (out[o.on] = out[o.on] || []).push(o); });
   return Object.keys(out).sort().map(function(k){ return { date: k, evs: out[k] }; });
 }
 /* 3.12.2: when the week is empty, show what's next instead of skipping the slide (Doug 11/16) */
@@ -1843,10 +1873,11 @@ function trainingNext(max) {
   return out;
 }
 function wallTraining(idx, n) {
-  var days = training7(), budget = hasNotice() ? 7 : 8, shown = [], used = 0, left = 0;
+  var days = training7(), budget = hasNotice() ? 7 : 8, shown = [], used = 0, left = 0, today = tcToday(), sun = trainingNextSun(), split = false;
+  if (days.some(function(d){ return ymdDiff(today, d.date) < sun; }) && days.some(function(d){ return ymdDiff(today, d.date) >= sun; })) { split = true; budget -= 1; }
   if (!days.length) {
     var nx = trainingNext(hasNotice() ? 4 : 5);
-    return wHead('This week in training', 'Nothing on the training calendar this week', idx, n) +
+    return wHead('Training this week and next', 'Nothing on the training calendar for the next two weeks', idx, n) +
       '<div class="w-panel" style="padding:8px 48px;flex:1;min-height:0;overflow:hidden"><div class="w-label" style="padding:18px 0 4px">Coming up</div>' + (nx.length ? nx.map(function(o){
         var t = tcType(o.e.type), l = ymdLabel(o.on), when = o.e.date ? l.day + ' ' + l.date : l.date + ' to ' + ymdLabel(o.e.end || o.e.start).date;
         return '<div class="w-row" style="min-height:0;padding:16px 0"><div style="width:400px;flex:none;font-size:40px;font-weight:600;white-space:nowrap">' + esc(when) + '</div>' +
@@ -1861,17 +1892,18 @@ function wallTraining(idx, n) {
     var evs = d.evs.slice(0, room); used += evs.length; left += d.evs.length - evs.length;
     shown.push({ date: d.date, evs: evs });
   });
-  return wHead('This week in training', 'Next 7 days · full calendar on the Hub, Training calendar', idx, n) +
+  var wk = function(d){ return ymdDiff(today, d.date) >= sun; }, firstNext = shown.filter(wk)[0];
+  return wHead('Training this week and next', 'Today through ' + ymdLabel(trainingEndYmd()).day + ' ' + ymdLabel(trainingEndYmd()).date + ' · full calendar on the Hub, Training calendar', idx, n) +
     '<div class="w-panel" style="padding:8px 48px;flex:1;min-height:0;overflow:hidden">' + shown.map(function(d){
       var l = ymdLabel(d.date);
-      return '<div class="w-row" style="min-height:0;padding:16px 0;align-items:flex-start"><div style="width:400px;flex:none;display:flex;align-items:baseline;gap:16px;white-space:nowrap"><span style="font-size:44px;font-weight:600">' + esc(whenWord(d)) + '</span><span style="font-size:28px;color:var(--muted)">' + esc(l.date) + '</span></div>' +
+      return (split && d === firstNext ? '<div class="w-label" style="padding:18px 0 2px;color:var(--muted)">Next week</div>' : '') + '<div class="w-row" style="min-height:0;padding:16px 0;align-items:flex-start"><div style="width:400px;flex:none;display:flex;align-items:baseline;gap:16px;white-space:nowrap"><span style="font-size:44px;font-weight:600">' + esc(whenWord(d)) + '</span><span style="font-size:28px;color:var(--muted)">' + esc(l.date) + '</span></div>' +
         '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">' + d.evs.map(function(o){
           var t = tcType(o.e.type);
           return '<div style="display:flex;align-items:center;gap:22px;min-width:0"><span class="w-tag" style="flex:none;background:' + esc(t.bg) + ';color:' + esc(t.text) + '">' + esc(t.label) + '</span>' +
             '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-size:42px;font-weight:600">' + esc(String(o.e.title).replace(/\s*\(.*\)\s*$/, '')) + '</span>' +
             (o.e.time ? '<span style="font-size:30px;color:var(--muted)"> &nbsp;' + esc(o.e.time) + '</span>' : '') + '</div></div>';
         }).join('') + '</div></div>';
-    }).join('') + (left ? '<div style="font-size:30px;color:var(--muted);padding-top:16px">And ' + left + ' more this week on the Hub</div>' : '') + '</div>';
+    }).join('') + (left ? '<div style="font-size:30px;color:var(--muted);padding-top:16px">And ' + left + ' more in the next two weeks on the Hub</div>' : '') + '</div>';
 }
 /* 3.17: Weekly Protocol Review (Doug 11/18). Data lives in "This Week in Training/week.json", the same file the station screen page reads.
    Shows on the Wall right after This week in training (every station, FD13 too) and on the Desk/phone Training page. */
@@ -2159,8 +2191,19 @@ function renderTraining() {
       (evs.length > 3 ? '<span class="tc-more">+' + (evs.length - 3) + ' more</span>' : '') + '</button>');
   }
   $('tc-grid').innerHTML = g.join('');
+  /* 3.22.7 (Doug 11/24): this week and next week at the top, every station the same */
+  var t2end = trainingEndYmd(), t2sun = trainingNextSun(), t2 = Object.keys(byDay).filter(function(k){ return k >= today && k <= t2end; }).sort();
+  $('tc2-sub').textContent = 'Today through ' + ymdLabel(t2end).day + ' ' + ymdLabel(t2end).date;
+  var t2row = function(k){ return byDay[k].map(function(o){ var t = tcType(o.e.type);
+      return '<div class="tc-up"><span class="dot" style="background:' + esc(t.bg) + '"></span><span style="width:120px;flex:none;color:var(--muted)">' + esc(tcFmt(k, { weekday: 'short', month: 'short', day: 'numeric' })) + (k === today ? ' · Today' : '') + '</span><span><b>' + esc(o.e.title) + '</b>' + (o.e.time ? ' <span style="color:var(--muted)">' + esc(o.e.time) + '</span>' : '') + '</span></div>'; }).join(''); };
+  var w1 = t2.filter(function(k){ return ymdDiff(today, k) < t2sun; }), w2 = t2.filter(function(k){ return ymdDiff(today, k) >= t2sun; });
+  $('tc2-body').innerHTML = TC.err ? '<p class="empty" style="margin:0">' + esc(TC.err) + '</p>' : !TC.loaded ? '<p class="empty" style="margin:0">Loading…</p>' :
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">' +
+    '<div><h3 style="margin:0 0 8px;font-size:14px">This week</h3>' + (w1.length ? w1.map(t2row).join('') : '<p class="empty" style="margin:0">Nothing scheduled.</p>') + '</div>' +
+    '<div><h3 style="margin:0 0 8px;font-size:14px">Next week</h3>' + (w2.length ? w2.map(t2row).join('') : '<p class="empty" style="margin:0">Nothing scheduled.</p>') + '</div></div>';
   /* Phone list: days this month that have something */
-  var days = Object.keys(byDay).filter(function(k){ return k.slice(0, 7) === mk; }).sort();
+  var tEnd = trainingEndYmd();
+  var days = Object.keys(byDay).filter(function(k){ return k.slice(0, 7) === mk || (mk === today.slice(0, 7) && k >= today && k <= tEnd); }).sort();
   $('tc-list').innerHTML = days.length ? days.map(function(k){
     return '<button type="button" class="tc-li' + (k === TC.sel ? ' sel' : '') + '" onclick="tcPick(\'' + k + '\')"><span class="d">' + esc(tcFmt(k, { weekday: 'short', month: 'short', day: 'numeric' })) + (k === today ? ' · Today' : '') + '</span>' + byDay[k].map(function(o){ return tcPill(o, true); }).join('') + '</button>';
   }).join('') : '<p class="empty" style="margin:8px 0">' + (TC.err ? esc(TC.err) : TC.loaded ? 'Nothing scheduled this month.' : 'Loading…') + '</p>';
