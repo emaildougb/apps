@@ -710,7 +710,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.8';
+var HUB_VERSION = '3.22.9';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1102,7 +1102,22 @@ function fxState(r) {
   if (r.pct > 0) return { tag: 'In progress ' + r.pct + '%', cls: 'warn' };
   return fxRequired(r) ? { tag: 'Due today', cls: 'warn' } : { tag: 'Not due', cls: 'dim' };
 }
-function fxLine(r) {
+/* 3.22.9 (11/24): Weekly Check and Monthly Check show on the rig line. They do not change Done or the percent. */
+function fxFormDone(r, re, weekScope) {
+  var hit = function(x){ return !!(x && (x.checksToday || []).some(function(c){ return re.test(c.chk || ''); })); };
+  if (hit(r)) return true;
+  if (!weekScope) return false;
+  var day = FCHK.data && FCHK.data.day; if (!day) return false;
+  return fxWeekDays(day).some(function(d){ var x = FCHK.days[d]; return x && x.rigs.some(function(q){ return q.id === r.id && hit(q); }); });
+}
+function fxForms(r) {
+  var parts = [];
+  if (fxFormDone(r, /weekly\s*check/i, true)) parts.push('Weekly Check done');
+  if (fxFormDone(r, /monthly\s*check/i, false)) parts.push('Monthly Check done');
+  return parts.length ? ' · ' + parts.join(' · ') : '';
+}
+function fxLine(r) { return fxLineBase(r) + fxForms(r); }
+function fxLineBase(r) {
   if (r.checked && r.checksToday && r.checksToday[0]) { var c = r.checksToday[0]; return c.chk + ' · ' + hhmm(new Date(c.at)) + ' · ' + c.by + (c.abnormal ? ' · ' + c.abnormal + ' abnormal' : ''); }
   if (r.pct > 0) return 'Open now' + (r.inProgressBy ? ' · ' + r.inProgressBy : '');
   return r.last ? 'Last check ' + fxWhen(r.last.at) + ' · ' + r.last.by : 'No checks on record yet';
