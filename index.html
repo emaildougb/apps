@@ -385,6 +385,19 @@ body.deskui.v-apps .app-btn .t { font-size: 15px; }
 #wall-paused { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 3; display: none; padding: 10px 22px; border-radius: 999px; background: var(--raised); color: #fff; font-size: 18px; font-weight: 600; }
 #wall-paused.show { display: block; }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+/* 3.22 seasonal Wall themes. Back layer sits behind the slides (only shows in the header, gaps and margins);
+   front layer holds the corner pieces and the lights, which stay in the outer margins and never cover data. */
+#stage { z-index: 1; }
+.season { pointer-events: none; overflow: hidden; }
+#season-back { z-index: 0; }
+#season-front { z-index: 2; }
+.sz-fall { position: absolute; top: -60px; left: 0; will-change: transform; animation: szFall linear infinite; }
+.sz-fall > * { display: block; animation: szSway ease-in-out infinite alternate; }
+@keyframes szFall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--dx, 0px), 1160px, 0); } }
+@keyframes szSway { from { transform: translateX(-18px) rotate(var(--r0, -25deg)); } to { transform: translateX(18px) rotate(var(--r1, 25deg)); } }
+.sz-bulb { animation: szTwinkle 3.6s ease-in-out infinite; }
+@keyframes szTwinkle { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sz-fall, .sz-fall > *, .sz-bulb { animation: none !important; } }
 
 /* ---------- District map (3.6) ---------- */
 .os-row { display: flex; align-items: center; gap: 14px; min-height: 52px; border-top: 1px solid var(--rule); padding: 6px 0; }
@@ -677,7 +690,9 @@ body.fire .ems-only { display: none !important; }
 
 <!-- Wall: the station TV. Cycles on its own; moving the mouse or tapping shows Back to Desk -->
 <div id="wall" class="hide" aria-live="off">
+  <div class="stage season" id="season-back" aria-hidden="true"></div>
   <div class="stage" id="stage"></div>
+  <div class="stage season" id="season-front" aria-hidden="true"></div>
   <div id="wall-sign"></div>
   <div id="wall-keys">Arrow keys change slides · Space pauses · Enter continues · Esc goes back to Desk</div>
   <div id="wall-paused" role="status">Paused · press Enter to continue</div>
@@ -685,7 +700,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.21';
+var HUB_VERSION = '3.22';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1643,9 +1658,92 @@ function stopWall() {
   showView();
 }
 function fitStage() {
-  var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-  $('stage').style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080), t = 'translate(-50%, -50%) scale(' + s + ')';
+  $('stage').style.transform = t;
+  ['season-back', 'season-front'].forEach(function(id){ var e = $(id); if (e) e.style.transform = t; });
 }
+/* ===== 3.22 SEASONAL WALL THEMES (Doug 11/24) =====
+   Thanksgiving Nov 20 to Nov 30: falling leaves, warm amber line on top, cornucopia bottom left, turkey bottom right.
+   Christmas Dec 1 to Jan 1: light snowfall, string lights across the top corners, small lit tree bottom right.
+   Both sides (NCEMS and FD13), Wall only. Switches by date on its own. ?theme=off turns it off on that screen,
+   ?theme=thanksgiving or ?theme=christmas forces one (for a preview), ?theme=auto goes back to the calendar.
+   Everything is drawn here as SVG, no outside images. */
+var SEASON = { cur: null };
+(function(){ var q = new URLSearchParams(location.search).get('theme'); if (q) store('ncems_hub_theme', q === 'auto' ? null : q); })();
+function seasonNow() {
+  var f = store('ncems_hub_theme'); if (f === 'off') return ''; if (f === 'thanksgiving' || f === 'christmas') return f;
+  var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+  var m = +p.filter(function(x){ return x.type === 'month'; })[0].value, d = +p.filter(function(x){ return x.type === 'day'; })[0].value;
+  if (m === 11 && d >= 20) return 'thanksgiving';
+  if (m === 12 || (m === 1 && d === 1)) return 'christmas';
+  return '';
+}
+function szRand(a, b) { return a + Math.random() * (b - a); }
+var SZ_LEAF = ['M12 1 L14 7 L20 5 L17 11 L23 13 L16 15 L18 22 L12 18 L6 22 L8 15 L1 13 L7 11 L4 5 L10 7 Z',
+  'M12 1 C15 4 19 4 18 8 C22 9 21 13 18 14 C21 17 18 21 14 19 C14 22 12 23 12 23 C12 23 10 22 10 19 C6 21 3 17 6 14 C3 13 2 9 6 8 C5 4 9 4 12 1 Z'];
+var SZ_LEAF_COL = ['#b4531f', '#c9862a', '#8f3b1b', '#d9a441', '#a8421a'];
+function szFallers(n, make, durA, durB) {
+  var h = '';
+  for (var i = 0; i < n; i++) {
+    var dur = szRand(durA, durB);
+    h += '<div class="sz-fall" style="left:' + Math.round(szRand(0, 1880)) + 'px;--dx:' + Math.round(szRand(-140, 140)) + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + szRand(0, dur).toFixed(1) + 's">' + make(i) + '</div>';
+  }
+  return h;
+}
+function szLeaf(i) {
+  var sz = Math.round(szRand(20, 32)), c = SZ_LEAF_COL[i % SZ_LEAF_COL.length], d = SZ_LEAF[i % 2];
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" style="opacity:' + szRand(.45, .7).toFixed(2) + ';animation-duration:' + szRand(2.5, 4.5).toFixed(1) + 's;--r0:' + Math.round(szRand(-60, -10)) + 'deg;--r1:' + Math.round(szRand(10, 60)) + 'deg"><path d="' + d + '" fill="' + c + '"/><path d="M12 6 V22" stroke="#5a2a10" stroke-width="1" opacity=".6"/></svg>';
+}
+function szFlake() {
+  var r = szRand(1.6, 3.6);
+  return '<svg width="' + Math.ceil(r * 2) + '" height="' + Math.ceil(r * 2) + '" style="opacity:' + szRand(.35, .75).toFixed(2) + ';animation-duration:' + szRand(3, 6).toFixed(1) + 's;--r0:0deg;--r1:0deg"><circle cx="' + r + '" cy="' + r + '" r="' + r + '" fill="#fff"/></svg>';
+}
+/* bottom left: a cornucopia spilling fruit, in the 56 px margin under the panels */
+var SZ_CORNUCOPIA = '<svg width="150" height="58" viewBox="0 0 150 58" style="position:absolute;left:14px;bottom:2px;opacity:.85">' +
+  '<path d="M92 8 C66 9 40 16 24 28 C17 33 12 33 10 29 C8 24 13 20 17 23 C13 27 18 31 24 31 C40 34 64 46 92 52 Z" fill="#8a5a2b"/>' +
+  '<path d="M38 20 C41 27 41 34 38 40 M56 14 C60 25 60 38 56 47 M74 10 C78 23 78 39 74 50" stroke="#6b4320" stroke-width="2.5" fill="none"/>' +
+  '<ellipse cx="92" cy="30" rx="7" ry="22" fill="#5e3a19"/>' +
+  '<circle cx="104" cy="40" r="13" fill="#d9822b"/><path d="M104 27 V23" stroke="#4d6b2a" stroke-width="3"/>' +
+  '<circle cx="127" cy="47" r="9" fill="#b3261e"/><circle cx="97" cy="22" r="7" fill="#c9a227"/>' +
+  '<circle cx="118" cy="29" r="4" fill="#6b3a7a"/><circle cx="125" cy="27" r="4" fill="#6b3a7a"/><circle cx="121" cy="34" r="4" fill="#6b3a7a"/><circle cx="128" cy="33" r="4" fill="#6b3a7a"/>' +
+  '<ellipse cx="142" cy="52" rx="7" ry="5" fill="#5f8a2e"/></svg>';
+/* bottom right: a simple turkey */
+var SZ_TURKEY = '<svg width="84" height="58" viewBox="0 0 84 64" style="position:absolute;right:16px;bottom:2px;opacity:.85">' +
+  ['#8f3b1b', '#c9862a', '#b4531f', '#d9a441', '#a8421a', '#c9862a', '#8f3b1b'].map(function(c, i){ var a = (-165 + i * 25) * Math.PI / 180, x = 38 + Math.cos(a) * 22, y = 40 + Math.sin(a) * 22;
+    return '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="7" ry="13" fill="' + c + '" transform="rotate(' + (-75 + i * 25).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>'; }).join('') +
+  '<ellipse cx="38" cy="44" rx="14" ry="13" fill="#6b4320"/><circle cx="52" cy="32" r="7" fill="#7a5030"/>' +
+  '<path d="M58 31 L64 33 L58 35 Z" fill="#e0a030"/><path d="M56 36 C58 40 56 43 54 41" fill="#c0392b"/><circle cx="54" cy="30" r="1.4" fill="#111"/>' +
+  '<path d="M34 56 L32 62 M42 56 L44 62" stroke="#e0a030" stroke-width="2.5" stroke-linecap="round"/></svg>';
+/* string lights draped across a top corner, in the strip above the headers */
+function szLights(side) {
+  var cols = ['#ff4b4b', '#ffd24b', '#4bd16b', '#4b9bff', '#ff8a3d'], w = 620, n = 13, h = '';
+  var x0 = side === 'left' ? 0 : 1920 - w, y = function(t){ return 6 + 26 * Math.sin(Math.PI * ((t * 2.2) % 1)); };
+  var pts = []; for (var i = 0; i <= 60; i++) { var t = i / 60; pts.push((x0 + t * w).toFixed(1) + ',' + y(t).toFixed(1)); }
+  h += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2f3b2f" stroke-width="2"/>';
+  for (var k = 0; k < n; k++) { var tt = (k + .5) / n, bx = x0 + tt * w, by = y(tt);
+    h += '<g class="sz-bulb" style="animation-delay:-' + (k * 0.55 % 3.6).toFixed(2) + 's"><rect x="' + (bx - 2.5).toFixed(1) + '" y="' + (by - 1).toFixed(1) + '" width="5" height="5" fill="#444"/>' +
+      '<ellipse cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" rx="5" ry="8" fill="' + cols[k % cols.length] + '" style="filter:drop-shadow(0 0 6px ' + cols[k % cols.length] + ')"/></g>'; }
+  return h;
+}
+var SZ_TREE = '<svg width="70" height="60" viewBox="0 0 70 60" style="position:absolute;right:18px;bottom:0;opacity:.9">' +
+  '<path d="M35 6 L52 26 H44 L58 42 H48 L62 54 H8 L22 42 H12 L26 26 H18 Z" fill="#1f5a2e"/><rect x="31" y="54" width="8" height="6" fill="#6b4320"/>' +
+  '<path d="M35 0 L37 5 L42 5 L38 8 L40 13 L35 10 L30 13 L32 8 L28 5 L33 5 Z" fill="#ffd24b"/>' +
+  ['24,36,#ff4b4b', '44,32,#4b9bff', '30,47,#ffd24b', '47,48,#ff8a3d', '36,22,#4bd16b', '40,41,#ff4b4b'].map(function(v, i){ var a = v.split(',');
+    return '<circle class="sz-bulb" style="animation-delay:-' + (i * .6) + 's" cx="' + a[0] + '" cy="' + a[1] + '" r="2.6" fill="' + a[2] + '"/>'; }).join('') + '</svg>';
+function applySeason() {
+  var t = MODE === 'wall' ? seasonNow() : '', back = $('season-back'), front = $('season-front');
+  if (!back || t === SEASON.cur) return;
+  SEASON.cur = t;
+  if (t === 'thanksgiving') {
+    back.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,#c9862a 20%,#d9a441 50%,#c9862a 80%,transparent);opacity:.8"></div>' + szFallers(16, szLeaf, 16, 26);
+    front.innerHTML = SZ_CORNUCOPIA + SZ_TURKEY;
+  } else if (t === 'christmas') {
+    back.innerHTML = szFallers(36, szFlake, 14, 24);
+    front.innerHTML = '<svg width="1920" height="60" viewBox="0 0 1920 60" style="position:absolute;left:0;top:0">' + szLights('left') + szLights('right') + '</svg>' + SZ_TREE;
+  } else { back.innerHTML = ''; front.innerHTML = ''; }
+  fitStage();
+}
+setInterval(applySeason, 30 * 60e3);
 function wHead(title, sub, idx, n) {
   var nt = hasNotice(), NOTICE = curNotice();
   return '<div class="w-head"><div><h1>' + (isFire() ? '<img src="fd13-logo.png" alt="" style="height:96px;vertical-align:-24px;margin-right:22px">' : '') + esc(title) + '</h1><p>' + sub + '</p></div><div class="w-right"><div class="w-clock" data-clock>' + hhmm(new Date()) + '</div>' +
@@ -2424,6 +2522,7 @@ function showView() {
   $('who').textContent = msalAccount.name || '';
   applyStationLock();
   $('stn-pick').value = STATION;
+  applySeason();
   if (MODE === 'wall') {
     renderWall();
     if (!WALL.timer && !WALL.paused) wallSchedule();

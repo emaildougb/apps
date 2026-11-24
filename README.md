@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.21. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.22. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,13 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.22 (11/24/2026)
+- **Seasonal Wall themes** (Wall only, NCEMS and FD13 sides). Switches by date on its own (Pacific time):
+  - Thanksgiving, Nov 20 to Nov 30: a few leaves drifting down behind the panels, a warm amber line across the top, a cornucopia in the bottom left margin and a turkey in the bottom right
+  - Christmas, Dec 1 to Jan 1: light snowfall behind the panels, string lights across the two top corners (slow twinkle), a small lit tree in the bottom right margin
+  - Decorations sit behind the panels or in the outer margins only, so they never cover names, numbers or the clock. Drawn in the page (SVG), no outside images. Screens set to reduce motion show them without movement
+  - `?theme=off` turns it off on that screen, `?theme=thanksgiving` or `?theme=christmas` forces one (preview), `?theme=auto` goes back to the calendar. Saved on that computer
 
 ### v3.21 (11/22/2026)
 - **Vehicle checks count primary ambulances from the schedule.** The main percent is the units with a crew posted today (M51, M52, M54, and M53 in summer), one ambulance each, so three units on the schedule means three rigs for 100% from the start of the day. It no longer changes as crews sign in. Each unit's rig is the first rig its crew checks, then a rig claimed for it, then its usual primary (shown as expected). A rig counts at 75% or more, same as Fleet Health
