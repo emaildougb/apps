@@ -385,8 +385,8 @@ body.deskui.v-apps .app-btn .t { font-size: 15px; }
 #wall-paused { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 3; display: none; padding: 10px 22px; border-radius: 999px; background: var(--raised); color: #fff; font-size: 18px; font-weight: 600; }
 #wall-paused.show { display: block; }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
-/* 3.22 seasonal Wall themes. Back layer sits behind the slides (only shows in the header, gaps and margins);
-   front layer holds the corner pieces and the lights, which stay in the outer margins and never cover data. */
+/* 3.22 seasonal Wall themes. 3.22.1 (Doug 11/24): everything in front of the panels, corner pieces about twice the size
+   and allowed to overlap the panel corners a little. Leaves and snow are sparse and partly see through. */
 #stage { z-index: 1; }
 .season { pointer-events: none; overflow: hidden; }
 #season-back { z-index: 0; }
@@ -700,7 +700,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22';
+var HUB_VERSION = '3.22.1';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1699,7 +1699,7 @@ function szFlake() {
   return '<svg width="' + Math.ceil(r * 2) + '" height="' + Math.ceil(r * 2) + '" style="opacity:' + szRand(.35, .75).toFixed(2) + ';animation-duration:' + szRand(3, 6).toFixed(1) + 's;--r0:0deg;--r1:0deg"><circle cx="' + r + '" cy="' + r + '" r="' + r + '" fill="#fff"/></svg>';
 }
 /* bottom left: a cornucopia spilling fruit, in the 56 px margin under the panels */
-var SZ_CORNUCOPIA = '<svg width="150" height="58" viewBox="0 0 150 58" style="position:absolute;left:14px;bottom:2px;opacity:.85">' +
+var SZ_CORNUCOPIA = '<svg width="290" height="112" viewBox="0 0 150 58" style="position:absolute;left:8px;bottom:0;opacity:.92;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
   '<path d="M92 8 C66 9 40 16 24 28 C17 33 12 33 10 29 C8 24 13 20 17 23 C13 27 18 31 24 31 C40 34 64 46 92 52 Z" fill="#8a5a2b"/>' +
   '<path d="M38 20 C41 27 41 34 38 40 M56 14 C60 25 60 38 56 47 M74 10 C78 23 78 39 74 50" stroke="#6b4320" stroke-width="2.5" fill="none"/>' +
   '<ellipse cx="92" cy="30" rx="7" ry="22" fill="#5e3a19"/>' +
@@ -1708,7 +1708,7 @@ var SZ_CORNUCOPIA = '<svg width="150" height="58" viewBox="0 0 150 58" style="po
   '<circle cx="118" cy="29" r="4" fill="#6b3a7a"/><circle cx="125" cy="27" r="4" fill="#6b3a7a"/><circle cx="121" cy="34" r="4" fill="#6b3a7a"/><circle cx="128" cy="33" r="4" fill="#6b3a7a"/>' +
   '<ellipse cx="142" cy="52" rx="7" ry="5" fill="#5f8a2e"/></svg>';
 /* bottom right: a simple turkey */
-var SZ_TURKEY = '<svg width="84" height="58" viewBox="0 0 84 64" style="position:absolute;right:16px;bottom:2px;opacity:.85">' +
+var SZ_TURKEY = '<svg width="160" height="122" viewBox="0 0 84 64" style="position:absolute;right:10px;bottom:0;opacity:.92;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
   ['#8f3b1b', '#c9862a', '#b4531f', '#d9a441', '#a8421a', '#c9862a', '#8f3b1b'].map(function(c, i){ var a = (-165 + i * 25) * Math.PI / 180, x = 38 + Math.cos(a) * 22, y = 40 + Math.sin(a) * 22;
     return '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="7" ry="13" fill="' + c + '" transform="rotate(' + (-75 + i * 25).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>'; }).join('') +
   '<ellipse cx="38" cy="44" rx="14" ry="13" fill="#6b4320"/><circle cx="52" cy="32" r="7" fill="#7a5030"/>' +
@@ -1725,7 +1725,7 @@ function szLights(side) {
       '<ellipse cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" rx="5" ry="8" fill="' + cols[k % cols.length] + '" style="filter:drop-shadow(0 0 6px ' + cols[k % cols.length] + ')"/></g>'; }
   return h;
 }
-var SZ_TREE = '<svg width="70" height="60" viewBox="0 0 70 60" style="position:absolute;right:18px;bottom:0;opacity:.9">' +
+var SZ_TREE = '<svg width="150" height="129" viewBox="0 0 70 60" style="position:absolute;right:12px;bottom:0;opacity:.95;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
   '<path d="M35 6 L52 26 H44 L58 42 H48 L62 54 H8 L22 42 H12 L26 26 H18 Z" fill="#1f5a2e"/><rect x="31" y="54" width="8" height="6" fill="#6b4320"/>' +
   '<path d="M35 0 L37 5 L42 5 L38 8 L40 13 L35 10 L30 13 L32 8 L28 5 L33 5 Z" fill="#ffd24b"/>' +
   ['24,36,#ff4b4b', '44,32,#4b9bff', '30,47,#ffd24b', '47,48,#ff8a3d', '36,22,#4bd16b', '40,41,#ff4b4b'].map(function(v, i){ var a = v.split(',');
@@ -1735,11 +1735,11 @@ function applySeason() {
   if (!back || t === SEASON.cur) return;
   SEASON.cur = t;
   if (t === 'thanksgiving') {
-    back.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,#c9862a 20%,#d9a441 50%,#c9862a 80%,transparent);opacity:.8"></div>' + szFallers(16, szLeaf, 16, 26);
-    front.innerHTML = SZ_CORNUCOPIA + SZ_TURKEY;
+    back.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,#c9862a 20%,#d9a441 50%,#c9862a 80%,transparent);opacity:.8"></div>';
+    front.innerHTML = szFallers(14, szLeaf, 18, 28) + SZ_CORNUCOPIA + SZ_TURKEY;
   } else if (t === 'christmas') {
-    back.innerHTML = szFallers(36, szFlake, 14, 24);
-    front.innerHTML = '<svg width="1920" height="60" viewBox="0 0 1920 60" style="position:absolute;left:0;top:0">' + szLights('left') + szLights('right') + '</svg>' + SZ_TREE;
+    back.innerHTML = '';
+    front.innerHTML = szFallers(30, szFlake, 16, 26) + '<svg width="1920" height="60" viewBox="0 0 1920 60" style="position:absolute;left:0;top:0">' + szLights('left') + szLights('right') + '</svg>' + SZ_TREE;
   } else { back.innerHTML = ''; front.innerHTML = ''; }
   fitStage();
 }

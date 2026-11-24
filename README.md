@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.22. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.22.1. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,9 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.22.1 (11/24/2026)
+- Seasonal decorations brought forward (Doug): falling leaves and snow now drift in front of the panels (sparse, partly see through), and the cornucopia, turkey and tree are about twice the size and overlap the bottom panel corners slightly
 
 ### v3.22 (11/24/2026)
 - **Seasonal Wall themes** (Wall only, NCEMS and FD13 sides). Switches by date on its own (Pacific time):
