@@ -700,7 +700,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.4';
+var HUB_VERSION = '3.22.5';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1746,7 +1746,7 @@ function applySeason() {
   if (!back || t === SEASON.cur) return;
   SEASON.cur = t;
   if (t === 'thanksgiving') {
-    back.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,#c9862a 20%,#d9a441 50%,#c9862a 80%,transparent);opacity:.8"></div>';
+    back.innerHTML = '';
     front.innerHTML = szFallers(14, szLeafImg, 18, 28) + SZ_FALL_SCENE + SZ_TURKEY;
   } else if (t === 'christmas') {
     back.innerHTML = '';
