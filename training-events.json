@@ -15,7 +15,6 @@
     {"title": "OTEP: Airway Management Lab", "type": "otep", "date": "2026-11-18", "time": "1900–2100", "notes": "Instructors: Andy Fields, Josh Robertson"},
     {"title": "Thanksgiving", "type": "holiday", "date": "2026-11-26"},
     {"title": "PEAC Static Station", "type": "peac", "start": "2026-11-30", "end": "2026-12-31", "days": ["Mon", "Tue", "Wed", "Thu"], "exclude": ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"], "time": "On shift", "notes": "Remediation also runs here through Dec 31"},
-    {"title": "County PCEP: Airway Lab, Skills Makeup", "type": "pcep", "date": "2026-12-01", "notes": "Clark County MPD office PCEP/OTEP plan. Confirm time and location with the MPD office"},
     {"title": "County PCEP/OTEP makeup: Multicultural Awareness", "type": "pcep", "date": "2026-12-08", "time": "0900–1030", "notes": "Clark County MPD office (Chris Hamper). Station 63 or Teams. Makeup for the November session"},
     {"title": "ACLS Course (ACLS + EP ACLS + 12-Lead + Static EKG)", "type": "acls", "date": "2026-12-10", "time": "0800–1700", "notes": "Full-time medics. On duty: Robertson, Pedersen — attend Dec 29"},
     {"title": "Skills makeup: Airway Management (October OTEP)", "type": "otep", "date": "2026-12-14", "time": "1000–1200", "notes": "Makeup skills evals with Doug Boyce. Check with Doug if you need the makeup"},
