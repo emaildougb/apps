@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.22.10. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.23. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.23 (11/25/2026)
+
+- FD13 Apparatus Check panel: the Open problems heading links to the checker (apparatus.fd13.org), where the Open problems tab is.
+- FD13 check names on the Hub match Mike's labels: Pre Shift shows as Daily, SCBA as Weekly, Monthly Detailed as Monthly. Weekly and Monthly lines on the rig list now pick up those checks.
+- Held for Derek (not in this build): Hub PIN sign-in. The Microsoft sign-in stays live.
 
 ### v3.22.10 (11/25/2026)
 

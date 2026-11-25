@@ -710,7 +710,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.22.10';
+var HUB_VERSION = '3.23';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1112,13 +1112,20 @@ function fxFormDone(r, re, weekScope) {
 }
 function fxForms(r) {
   var parts = [];
-  if (fxFormDone(r, /weekly\s*check/i, true)) parts.push('Weekly Check done');
-  if (fxFormDone(r, /monthly\s*check/i, false)) parts.push('Monthly Check done');
+  if (fxFormDone(r, /weekly\s*check|scba|weekly/i, true)) parts.push('Weekly Check done');
+  if (fxFormDone(r, /monthly/i, false)) parts.push('Monthly Check done');
   return parts.length ? ' · ' + parts.join(' · ') : '';
 }
 function fxLine(r) { return fxLineBase(r) + fxForms(r); }
+/* 3.23 (11/25): the checker's names on the Hub. Pre Shift is Daily, SCBA is Weekly, Monthly Detailed is Monthly (Mike, 11/25). */
+function fxChkName(n) {
+  if (/scba|weekly/i.test(n || '')) return 'Weekly';
+  if (/monthly/i.test(n || '')) return 'Monthly';
+  if (/pre\s*shift|daily/i.test(n || '')) return 'Daily';
+  return n;
+}
 function fxLineBase(r) {
-  if (r.checked && r.checksToday && r.checksToday[0]) { var c = r.checksToday[0]; return c.chk + ' · ' + hhmm(new Date(c.at)) + ' · ' + c.by + (c.abnormal ? ' · ' + c.abnormal + ' abnormal' : ''); }
+  if (r.checked && r.checksToday && r.checksToday[0]) { var c = r.checksToday[0]; return fxChkName(c.chk) + ' · ' + hhmm(new Date(c.at)) + ' · ' + c.by + (c.abnormal ? ' · ' + c.abnormal + ' abnormal' : ''); }
   if (r.pct > 0) return 'Open now' + (r.inProgressBy ? ' · ' + r.inProgressBy : '');
   return r.last ? 'Last check ' + fxWhen(r.last.at) + ' · ' + r.last.by : 'No checks on record yet';
 }
@@ -1155,7 +1162,7 @@ function renderFireChecks() {
         (r.openProblems ? '<span class="tag bad" style="margin-right:6px">' + r.openProblems + (r.openProblems === 1 ? ' problem' : ' problems') + '</span>' : '') + '<span class="tag ' + x.cls + '">' + esc(x.tag) + '</span></div>';
     }).join('');
   });
-  if (FCHK.probs.length) html += '<p class="stn">Open problems</p>' + FCHK.probs.map(fxProbHtml).join('');
+  if (FCHK.probs.length) html += '<p class="stn"><a href="https://apparatus.fd13.org/" target="_blank" rel="noopener" style="color:inherit">Open problems (open in the checker)</a></p>' + FCHK.probs.map(fxProbHtml).join('');
   body.innerHTML = html + link;
 }
 function wallFireChecks(idx, n) {
