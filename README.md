@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.22.8. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.22.10. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -124,11 +124,19 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 
 ## Changelog
 
-### v3.22.8 (11/25/2026)
+### v3.22.10 (11/25/2026)
 
 - Desk sidebar order (Doug): Today, Schedule, Open shifts, Vehicle checks, Daily tasks, Training calendar, Training videos, then Weather, District map, Daily Snapshot, Training Status, Apps.
 - Weekly Protocol Review card: removed the "Open the station screen page" link.
 - Training calendar filters (Doug): five instead of nine. ALS (ACLS, PALS, Adv Cardiac), ALS/BLS (PEAC), OTEP, PCEP, Holiday (holidays and no training days). Each group has one color on the calendar; events keep their own names. No FTEP filter (new hire orientation comes later, in January).
+
+### v3.22.9 (11/24/2026)
+
+- FD13: Weekly Check and Monthly Check show on each rig's line in the FD13 Apparatus Check panel. They do not change Done or the percent. (Uploaded by Doug from another session; changelog added here.)
+
+### v3.22.8 (11/24/2026)
+
+- FD13: the checker's Pre Shift tab may be named "Daily Check" (Mike's rename). Both names count, so old and new records match. (Uploaded by Doug from another session; changelog added here.)
 
 ### v3.22.7 (11/24/2026)
 
