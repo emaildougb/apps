@@ -500,10 +500,10 @@ body.fire .ems-only { display: none !important; }
     <button type="button" data-v="home">Today</button>
     <button type="button" data-v="schedule">Schedule</button>
     <button type="button" data-v="shifts" class="ems-only">Open shifts</button>
+    <button type="button" data-v="checks">Vehicle checks</button>
     <button type="button" data-v="duties">Daily tasks</button>
     <button type="button" data-v="training">Training calendar</button>
     <button type="button" data-v="soon" data-soon="videos">Training videos <span class="s">Soon</span></button>
-    <button type="button" data-v="checks">Vehicle checks</button>
     <button type="button" data-v="weather">Weather</button>
     <button type="button" data-v="map">District map</button>
     <button type="button" data-v="notes">Daily Snapshot</button>
@@ -618,7 +618,7 @@ body.fire .ems-only { display: none !important; }
     </section>
 
     <section class="panel span-12" id="pr-panel" data-tab="training" data-desk="training" aria-labelledby="h-pr">
-      <div class="ph"><h2 id="h-pr">Weekly Protocol Review</h2><a class="sub" href="This%20Week%20in%20Training/" target="_blank" rel="noopener">Open the station screen page</a></div>
+      <div class="ph"><h2 id="h-pr">Weekly Protocol Review</h2></div>
       <div id="pr-body"><p class="empty" style="margin:0">Loading…</p></div>
     </section>
 
@@ -633,7 +633,7 @@ body.fire .ems-only { display: none !important; }
           <button type="button" class="tc-print-btn" onclick="tcPrint()">Print</button>
         </div>
       </div>
-      <p class="sub" style="margin:-4px 0 0">ACLS, PEAC, OTEP, PCEP and FTEP in one place. Tap a day for details.</p>
+      <p class="sub" style="margin:-4px 0 0">ALS, ALS/BLS, OTEP and PCEP training in one place. Tap a filter to hide it, tap a day for details.</p>
       <div class="tc-chips" id="tc-chips" aria-label="Show or hide training types"></div>
       <div class="tc-grid" id="tc-grid"></div>
       <div class="tc-list" id="tc-list"></div>
@@ -2128,7 +2128,17 @@ var TC_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function tcYmd(d) { var z = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
 function tcDate(s) { var p = ymdParts(s); return p ? new Date(p.y, p.m - 1, p.d, 12) : null; }
 function tcToday() { return tcYmd(new Date()); }
-function tcType(t) { return TC.types[t] || { label: t || 'Other', bg: '#D9D9D9', text: '#404040' }; }
+/* 3.22.8 (Doug 11/25): fewer filters. ALS (ACLS, PALS, Adv Cardiac), ALS/BLS (PEAC), OTEP, PCEP, Holiday (holidays and no training days).
+   No FTEP (Doug: new hire orientation comes later, January). Anything else only gets an Other filter when the calendar has one. Colors follow the group so the calendar reads cleaner. */
+var TC_GROUPS = [
+  { key: 'als', label: 'ALS', types: ['acls', 'pals', 'advcardiac'], bg: '#F4CCCC', text: '#990000' },
+  { key: 'alsbls', label: 'ALS/BLS', types: ['peac'], bg: '#DCE6F5', text: '#1F3864' },
+  { key: 'otep', label: 'OTEP', types: ['otep'], bg: '#E4DFEC', text: '#5B1A86' },
+  { key: 'pcep', label: 'PCEP', types: ['pcep'], bg: '#D9F2E6', text: '#1D5C3F' },
+  { key: 'holiday', label: 'Holiday', types: ['holiday', 'off'], bg: '#FFF2CC', text: '#7F6000' }
+];
+function tcGroup(t) { for (var i = 0; i < TC_GROUPS.length; i++) if (TC_GROUPS[i].types.indexOf(t) >= 0) return TC_GROUPS[i]; return { key: 'other', label: 'Other', types: [], bg: '#D9D9D9', text: '#404040', optional: true }; }
+function tcType(t) { var b = TC.types[t] || { label: t || 'Other' }, g = tcGroup(t); return { label: b.label, bg: g.bg, text: g.text }; }
 function tcFmt(s, o) { var d = tcDate(s); return d ? d.toLocaleDateString('en-US', o) : s; }
 function tcExpand(list) {
   var out = [];
@@ -2159,7 +2169,7 @@ function loadTraining() {
     })
     .catch(function(){ TC.err = 'The training calendar didn’t load. Check the connection and try again.'; renderTraining(); });
 }
-function tcVisible() { return TC.occ.filter(function(o){ return !TC.hidden[o.e.type]; }); }
+function tcVisible() { return TC.occ.filter(function(o){ return !TC.hidden[tcGroup(o.e.type).key]; }); }
 function tcPill(o, long) {
   var t = tcType(o.e.type), title = long ? o.e.title : String(o.e.title).replace(/\s*\(.*\)\s*$/, '');
   return '<div class="tc-ev" style="background:' + esc(t.bg) + ';color:' + esc(t.text) + '" title="' + esc(o.e.title) + '">' + esc(title) + '</div>';
@@ -2188,11 +2198,13 @@ function renderTraining() {
   if (!TC.cur) { TC.cur = new Date(now.getFullYear(), now.getMonth(), 1, 12); TC.sel = today; }
   var cur = TC.cur, month = cur.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), mk = tcYmd(cur).slice(0, 7);
   $('h-tc').textContent = month; $('tc-print-month').textContent = month;
-  var keys = Object.keys(TC.types);
-  TC.events.forEach(function(e){ if (e.type && keys.indexOf(e.type) < 0) keys.push(e.type); });
-  $('tc-chips').innerHTML = keys.map(function(k){ var t = tcType(k);
-    return '<button type="button" class="tc-chip' + (TC.hidden[k] ? ' off' : '') + '" aria-pressed="' + (!TC.hidden[k]) + '" style="background:' + esc(t.bg) + ';color:' + esc(t.text) + '" onclick="tcToggle(\'' + esc(k) + '\')">' + esc(t.label) + '</button>'; }).join('');
-  $('tc-legend').innerHTML = keys.map(function(k){ var t = tcType(k); return '<span><i class="tc-sw" style="background:' + esc(t.bg) + '"></i>' + esc(t.label) + '</span>'; }).join('');
+  var used = {}; TC.events.forEach(function(e){ used[tcGroup(e.type).key] = true; });
+  var groups = TC_GROUPS.filter(function(g){ return !g.optional || used[g.key]; });
+  if (used.other) groups = groups.concat([tcGroup('')]);
+  $('tc-chips').innerHTML = groups.map(function(g){ var k = g.key;
+    return '<button type="button" class="tc-chip' + (TC.hidden[k] ? ' off' : '') + '" aria-pressed="' + (!TC.hidden[k]) + '" style="background:' + esc(g.bg) + ';color:' + esc(g.text) + '" onclick="tcToggle(\'' + esc(k) + '\')">' + esc(g.label) + '</button>'; }).join('');
+  $('tc-legend').innerHTML = groups.map(function(g){ var sub = g.types.map(function(t){ return (TC.types[t] || {}).label || t; }).filter(function(l){ return l !== g.label; });
+    return '<span><i class="tc-sw" style="background:' + esc(g.bg) + '"></i>' + esc(g.label) + (sub.length ? ' (' + esc(sub.join(', ')) + ')' : '') + '</span>'; }).join('');
   var vis = tcVisible(), byDay = {};
   vis.forEach(function(o){ (byDay[o.on] = byDay[o.on] || []).push(o); });
   /* Month grid, Sunday first */

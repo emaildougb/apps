@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.22.7. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.22.8. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.22.8 (11/25/2026)
+
+- Desk sidebar order (Doug): Today, Schedule, Open shifts, Vehicle checks, Daily tasks, Training calendar, Training videos, then Weather, District map, Daily Snapshot, Training Status, Apps.
+- Weekly Protocol Review card: removed the "Open the station screen page" link.
+- Training calendar filters (Doug): five instead of nine. ALS (ACLS, PALS, Adv Cardiac), ALS/BLS (PEAC), OTEP, PCEP, Holiday (holidays and no training days). Each group has one color on the calendar; events keep their own names. No FTEP filter (new hire orientation comes later, in January).
 
 ### v3.22.7 (11/24/2026)
 
