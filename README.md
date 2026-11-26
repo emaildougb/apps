@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.23. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.24. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.24 (11/26/2026)
+
+- FD13 weekly units (Engine 50, Brush 51) say Due by Sunday on Monday to Saturday, Done this week once checked. The Desk and Wall show a weekly line with the count, for example "Weekly, due by Sunday, 1 of 2 done".
+- FD13 missed checks: a required Pre Shift that was not submitted earlier this week shows on the rig as Missed, for example "Missed 11/22 (B shift)". Engine 51 and Squad 51 show a missed day with no shift label. Cleared when that unit is checked today.
+- The Hub loads the FD13 week every day (it used to load it only on Sundays).
 
 ### v3.23 (11/25/2026)
 
