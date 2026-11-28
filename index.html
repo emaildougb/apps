@@ -710,7 +710,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.24';
+var HUB_VERSION = '3.24.1';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1015,7 +1015,7 @@ function crewRigs() {
   return out;
 }
 var CALL_ROLE = { M51: 'First out', M52: 'First out', M53: 'Summer unit', M54: 'Third out' };
-function seatLabel(s) { return s === 'C1' ? 'Crew 1' : s === 'C2' ? 'Crew 2' : 'Crew 3'; }
+function seatLabel(s) { return s === 'C1' ? 'Crew 1' : s === 'C2' ? 'Crew 2' : /^TRN|TRAIN/i.test(s) ? 'Training' : 'Crew 3'; }
 function hm(t) { var m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? (m[1].length === 1 ? '0' : '') + m[1] + ':' + m[2] : ''; }
 /* ===== 3.15 FD13 SCHEDULE (ncems-checks 1.12 /fleet/fire, from Derek's schedule: Engine 50, 51, 52, every filled seat) ===== */
 var FIRE = { data: null, err: '', at: 0 };
@@ -1233,10 +1233,26 @@ function fireChief() {   /* who is in the Chief 52 seat today */
   var day = FIRE.data && FIRE.data.days && FIRE.data.days[fireDay(0)];
   return day ? (day.E51 || []).concat(day.E52 || [], day.E50 || []).filter(function(p){ return p.seat === 'CHIEF'; }) : [];
 }
+/* 3.24.1 (Doug 11/28): show everyone on the rig, training riders too. Our crews feed keeps only the C1, C2 and third call seats,
+   so anyone Derek's board feed has on a unit in another seat (TRN, Training) is added from there. They never count toward staffed. */
+function boardExtras(crews, dayKey) {
+  var d = BOARD.data && BOARD.data.days && BOARD.data.days[dayKey], w = d && d.working;
+  if (!w) return crews;
+  var out = {};
+  Object.keys(crews).forEach(function(c){ out[c] = crews[c].slice(); });
+  CALLS.forEach(function(c){
+    (w[c] || []).forEach(function(p){
+      if (!p || !p.person || p.seat === 'C1' || p.seat === 'C2') return;
+      var have = (out[c] || []).some(function(q){ return String(q.person).toLowerCase() === String(p.person).toLowerCase(); });
+      if (!have) (out[c] = out[c] || []).push({ seat: /train/i.test(p.role || '') ? 'TRN' : p.seat, person: p.person, start: p.start, end: p.end });
+    });
+  });
+  return out;
+}
 function shiftUnits(dayKey) {
   if (isFire()) return fireUnits(dayKey);
   if (!HUB || !HUB.crews) return [];
-  var crews = HUB.crews[dayKey] || {}, info = HUB.crewInfo || {}, rigs = (HUB.fleet && HUB.fleet.rigs) || [];
+  var crews = boardExtras(HUB.crews[dayKey] || {}, dayKey), info = HUB.crewInfo || {}, rigs = (HUB.fleet && HUB.fleet.rigs) || [];
   var assigned = dayKey === HUB.day ? crewRigs() : {};
   return CALLS.filter(function(c){ return crews[c] && crews[c].length; }).map(function(c){
     var a = assigned[c], rig = a ? a.rig : null, last = a ? a.last : false;

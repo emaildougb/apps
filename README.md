@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.24. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.24.1. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.24.1 (11/28/2026)
+
+- Crews (Doug): everyone on the rig shows, training riders too. If Derek's board feed has someone on a unit in a seat other than Crew 1 or Crew 2 (like Kelly O'Loughlin in the TRN seat on M54 on 11/28), the crew card adds a Training line. Training riders never count toward staffed, so M54 still shows 1 of 2 when the EMT seat is empty.
 
 ### v3.24 (11/26/2026)
 
