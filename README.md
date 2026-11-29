@@ -478,3 +478,5 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 - Hosted in `apps` repo — never touches root URL
 - iOS home-screen caching is handled by the update bar (v1.12). Only delete and re-add the icon if the bar never shows
 - Each individual app still needs its own back button to `https://emaildougb.github.io/apps/`
+
+Note 11/29/2026: rebuilt GitHub Pages after the account hold was lifted (no code change).
