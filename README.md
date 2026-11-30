@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.24.2. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.24.3. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,11 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.24.3 (11/30/2026)
+
+- The schedule (Desk Schedule and Today crew cards, phone, Wall Today slide, search, FD13 side) switches to today's crews at 06:00 Pacific, the same time as CG Staff, instead of 07:30. Vehicle checks, daily tasks and the duty BC still run on the 07:30 to 07:30 day. crewDay() and crewDate() in index.html.
+- Between 06:00 and 07:30 the tomorrow line fills from Derek's board feed when our crews feed doesn't have that day yet.
 
 ### v3.24.2 (11/29/2026)
 

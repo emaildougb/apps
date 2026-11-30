@@ -710,7 +710,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.24.2';
+var HUB_VERSION = '3.24.3';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -730,6 +730,15 @@ var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 /* The check and duty day runs 07:30 to 07:30, like the Apparatus Checker */
 function dutyDate() { var d = new Date(); if (d.getHours() * 60 + d.getMinutes() < 450) d.setDate(d.getDate() - 1); return d; }
+/* 3.24.3 (Doug 11/30): the schedule shows today's crews from 06:00 Pacific, same as CG Staff. Vehicle checks, daily tasks
+   and the duty BC keep the 07:30 to 07:30 day. crewDay(0) is today's schedule date "YYYY-MM-DD", crewDay(1) tomorrow's. */
+function crewDay(plus) {
+  var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  var g = function(t){ return +((p.filter(function(x){ return x.type === t; })[0] || {}).value); };
+  var d = new Date(Date.UTC(g('year'), g('month') - 1, g('day') + (g('hour') < 6 ? -1 : 0) + (plus || 0), 12));
+  return d.toISOString().slice(0, 10);
+}
+function crewDate() { var k = crewDay(0).split('-'); return new Date(+k[0], +k[1] - 1, +k[2], 12); }
 
 /* ===== WHICH VIEW =====
    Pocket on phones and iPads, Desk on computers, Wall when someone tapped Wall on this computer (or ?wall=1). */
@@ -1220,9 +1229,8 @@ function wallFireChecks(idx, n) {
     '<div class="w-panel" style="padding:24px 40px;display:grid;grid-template-columns:repeat(' + Math.max(1, Math.min(2, fxStations().length)) + ',minmax(0,1fr));column-gap:48px;align-content:start;overflow:hidden">' + cols + '</div></div>';
 }
 
-function fireDay(which) {   /* which: 0 today, 1 tomorrow (the 07:30 duty day) */
-  var k = (HUB && (which ? HUB.tomorrow : HUB.day)) || (FIRE.data && FIRE.data.today);
-  if (!HUB && which && k) { var p = ymdParts(k); k = p ? tcYmd(new Date(p.y, p.m - 1, p.d + 1, 12)) : k; }
+function fireDay(which) {   /* which: 0 today, 1 tomorrow (schedule day, flips at 06:00 since 3.24.3) */
+  var k = crewDay(which ? 1 : 0) || (FIRE.data && FIRE.data.today);   /* 3.24.3: 06:00 like the NCEMS side */
   return k;
 }
 function fireUnits(dayKey) {
@@ -1253,7 +1261,7 @@ function boardExtras(crews, dayKey) {
   Object.keys(crews).forEach(function(c){ out[c] = crews[c].slice(); });
   CALLS.forEach(function(c){
     (w[c] || []).forEach(function(p){
-      if (!p || !p.person || p.seat === 'C1' || p.seat === 'C2') return;
+      if (!p || !p.person || ((p.seat === 'C1' || p.seat === 'C2') && crews[c] && crews[c].length)) return;   /* 3.24.3: board C1/C2 only when our feed has no one */
       var have = (out[c] || []).some(function(q){ return String(q.person).toLowerCase() === String(p.person).toLowerCase(); });
       if (!have) (out[c] = out[c] || []).push({ seat: p.seat, role: p.role || '', person: p.person, start: p.start, end: p.end });   /* 3.24.2: keep Derek's seat and role */
     });
@@ -1295,7 +1303,7 @@ function renderShiftDesk() {
   var b = $('shift-body');
   if (isFire()) return renderFireShift(b);
   if (!HUB) { b.innerHTML = '<p class="empty">' + (FLEET.err ? 'Can\u2019t reach the schedule right now (' + esc(FLEET.err) + ').' : 'Loading…') + '</p>'; return; }
-  var units = shiftUnits(HUB.day);
+  var units = shiftUnits(crewDay(0));
   $('shift-meta').textContent = FLEET.err ? 'Reconnecting' : '';
   if (!units.length) { b.innerHTML = '<p class="empty">No crews in the schedule for today yet.</p>'; return; }
   var html = '<div class="st-grid">' + ['51', '52'].map(function(st){
@@ -1306,7 +1314,7 @@ function renderShiftDesk() {
         u.seats.map(function(s){ return '<div class="u-seat"><div class="l">' + s.label + '</div>' + esc(s.names) + '</div>'; }).join('') + '</div>';
     }).join('') + '</div>' : '<p class="empty">No unit here right now</p>') + '</div>';
   }).join('') + '</div>';
-  var tmr = shiftUnits(HUB.tomorrow);
+  var tmr = shiftUnits(crewDay(1));
   if (tmr.length) html += '<div class="tmr"><b>Tomorrow</b> &nbsp;' + tmr.map(function(u){ return u.call + ': ' + esc(u.seats.map(function(s){ return s.names; }).join(', ')); }).join(' &nbsp;·&nbsp; ') + '</div>';
   b.innerHTML = html;
 }
@@ -1533,7 +1541,7 @@ function renderWeatherDesk() {
 function renderAll() {
   if (!msalAccount) return;
   if (MODE === 'wall') { renderWall(); return; }
-  var dd = dutyDate();
+  var dd = crewDate();   /* 3.24.3: the date matches the crews shown */
   $('d-sub').textContent = DAYS[dd.getDay()] + ', ' + MONTHS[dd.getMonth()] + ' ' + dd.getDate() + ' · ' + STATIONS[STATION].name + checksLine();
   $('d-clock').textContent = hhmm(new Date());
   renderDeskHome();
@@ -1553,7 +1561,7 @@ function renderDeskHome() {
   if (isFire()) renderFireCrews(cb);
   else if (!HUB) cb.innerHTML = '<p class="empty">' + (FLEET.err ? 'Can\u2019t reach the schedule right now.' : 'Loading…') + '</p>';
   else {
-    var units = shiftUnits(HUB.day);
+    var units = shiftUnits(crewDay(0));
     $('crews-meta').textContent = FLEET.err ? 'Reconnecting' : '';
     if (!units.length) cb.innerHTML = '<p class="empty">No crews in the schedule for today yet.</p>';
     else cb.innerHTML = '<div class="cr-row">' + ['51', '52'].map(function(st){
@@ -1632,7 +1640,7 @@ document.querySelectorAll('.side button').forEach(function(b){ b.addEventListene
 /* Search: names on today's and tomorrow's crews, rigs, today's tasks, apps and pages */
 function searchItems() {
   var out = [];
-  if (HUB) [[HUB.day, 'today'], [HUB.tomorrow, 'tomorrow']].forEach(function(dk){
+  if (HUB) [[crewDay(0), 'today'], [crewDay(1), 'tomorrow']].forEach(function(dk){
     shiftUnits(dk[0]).forEach(function(u){ u.seats.forEach(function(s){ s.names.split(', ').forEach(function(n){ out.push({ t: n, k: u.call + ' ' + dk[1] + ' · ' + s.label + ' · Station ' + u.station, v: 'schedule' }); }); }); });
   });
   if (FLEET.data) fleetSummary().rows.forEach(function(x){ out.push({ t: x.rig, k: x.state.tag + (x.station ? ' · Station ' + x.station : '') + (x.line ? ' · ' + x.line : ''), v: 'checks' }); });
@@ -1909,7 +1917,7 @@ function wallWeather(idx, n) {
 }
 function wallToday(idx, n) {
   if (isFire()) return wallFireToday(idx, n);
-  var units = shiftUnits(HUB.day), dd = dutyDate();
+  var units = shiftUnits(crewDay(0)), dd = crewDate();
   var groups = ['51', '52'].map(function(st){ return { st: st, us: units.filter(function(u){ return u.station === st; }) }; }).filter(function(g){ return g.us.length; });
   var cols = groups.map(function(g){ return 'minmax(0,' + g.us.length + 'fr)'; }).join(' ');
   var bc = dutyBC(), bcLine = bc && bc.bcs.length ? ' · Duty BC: ' + bc.bcs.map(function(x){ return x.title; }).join(' and ') + (bc.tc ? ' · Training chief: ' + bc.tc.title : '') : '';
@@ -1926,7 +1934,7 @@ function wallToday(idx, n) {
     }).join('') + '</div>';
 }
 function wallFireToday(idx, n) {
-  var units = fireUnits(fireDay(0)), dd = dutyDate(), ch = fireChief();
+  var units = fireUnits(fireDay(0)), dd = crewDate(), ch = fireChief();
   return wHead('Today', DAYS[dd.getDay()] + ', ' + MONTHS[dd.getMonth()] + ' ' + dd.getDate() + (ch.length ? ' · Chief officer: ' + esc(ch.map(function(p){ return p.person; }).join(' and ')) : ''), idx, n) +
     '<div style="display:grid;grid-template-columns:repeat(' + Math.max(1, units.length) + ',minmax(0,1fr));gap:32px;flex:1;min-height:0">' + units.map(function(u){
       var many = u.seats.length > 4;
@@ -2038,7 +2046,7 @@ function wallProtocol(idx, n) {
 function wallSlides() {
   var list = [];
   list.push(wallSnapshot);   /* 3.14.2: always the first slide, even before the list loads */
-  if (isFire() ? fireUnits(fireDay(0)).length : HUB && shiftUnits(HUB.day).length) list.push(wallToday);
+  if (isFire() ? fireUnits(fireDay(0)).length : HUB && shiftUnits(crewDay(0)).length) list.push(wallToday);
   if (!isFire() && openShifts7().length) list.push(wallShifts);
   if (TC.loaded && (training7().length || trainingNext(1).length)) list.push(wallTraining);
   if (PR.data && PR.data.topic && (PR.data.blsFormId || PR.data.alsFormId)) list.push(wallProtocol);
