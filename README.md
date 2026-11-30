@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.24.1. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.24.2. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,11 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.24.2 (11/29/2026)
+
+- Crew cards follow Doug's rule: a car is whole with Crew 1 and Crew 2. A C2 Medic Trainee on the list (Kelly O'Loughlin, Lacy Mallare to start) fills an empty Crew 2 from the training or 3rd call seat, never from a PMA seat, and shows as "C2 Medic Trainee". PMAs and other riders show with their own title and never fill. An empty Crew 2 now says Open. Same on M51, M52 and M54.
+- Position titles and the trainee list are set in CG Staff 1.41 (Positions) and arrive with GET /fleet/brief as `pos` (ncems-checks 1.18). Until then the Hub uses the defaults above.
 
 ### v3.24.1 (11/28/2026)
 

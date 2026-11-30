@@ -710,7 +710,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.24.1';
+var HUB_VERSION = '3.24.2';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1015,7 +1015,18 @@ function crewRigs() {
   return out;
 }
 var CALL_ROLE = { M51: 'First out', M52: 'First out', M53: 'Summer unit', M54: 'Third out' };
-function seatLabel(s) { return s === 'C1' ? 'Crew 1' : s === 'C2' ? 'Crew 2' : /^TRN|TRAIN/i.test(s) ? 'Training' : 'Crew 3'; }
+/* 3.24.2 (Doug 11/29): crew positions. A car is whole with Crew 1 and Crew 2. A C2 Medic Trainee on the list fills an empty
+   Crew 2 from any other seat except a PMA seat. PMAs and other riders always show, never fill. Same rule on M51, M52, M54.
+   Titles and the trainee list are set in CG Staff (Positions, 1.41) and come in with GET /fleet/brief as `pos` (ncems-checks 1.18). */
+var POS_DEF = { titles: { C1: 'Crew 1', C2: 'Crew 2', TRAINEE: 'C2 Medic Trainee', TRN: 'Training', PMA: 'PMA', THIRD: '3rd Call' }, trainees: ["Kelly O'Loughlin", 'Lacy Mallare'] };
+function posTitle(k) { var t = (SNAP.pos && SNAP.pos.titles && SNAP.pos.titles[k]) || POS_DEF.titles[k] || k; return String(t).replace(/[<>&"]/g, ''); }
+function posNorm(n) { var x = String(n || '').toLowerCase(); if (x.indexOf(',') >= 0) { var a = x.split(','); x = (a[1] || '') + ' ' + a[0]; } return x.replace(/[^a-z]/g, ''); }
+function isTrainee(n) { var k = posNorm(n), list = (SNAP.pos && Array.isArray(SNAP.pos.trainees)) ? SNAP.pos.trainees : POS_DEF.trainees; return !!k && list.some(function(t){ return posNorm(t) === k; }); }
+function seatKind(seat, role) { var t = String(seat || '') + ' ' + String(role || ''); return /PMA|RIDE/i.test(t) ? 'PMA' : /3RD|THIRD/i.test(t) ? 'THIRD' : /TRN|TRAIN/i.test(t) ? 'TRN' : 'OTHER'; }
+function seatLabel(s, role) {
+  if (s === 'C1') return posTitle('C1'); if (s === 'C2') return posTitle('C2'); if (s === 'TRAINEE') return posTitle('TRAINEE'); if (s === 'AC') return 'Crew 3';
+  var k = seatKind(s, role); return k === 'OTHER' ? String(role || s).replace(/[<>&"]/g, '') : posTitle(k);
+}
 function hm(t) { var m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? (m[1].length === 1 ? '0' : '') + m[1] + ':' + m[2] : ''; }
 /* ===== 3.15 FD13 SCHEDULE (ncems-checks 1.12 /fleet/fire, from Derek's schedule: Engine 50, 51, 52, every filled seat) ===== */
 var FIRE = { data: null, err: '', at: 0 };
@@ -1244,7 +1255,7 @@ function boardExtras(crews, dayKey) {
     (w[c] || []).forEach(function(p){
       if (!p || !p.person || p.seat === 'C1' || p.seat === 'C2') return;
       var have = (out[c] || []).some(function(q){ return String(q.person).toLowerCase() === String(p.person).toLowerCase(); });
-      if (!have) (out[c] = out[c] || []).push({ seat: /train/i.test(p.role || '') ? 'TRN' : p.seat, person: p.person, start: p.start, end: p.end });
+      if (!have) (out[c] = out[c] || []).push({ seat: p.seat, role: p.role || '', person: p.person, start: p.start, end: p.end });   /* 3.24.2: keep Derek's seat and role */
     });
   });
   return out;
@@ -1260,11 +1271,21 @@ function shiftUnits(dayKey) {
     var station = String((rig && rig.station) || (info[c] && info[c].station) || '51');
     var bySeat = {};
     crews[c].forEach(function(p){ (bySeat[p.seat] = bySeat[p.seat] || []).push(p); });
+    var c2Trainee = false;   /* 3.24.2: a C2 Medic Trainee (not in a PMA seat) fills an empty Crew 2 */
+    if (!bySeat.C2) Object.keys(bySeat).some(function(k){
+      if (k === 'C1' || k === 'AC') return false;
+      var ps = bySeat[k];
+      for (var i = 0; i < ps.length; i++) if (seatKind(ps[i].seat, ps[i].role) !== 'PMA' && isTrainee(ps[i].person)) {
+        bySeat.C2 = [ps[i]]; ps.splice(i, 1); if (!ps.length) delete bySeat[k]; c2Trainee = true; return true;
+      }
+      return false;
+    });
     var rank = function(k){ return k === 'C1' ? 0 : k === 'C2' ? 1 : 2; };
     var seats = Object.keys(bySeat).sort(function(a, b){ return rank(a) - rank(b) || (a < b ? -1 : 1); }).map(function(sk){
       var ps = bySeat[sk];
-      return { label: seatLabel(sk), names: ps.map(function(p){ return p.person + (ps.length > 1 && hm(p.start) ? ' ' + hm(p.start) + ' to ' + hm(p.end) : ''); }).join(', ') };
+      return { label: sk === 'C2' && c2Trainee ? posTitle('TRAINEE') : seatLabel(sk, ps[0] && ps[0].role), names: ps.map(function(p){ return p.person + (ps.length > 1 && hm(p.start) ? ' ' + hm(p.start) + ' to ' + hm(p.end) : ''); }).join(', ') };
     });
+    if (!bySeat.C2 && bySeat.C1) seats.splice(1, 0, { label: posTitle('C2'), names: 'Open', open: true });   /* 3.24.2: empty Crew 2 says Open */
     var core = ['C1', 'C2'].filter(function(sk){ return bySeat[sk]; }).length;
     var missing = ['C1', 'C2'].filter(function(sk){ return !bySeat[sk]; });
     return { call: c, station: station, rig: rig ? rigLabel(rig.rig) + (last ? ' (last known)' : '') : '', shop: rig ? rigLabel(rig.rig) : '', last: last, where: CALL_ROLE[c], seats: seats, missing: missing, short: core < 2, staffed: core + ' of 2 staffed' };
@@ -2060,7 +2081,7 @@ window.addEventListener('resize', function(){ if (MODE === 'wall') fitStage(); }
    Flow: the PeaceHealth Transfer Center's monthly Excel (Chief Shirley forwards it) -> scheduled Claude task -> CG Staff SharePoint "Neuro IR Coverage (do not delete)/nir-coverage.json".
    CG Staff (when Doug, Derek, Dennis or Bryce opens it) sends that file plus the Briefing = Yes items to ncems-checks POST /fleet/brief/sync.
    The Hub reads GET /fleet/brief (any NCEMS sign in). Crews never need access to the CG Staff site. */
-var SNAP = { items: [], itemsAt: '', itemsBy: '', nir: null, nirAt: '', err: '', loaded: false };
+var SNAP = { items: [], itemsAt: '', itemsBy: '', nir: null, nirAt: '', pos: null, err: '', loaded: false };
 var TRI_COLOR = { Red: '#ff6b6b', Yellow: '#f2c94c', Green: '#6fcf97' };
 function loadSnapshot() {
   if (!msalAccount) return Promise.resolve();
@@ -2068,8 +2089,8 @@ function loadSnapshot() {
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(j){
       SNAP.items = Array.isArray(j.items) ? j.items : []; SNAP.itemsAt = j.itemsAt || ''; SNAP.itemsBy = j.itemsBy || '';
-      SNAP.nir = j.nir || null; SNAP.nirAt = j.nirAt || ''; SNAP.err = ''; SNAP.loaded = true; clearTimeout(SNAP.retry);
-      store('ncems_hub_snap_v1', JSON.stringify({ items: SNAP.items, itemsAt: SNAP.itemsAt, itemsBy: SNAP.itemsBy, nir: SNAP.nir, nirAt: SNAP.nirAt }));
+      SNAP.nir = j.nir || null; SNAP.nirAt = j.nirAt || ''; SNAP.pos = j.pos || SNAP.pos || null; SNAP.err = ''; SNAP.loaded = true; clearTimeout(SNAP.retry);
+      store('ncems_hub_snap_v1', JSON.stringify({ items: SNAP.items, itemsAt: SNAP.itemsAt, itemsBy: SNAP.itemsBy, nir: SNAP.nir, nirAt: SNAP.nirAt, pos: SNAP.pos }));
       renderAll();
     })
     .catch(function(e){
@@ -2665,7 +2686,7 @@ function boot() {
   }).catch(function(e){ $('signin').classList.remove('hide'); $('si-err').textContent = e.message || String(e); });
 }
 try { var cn = JSON.parse(store('ncems_hub_notice_v1') || 'null'); if (cn) NOTICE = cn; } catch (e) {}
-try { var cs = JSON.parse(store('ncems_hub_snap_v1') || 'null'); if (cs) { SNAP.items = cs.items || []; SNAP.itemsAt = cs.itemsAt || ''; SNAP.itemsBy = cs.itemsBy || ''; SNAP.nir = cs.nir || null; SNAP.nirAt = cs.nirAt || ''; SNAP.loaded = true; } } catch (e) {}
+try { var cs = JSON.parse(store('ncems_hub_snap_v1') || 'null'); if (cs) { SNAP.items = cs.items || []; SNAP.itemsAt = cs.itemsAt || ''; SNAP.itemsBy = cs.itemsBy || ''; SNAP.nir = cs.nir || null; SNAP.nirAt = cs.nirAt || ''; SNAP.pos = cs.pos || null; SNAP.loaded = true; } } catch (e) {}
 boot();
 checkForUpdate();
 setInterval(function(){
