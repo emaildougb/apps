@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.26. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.28. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -21,7 +21,7 @@ Version 3.26. Three views at one address: **Wall** (the station TV, cycles on it
 1. Open the settings link above. GitHub opens `season/christmas.json` for editing (signed in as emaildougb).
 2. Change a value (the table below). Keep the quotes and commas exactly as they are.
 3. Click **Commit changes**, then **Commit changes** again in the box.
-4. The station TVs pick it up within 30 minutes. To see it right away, reload the Wall.
+4. The station TVs pick it up within about a minute. Doug, Derek, Dennis and Bryce can also change the Christmas Wall on the Desk (Christmas Wall page in the sidebar), which saves to the same settings.
 
 | Setting | What it does | Choices |
 |---|---|---|
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.28 (12/1/2026)
+
+- Christmas Wall editor on the Desk (sidebar, Christmas Wall). Only Doug, Derek, Dennis and Bryce see it; everyone else sees the settings read only. Backgrounds (tiles and Add photo), rotate daily, darken, fog, snow, flake size, wind, lights, corners, ground snow, snow on presents, ribbon, paper and bow per station. Save to station TVs, Undo last change and Reset to Christmas defaults. The last save shows who and when.
+- The Wall and Desk read the saved theme from ncems-checks 1.19 every minute. season/christmas.json is the fallback when nothing is saved.
+- Crew cards: a C2 Medic Trainee on the 3rd Call seat fills an empty Crew 2 (M54 is the callback or minimum car), and the trainee shows "(out of station coverage)". This replaces 3.26 and includes the 3.27 change, so 3.27 is not needed.
 
 ### v3.26 (12/1/2026)
 

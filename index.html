@@ -553,6 +553,7 @@ body.fire .ems-only { display: none !important; }
     <button type="button" data-v="notes">Daily Snapshot</button>
     <button type="button" data-v="soon" data-soon="lms">Training Status <span class="s">Soon</span></button>
     <button type="button" data-v="apps">Apps</button>
+    <button type="button" data-v="xmas" id="nav-xmas" class="hide">Christmas Wall</button>
   </aside>
   <header class="top">
     <img src="logo.png" alt="" id="top-logo">
@@ -589,7 +590,7 @@ body.fire .ems-only { display: none !important; }
   <div class="notice" id="notice" onclick="openInfo()"><b id="notice-kind">Notice</b><span id="notice-text"></span></div>
 
   <main class="desk" id="desk">
-    <div class="title-row on" data-tab="home" data-desk="home schedule shifts duties checks weather map notes soon apps training">
+    <div class="title-row on" data-tab="home" data-desk="home schedule shifts duties checks weather map notes soon apps training xmas">
       <div>
         <h1 id="d-title">Today</h1>
         <p id="d-sub"></p>
@@ -699,6 +700,7 @@ body.fire .ems-only { display: none !important; }
       <div class="row"><div class="grow">Duty BC<div class="sub">From Derek's board feed</div></div><span class="tag dim">Live</span></div>
     </section>
 
+    <section class="panel span-12" id="xmas-panel" data-tab="xmas" data-desk="xmas" aria-labelledby="h-xmas"><div class="ph"><h2 id="h-xmas">Christmas Wall</h2></div><div id="xmas-edit"></div></section>
     <section class="panel span-12" data-tab="apps" data-desk="apps" aria-labelledby="h-apps">
       <div class="ph"><h2 id="h-apps">Apps</h2></div>
       <div id="apps-body"></div>
@@ -754,7 +756,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.26';
+var HUB_VERSION = '3.28';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1327,7 +1329,7 @@ function shiftUnits(dayKey) {
     if (!bySeat.C2) Object.keys(bySeat).some(function(k){
       if (k === 'C1' || k === 'AC') return false;
       var ps = bySeat[k];
-      for (var i = 0; i < ps.length; i++) if (seatKind(ps[i].seat, ps[i].role) !== 'PMA' && seatKind(ps[i].seat, ps[i].role) !== 'THIRD' && isTrainee(ps[i].person)) {
+      for (var i = 0; i < ps.length; i++) if (seatKind(ps[i].seat, ps[i].role) !== 'PMA' && isTrainee(ps[i].person)) {
         bySeat.C2 = [ps[i]]; ps.splice(i, 1); if (!ps.length) delete bySeat[k]; c2Trainee = true; return true;
       }
       return false;
@@ -1664,7 +1666,7 @@ var SOON = {
   lms: ['Training Status', 'Training records and completion will show here once the new LMS is connected.'],
   fd13: ['Fire District 13', 'Fire District 13 items will show here in a later build.']
 };
-var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar' };
+var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar', xmas: 'Christmas Wall' };
 var VIEW = 'home', SOON_KEY = '';
 function goView(v, soonKey) {
   VIEW = VIEW_TITLE[v] || v === 'soon' ? v : 'home'; SOON_KEY = soonKey || '';
@@ -1676,6 +1678,7 @@ function goView(v, soonKey) {
   else $('d-title').textContent = VIEW === 'checks' && isFire() ? 'FD13 Apparatus Check' : VIEW_TITLE[VIEW];   /* 3.18 */
   if (VIEW === 'map') ensureDeskMap();
   if (VIEW === 'training') renderTraining();
+  if (VIEW === 'xmas') renderXmasEditor();
   if (VIEW === 'shifts') loadShifts();
   window.scrollTo(0, 0);
 }
@@ -1894,13 +1897,113 @@ var XMAS_DEF = { background: 'season/xmas/tree1.webp', backgrounds: [], rotateDa
   lights: 'warm', corners: 'ornaments', groundSnow: true, snowOnPresents: true, ribbon: true,
   paper: { '51': 'redgold', '52': 'navy' }, bow: { '51': 'red', '52': 'blue' } };
 var XMAS = JSON.parse(JSON.stringify(XMAS_DEF)), XMAS_SIG = '';
-function loadXmasConf() {
-  fetch('season/christmas.json?nc=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
-    if (!j) return; var x = JSON.parse(JSON.stringify(XMAS_DEF));
-    Object.keys(j).forEach(function(k){ if (k === 'paper' || k === 'bow') Object.keys(j[k] || {}).forEach(function(s){ x[k][s] = j[k][s]; }); else x[k] = j[k]; });
-    var sig = JSON.stringify(x); if (sig === XMAS_SIG) return; XMAS_SIG = sig; XMAS = x;
-    if (SEASON.cur === 'christmas') { SEASON.cur = null; applySeason(); if (MODE === 'wall') renderWall(); }
-  }).catch(function(){});
+/* ===== 3.28 CHRISTMAS WALL EDITOR (Doug 12/1) =====
+   The saved theme lives in ncems-checks 1.19: GET /theme (any signed in), PUT /theme, POST /theme/undo, POST /theme/photo
+   (editors only: Doug, Derek, Dennis, Bryce). The Wall and Desk read the saved theme every minute. season/christmas.json
+   is used when nothing is saved yet. */
+var XMAS_EDIT = { canEdit: false, theme: null, draft: null, msg: '' };
+var XMAS_PAPERS = [['redgold', 'Red and gold'], ['navy', 'Navy dots'], ['plaid', 'Plaid'], ['silver', 'Silver'], ['kraft', 'Kraft']];
+var XMAS_BOWS = [['red', 'Red bow'], ['blue', 'Blue bow'], ['none', 'No bow']];
+var XMAS_TILES = ['season/xmas/tree1.webp', 'season/xmas/tree2.webp', 'season/xmas/deer.webp'];
+function xmasApply(j) {
+  if (!j) return; var x = JSON.parse(JSON.stringify(XMAS_DEF));
+  Object.keys(j).forEach(function(k){ if (k === 'paper' || k === 'bow') Object.keys(j[k] || {}).forEach(function(s){ x[k][s] = j[k][s]; }); else x[k] = j[k]; });
+  var sig = JSON.stringify(x); if (sig === XMAS_SIG) return; XMAS_SIG = sig; XMAS = x;
+  if (SEASON.cur === 'christmas') { SEASON.cur = null; applySeason(); if (MODE === 'wall') renderWall(); }
+}
+function xmasFromFile() {
+  fetch('season/christmas.json?nc=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(xmasApply).catch(function(){});
+}
+function xmasFromWorker() {
+  if (!msalAccount) return Promise.resolve(false);
+  return idToken().then(function(t){ return fetch(FLEET_URL + '/theme', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' }); })
+    .then(function(r){ if (!r.ok) return false; return r.json().then(function(j){
+      XMAS_EDIT.canEdit = !!j.canEdit; XMAS_EDIT.theme = j.theme || null; renderNavXmas();
+      if (VIEW === 'xmas') renderXmasEditor();
+      if (j.theme && j.theme.settings) { xmasApply(j.theme.settings); return true; }
+      return false; }); })
+    .catch(function(){ return false; });
+}
+function loadXmasConf() { xmasFromWorker().then(function(ok){ if (!ok) xmasFromFile(); }); }
+function renderNavXmas() { var b = $('nav-xmas'); if (b) b.classList.toggle('hide', !XMAS_EDIT.canEdit); }
+function xmasEditDraft() { if (!XMAS_EDIT.draft) XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS)); return XMAS_EDIT.draft; }
+function xmasTiles(d) { var t = XMAS_TILES.slice(); (Array.isArray(d.backgrounds) ? d.backgrounds : []).forEach(function(u){ if (t.indexOf(u) < 0) t.push(u); }); return t; }
+function xmasWhen() { return (XMAS_EDIT.theme && XMAS_EDIT.theme.by) ? 'Last saved by ' + XMAS_EDIT.theme.by + ', ' + new Date(XMAS_EDIT.theme.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Nothing saved yet. The Christmas file is in use.'; }
+function xmasSetMsg(m) { XMAS_EDIT.msg = m; var el = $('xe-msg'); if (el) el.textContent = m; }
+function renderXmasEditor() {
+  var box = $('xmas-edit'); if (!box) return;
+  var d = xmasEditDraft(), ro = !XMAS_EDIT.canEdit, dis = ro ? ' disabled' : '';
+  var tiles = xmasTiles(d); d.backgrounds = tiles;
+  var sl = function(id, label, min, max, step, val){ return '<label class="xe-row"><span>' + label + '</span><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"' + dis + '><output>' + val + '</output></label>'; };
+  var sel = function(id, opts, val){ return '<select id="' + id + '"' + dis + '>' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+  var chk = function(id, label, val){ return '<label class="xe-row"><span>' + label + '</span><input type="checkbox" id="' + id + '"' + (val ? ' checked' : '') + dis + '></label>'; };
+  var bgTiles = tiles.map(function(u){ return '<div class="xe-tile' + (u === d.background ? ' on' : '') + '" data-bg="' + esc(u) + '" style="background-image:url(' + esc(u) + ')"></div>'; }).join('');
+  var add = ro ? '' : '<label class="xe-tile xe-add">+ Add photo<input type="file" id="xe-file" accept="image/jpeg,image/png,image/webp" hidden></label>';
+  var pap = d.paper || {}, bow = d.bow || {};
+  box.innerHTML = '<style>.xe-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.xe-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.xe-tile{aspect-ratio:16/9;border-radius:6px;background-size:cover;background-position:center;border:2px solid transparent;cursor:pointer;display:grid;place-items:center;font-size:12px;color:#fff}.xe-tile.on{border-color:#f0d27a}.xe-add{border:2px dashed #666;background:none;color:#aaa}.xe-row{display:flex;align-items:center;gap:8px;margin:6px 0}.xe-row>span{flex:1}.xe-row input[type=range]{flex:1.3}.xe-row output{width:36px;text-align:right}.xe-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.xe-note,.xe-who{font-size:12px;opacity:.75;margin:8px 0}.xe-msg{font-size:13px;min-height:18px}@media(max-width:900px){.xe-grid{grid-template-columns:1fr}}</style>' +
+    (ro ? '<p class="xe-note">Only Doug, Derek, Dennis and Bryce can change this. You can see the settings here.</p>' : '<p class="xe-note">Save sends the change to the station TVs within about a minute.</p>') +
+    '<div class="xe-grid"><div><h3>Background</h3><div class="xe-tiles">' + bgTiles + add + '</div>' + chk('xe-rotate', 'Change background each day', d.rotateDaily) +
+    '<h3>Atmosphere</h3>' + sl('xe-darken', 'Darken', 0, 90, 1, Math.round((+d.darken || 0) * 100)) + sl('xe-fog', 'Fog', 0, 100, 1, +d.fog || 0) + sl('xe-snow', 'Snow amount', 0, 300, 1, +d.snow || 0) + sl('xe-size', 'Flake size', 5, 25, 1, Math.round((+d.flakeSize || 1) * 10)) + sl('xe-wind', 'Wind', 0, 100, 1, +d.wind || 0) +
+    '</div><div><h3>Decorations</h3>' + sel('xe-lights', [['warm', 'Warm white'], ['multi', 'Multi color'], ['gold', 'Gold'], ['off', 'Off']], d.lights) + sel('xe-corners', [['ornaments', 'Ornaments'], ['garland', 'Pine bough'], ['none', 'Off']], d.corners) +
+    chk('xe-ground', 'Snow on the ground', d.groundSnow) + chk('xe-presents', 'Snow on the presents', d.snowOnPresents) + chk('xe-ribbon', 'Ribbon', d.ribbon) +
+    '<h3>Each station</h3><div class="xe-row"><b>51</b>' + sel('xe-p51', XMAS_PAPERS, pap['51'] || 'redgold') + sel('xe-b51', XMAS_BOWS, bow['51'] || 'red') + '</div>' +
+    '<div class="xe-row"><b>52</b>' + sel('xe-p52', XMAS_PAPERS, pap['52'] || 'navy') + sel('xe-b52', XMAS_BOWS, bow['52'] || 'blue') + '</div>' +
+    '</div></div>' +
+    (ro ? '' : '<div class="xe-btns"><button type="button" id="xe-save">Save to station TVs</button><button type="button" id="xe-undo">Undo last change</button><button type="button" id="xe-reset">Reset to Christmas defaults</button></div>') +
+    '<p class="xe-who" id="xe-who">' + esc(xmasWhen()) + '</p><p class="xe-msg" id="xe-msg">' + esc(XMAS_EDIT.msg) + '</p>';
+  wireXmasEditor();
+}
+function xmasReadDraft() {
+  var d = xmasEditDraft(), g = function(id){ return $(id); };
+  d.darken = (+g('xe-darken').value) / 100; d.fog = +g('xe-fog').value; d.snow = +g('xe-snow').value; d.flakeSize = (+g('xe-size').value) / 10; d.wind = +g('xe-wind').value;
+  d.rotateDaily = g('xe-rotate').checked; d.lights = g('xe-lights').value; d.corners = g('xe-corners').value;
+  d.groundSnow = g('xe-ground').checked; d.snowOnPresents = g('xe-presents').checked; d.ribbon = g('xe-ribbon').checked;
+  d.paper = { '51': g('xe-p51').value, '52': g('xe-p52').value }; d.bow = { '51': g('xe-b51').value, '52': g('xe-b52').value };
+}
+function xmasAfterSave(okMsg) {
+  return function(r){ return r.json().then(function(j){
+    if (!r.ok || !j.ok) throw new Error(j.error || ('error ' + r.status));
+    XMAS_EDIT.theme = j.theme; XMAS_EDIT.draft = null; xmasApply(j.theme.settings);
+    XMAS_EDIT.msg = okMsg; renderXmasEditor(); }); };
+}
+function xmasPut(settings, okMsg) {
+  xmasSetMsg('Saving...');
+  return idToken().then(function(t){ return fetch(FLEET_URL + '/theme', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ settings: settings }) }); })
+    .then(xmasAfterSave(okMsg)).catch(function(e){ xmasSetMsg('Could not save: ' + (e.message || e)); });
+}
+function wireXmasEditor() {
+  if (!XMAS_EDIT.canEdit) return;
+  document.querySelectorAll('#xmas-edit input, #xmas-edit select').forEach(function(el){
+    if (el.type === 'file') return;
+    el.addEventListener('input', function(){ var o = el.parentNode && el.parentNode.querySelector('output'); if (o) o.textContent = el.value; xmasReadDraft(); });
+    el.addEventListener('change', function(){ xmasReadDraft(); });
+  });
+  document.querySelectorAll('#xmas-edit .xe-tile[data-bg]').forEach(function(el){
+    el.addEventListener('click', function(){ xmasReadDraft(); xmasEditDraft().background = el.getAttribute('data-bg'); renderXmasEditor(); });
+  });
+  var fi = $('xe-file');
+  if (fi) fi.addEventListener('change', function(){
+    var f = fi.files && fi.files[0]; if (!f) return;
+    xmasSetMsg('Adding ' + f.name + '...');
+    idToken().then(function(t){
+      var name = f.name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-').slice(0, 40) || 'background';
+      return fetch(FLEET_URL + '/theme/photo?name=' + encodeURIComponent(name), { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': f.type }, body: f });
+    }).then(function(r){ return r.json().then(function(j){
+      if (!r.ok || !j.ok) throw new Error(j.error || ('error ' + r.status));
+      xmasReadDraft(); var d = xmasEditDraft(); d.background = j.url; d.backgrounds = xmasTiles(d); if (d.backgrounds.indexOf(j.url) < 0) d.backgrounds.push(j.url);
+      XMAS_EDIT.msg = 'Picture added. Press Save to show it on the TVs.'; renderXmasEditor(); }); })
+    .catch(function(e){ xmasSetMsg('Could not add the picture: ' + (e.message || e)); });
+  });
+  var sv = $('xe-save');
+  if (sv) sv.addEventListener('click', function(){ xmasReadDraft(); xmasPut(xmasEditDraft(), 'Saved. Station TVs pick it up within about a minute.'); });
+  var rs = $('xe-reset');
+  if (rs) rs.addEventListener('click', function(){ if (!confirm('Put the Christmas Wall back to the defaults?')) return; XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS_DEF)); xmasPut(XMAS_EDIT.draft, 'Reset to the Christmas defaults.'); });
+  var un = $('xe-undo');
+  if (un) un.addEventListener('click', function(){
+    xmasSetMsg('Undoing...');
+    idToken().then(function(t){ return fetch(FLEET_URL + '/theme/undo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); })
+      .then(xmasAfterSave('Put back the save before.')).catch(function(e){ xmasSetMsg('Could not undo: ' + (e.message || e)); });
+  });
 }
 function xmasBg() {
   var list = Array.isArray(XMAS.backgrounds) && XMAS.backgrounds.length ? XMAS.backgrounds : [];
@@ -1995,7 +2098,7 @@ function xmasTick(t) {
   });
   requestAnimationFrame(xmasTick);
 }
-loadXmasConf(); setInterval(loadXmasConf, 30 * 60e3);
+loadXmasConf(); setInterval(loadXmasConf, 60e3);   /* 3.28: the saved theme every minute */
 var SZ_DESK_MASK = '-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%)';
 function applyDeskSeason(t) {
   var el = $('season-desk'); if (!el) return;
