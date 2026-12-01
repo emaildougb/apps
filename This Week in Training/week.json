@@ -1,15 +1,15 @@
 {
-  "topic": "Pleural Decompression",
-  "page": "108",
+  "topic": "Respiratory Distress",
+  "page": "58",
   "protocols": "2026 Protocols v1.22",
-  "date": "November 16, 2026",
+  "date": "November 30, 2026",
   "scenario": [
-    "A 30 year old restrained driver from a T-bone collision is deteriorating fast.",
-    "Breath sounds are absent on the right, neck veins are distended, and he is hypotensive.",
-    "Your partner says the bag is getting hard to squeeze.",
+    "A 62-year-old with known COPD is sitting tripod on the edge of the bed.",
+    "She is speaking in two-word sentences and wheezing throughout.",
+    "Her SpO2 is 86 percent on room air.",
     "What do you do, and in what order?"
   ],
-  "blsFormId": "icA9FV4JIEqNEDkyGgrKCZLjiVjHWHdPsPGJbyEFNKZUODdENUIzTzBJSENKSE5GN0lXRlBWTkQ5Qy4u",
-  "alsFormId": "icA9FV4JIEqNEDkyGgrKCZLjiVjHWHdPsPGJbyEFNKZUNDdOT1hSTkZMSFI2RzdVVlA2Tjg2UEsyNy4u",
+  "blsFormId": "icA9FV4JIEqNEDkyGgrKCZLjiVjHWHdPsPGJbyEFNKZUNTQ3RzhFUlNTSVNaSVkzMVVBQ0tFOUNHRS4u",
+  "alsFormId": "icA9FV4JIEqNEDkyGgrKCZLjiVjHWHdPsPGJbyEFNKZURDBXQzk4QVY2MllWTjhNQzJVVUtSTDRQOC4u",
   "note": "Scan to answer. About three minutes.\nBLS for EMTs, ALS for medics."
 }
