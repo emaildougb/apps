@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.24.3. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.25. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -123,6 +123,13 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.25 (11/30/2026)
+
+- New Christmas Wall (Doug's mockup): photo or drawn night forest background, drifting fog, a snowbank along the bottom, crystal snowfall with gusts that blow both ways, warm twinkling lights across the top, ornament branches in the corners. On the Today slide each station is wrapped like a present with its own paper and bow, a snow cap on top and faded edges.
+- Dates: Thanksgiving theme Nov 20 through Thanksgiving Day; Christmas from the day after Thanksgiving through Dec 28 (New Year's, Dec 29 to Jan 3, comes later). `?theme=christmas` previews it.
+- Settings live in `season/christmas.json` (background, which backgrounds to rotate daily, darken, fog 0 to 200, snow 0 to 400, flake size, wind, lights warm/multi/gold/off, corners ornaments/garland/none, ground snow, snow on presents, ribbon, paper and bow per station). The Wall rereads it every 30 minutes. Pictures live in `season/xmas/`. A missing picture just leaves the drawn night forest.
+- Thanksgiving theme and pictures are kept for next year.
 
 ### v3.24.3 (11/30/2026)
 

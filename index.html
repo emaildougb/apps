@@ -402,6 +402,50 @@ body.deskui.sz-desk #app { padding-bottom: 64px; }
 .sz-bulb { animation: szTwinkle 3.6s ease-in-out infinite; }
 @keyframes szTwinkle { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .sz-fall, .sz-fall > *, .sz-bulb { animation: none !important; } }
+/* 3.25 (Doug 11/30): classy Christmas Wall. Settings in season/christmas.json, pictures in season/xmas/ */
+.xm-night { position: absolute; inset: 0; background: linear-gradient(180deg, #04070d 0%, #071120 55%, #0b1828 100%); }
+.xm-moon { position: absolute; right: 260px; top: 70px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(220,230,255,.18) 0%, rgba(160,180,230,.06) 35%, transparent 70%); }
+.xm-trees { position: absolute; left: 0; bottom: 0; width: 1920px; height: 520px; }
+.xm-photo { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.xm-dim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,7,13,1) 0%, rgba(4,7,13,.8) 60%, rgba(4,7,13,.9) 100%); }
+.xm-fog { position: absolute; border-radius: 50%; filter: blur(50px); }
+.xm-fog.a { width: 1600px; height: 420px; left: -300px; bottom: 60px; background: radial-gradient(ellipse, rgba(200,215,235,.16), transparent 70%); animation: xmDriftA 90s ease-in-out infinite alternate; }
+.xm-fog.b { width: 1400px; height: 360px; right: -400px; bottom: 180px; background: radial-gradient(ellipse, rgba(190,205,230,.12), transparent 70%); animation: xmDriftB 120s ease-in-out infinite alternate; }
+.xm-fog.c { width: 2200px; height: 300px; left: -100px; bottom: -80px; background: radial-gradient(ellipse, rgba(210,220,240,.20), transparent 70%); animation: xmDriftA 150s ease-in-out infinite alternate-reverse; }
+.xm-fog.d { width: 2400px; height: 520px; left: -300px; bottom: 80px; background: radial-gradient(ellipse, rgba(215,225,242,.30), transparent 70%); animation: xmDriftB 100s ease-in-out infinite alternate; }
+.xm-fog.e { width: 2000px; height: 380px; left: -200px; top: 220px; background: radial-gradient(ellipse, rgba(205,218,238,.20), transparent 70%); animation: xmDriftA 130s ease-in-out infinite alternate; }
+@keyframes xmDriftA { from { transform: translateX(-120px); } to { transform: translateX(220px); } }
+@keyframes xmDriftB { from { transform: translateX(160px); } to { transform: translateX(-240px); } }
+.xm-layer { position: absolute; inset: 0; }
+.xm-ground { position: absolute; left: 0; bottom: -70px; width: 1920px; height: auto; filter: brightness(.82) saturate(.9); }
+.xm-snow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.xm-lights { position: absolute; left: 0; top: 0; width: 1920px; height: 80px; }
+.xm-bulb { transform-box: fill-box; transform-origin: center; animation: xmTw var(--d) ease-in-out infinite; animation-delay: var(--dl); }
+@keyframes xmTw { 0%, 100% { opacity: 1; } 45% { opacity: .35; } 55% { opacity: .5; } }
+.xm-corner { position: absolute; }
+.xm-corner.tr { right: -24px; top: -26px; width: 380px; } .xm-corner.bl { left: -16px; bottom: -14px; width: 300px; }
+.xm-corner.gc { right: -18px; top: -20px; width: 470px; transform: scaleX(-1); } .xm-corner.gs { left: -20px; bottom: -16px; width: 380px; transform: scaleX(-1); }
+.xm-fogfront { position: absolute; left: 0; right: 0; bottom: 0; height: 260px; }
+.xm-fogfront .xm-fog { bottom: -120px; }
+body.sz-xmas .w-head, body.sz-xmas .xw h2 { text-shadow: 0 2px 12px rgba(0,0,0,.85); }
+body.sz-xmas.xm-cornered .w-head { padding-right: 250px; }
+body.sz-xmas .xw h2 { color: #e7e9ee !important; }
+.xw { position: relative; padding: 22px; border-radius: 30px; }
+.xw > h2, .xw > .xw-units { position: relative; z-index: 1; }
+.xw-paper { position: absolute; inset: 0; border-radius: 30px; background-size: 120px 120px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%), linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%), linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); mask-composite: intersect; }
+.xw-paper.redgold { background-color: #6e0f17; background-image: repeating-linear-gradient(45deg, transparent 0 22px, rgba(212,175,95,.55) 22px 24px, transparent 24px 46px), radial-gradient(circle at 50% 50%, rgba(232,201,128,.8) 0 3px, transparent 4px); }
+.xw-paper.navy { background-color: #13203f; background-image: radial-gradient(circle at 50% 50%, rgba(214,170,90,.85) 0 2.5px, transparent 3.5px), radial-gradient(circle at 0 0, rgba(214,170,90,.45) 0 1.5px, transparent 2.5px), repeating-linear-gradient(45deg, rgba(214,170,90,.18) 0 1px, transparent 1px 28px), repeating-linear-gradient(-45deg, rgba(214,170,90,.18) 0 1px, transparent 1px 28px); }
+.xw-paper.plaid { background-color: #123a26; background-image: repeating-linear-gradient(0deg, rgba(150,20,30,.55) 0 14px, transparent 14px 60px), repeating-linear-gradient(90deg, rgba(150,20,30,.55) 0 14px, transparent 14px 60px), repeating-linear-gradient(0deg, rgba(220,190,110,.5) 0 2px, transparent 2px 30px), repeating-linear-gradient(90deg, rgba(220,190,110,.5) 0 2px, transparent 2px 30px); }
+.xw-paper.silver { background-color: #2a3442; background-image: radial-gradient(circle at 25% 30%, rgba(255,255,255,.75) 0 2px, transparent 3px), radial-gradient(circle at 70% 65%, rgba(220,235,255,.6) 0 1.5px, transparent 2.5px), repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 10px, transparent 10px 20px); }
+.xw-paper.kraft { background-color: #8a6a45; background-image: radial-gradient(circle at 30% 30%, rgba(255,255,255,.85) 0 2.5px, transparent 3.5px), radial-gradient(circle at 75% 70%, rgba(160,20,30,.8) 0 3px, transparent 4px); }
+.xw-ribbon { position: absolute; top: 0; bottom: 0; left: 50%; width: 16px; margin-left: -8px; background: linear-gradient(90deg, #8c1d22, #c8343c 50%, #8c1d22); opacity: .9; border-radius: 3px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 22px, transparent 22px calc(100% - 22px), #000 calc(100% - 22px)); mask-image: linear-gradient(180deg, #000 0 22px, transparent 22px calc(100% - 22px), #000 calc(100% - 22px)); }
+.xw-cap { position: absolute; left: -8px; top: -22px; width: calc(100% + 16px); height: 64px; z-index: 2; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.xw-bow { position: absolute; top: -50px; left: 50%; width: 118px; margin-left: -59px; z-index: 3; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+.xw-bow.blue { width: 84px; margin-left: -42px; top: -40px; }
+@media (prefers-reduced-motion: reduce) { .xm-fog, .xm-bulb { animation: none !important; } }
 
 /* ---------- District map (3.6) ---------- */
 .os-row { display: flex; align-items: center; gap: 14px; min-height: 52px; border-top: 1px solid var(--rule); padding: 6px 0; }
@@ -710,7 +754,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.24.3';
+var HUB_VERSION = '3.25';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1765,7 +1809,7 @@ function fitStage() {
 }
 /* ===== 3.22 SEASONAL WALL THEMES (Doug 11/24) =====
    Thanksgiving Nov 20 to Nov 30: falling leaves, warm amber line on top, cornucopia bottom left, turkey bottom right.
-   Christmas Dec 1 to Jan 1: light snowfall, string lights across the top corners, small lit tree bottom right.
+   Christmas (3.25): day after Thanksgiving through Dec 28, see the CHRISTMAS WALL block below.
    Both sides (NCEMS and FD13), Wall only. Switches by date on its own. ?theme=off turns it off on that screen,
    ?theme=thanksgiving or ?theme=christmas forces one (for a preview), ?theme=auto goes back to the calendar.
    Everything is drawn here as SVG, no outside images. */
@@ -1773,10 +1817,13 @@ var SEASON = { cur: null };
 (function(){ var q = new URLSearchParams(location.search).get('theme'); if (q) store('ncems_hub_theme', q === 'auto' ? null : q); })();
 function seasonNow() {
   var f = store('ncems_hub_theme'); if (f === 'off') return ''; if (f === 'thanksgiving' || f === 'christmas') return f;
-  var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+  var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
   var m = +p.filter(function(x){ return x.type === 'month'; })[0].value, d = +p.filter(function(x){ return x.type === 'day'; })[0].value;
-  if (m === 11 && d >= 20) return 'thanksgiving';
-  if (m === 12 || (m === 1 && d === 1)) return 'christmas';
+  /* 3.25 (Doug 11/30): Thanksgiving Nov 20 through Thanksgiving Day, Christmas from the day after Thanksgiving through Dec 28.
+     New Year's (Dec 29 to Jan 3) comes later as its own theme. */
+  var y = +p.filter(function(x){ return x.type === 'year'; })[0].value, tg = 22 + (11 - new Date(y, 10, 1).getDay()) % 7;   /* 4th Thursday of November */
+  if (m === 11 && d >= 20 && d <= tg) return 'thanksgiving';
+  if ((m === 11 && d > tg) || (m === 12 && d <= 28)) return 'christmas';
   return '';
 }
 function szRand(a, b) { return a + Math.random() * (b - a); }
@@ -1837,6 +1884,118 @@ var SZ_TREE = '<svg width="150" height="129" viewBox="0 0 70 60" style="position
   '<path d="M35 0 L37 5 L42 5 L38 8 L40 13 L35 10 L30 13 L32 8 L28 5 L33 5 Z" fill="#ffd24b"/>' +
   ['24,36,#ff4b4b', '44,32,#4b9bff', '30,47,#ffd24b', '47,48,#ff8a3d', '36,22,#4bd16b', '40,41,#ff4b4b'].map(function(v, i){ var a = v.split(',');
     return '<circle class="sz-bulb" style="animation-delay:-' + (i * .6) + 's" cx="' + a[0] + '" cy="' + a[1] + '" r="2.6" fill="' + a[2] + '"/>'; }).join('') + '</svg>';
+/* ===== 3.25 CHRISTMAS WALL (Doug 11/30) =====
+   Built from Doug's mockup: photo or drawn night forest, drifting fog, snowbank, crystal snowfall with gusts that blow
+   both ways, warm twinkling lights, ornament branches in the corners, and on the Today slide each station wrapped like a
+   present (its own paper and bow, snow cap on top, faded edges). Settings come from season/christmas.json (read every
+   30 minutes), so changing a picture or the snow amount is a small file edit. A picture that is missing just leaves the
+   drawn night forest showing. */
+var XMAS_DEF = { background: 'season/xmas/tree1.webp', backgrounds: [], rotateDaily: false, darken: .55, fog: 70, snow: 90, flakeSize: 1, wind: 35,
+  lights: 'warm', corners: 'ornaments', groundSnow: true, snowOnPresents: true, ribbon: true,
+  paper: { '51': 'redgold', '52': 'navy' }, bow: { '51': 'red', '52': 'blue' } };
+var XMAS = JSON.parse(JSON.stringify(XMAS_DEF)), XMAS_SIG = '';
+function loadXmasConf() {
+  fetch('season/christmas.json?nc=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (!j) return; var x = JSON.parse(JSON.stringify(XMAS_DEF));
+    Object.keys(j).forEach(function(k){ if (k === 'paper' || k === 'bow') Object.keys(j[k] || {}).forEach(function(s){ x[k][s] = j[k][s]; }); else x[k] = j[k]; });
+    var sig = JSON.stringify(x); if (sig === XMAS_SIG) return; XMAS_SIG = sig; XMAS = x;
+    if (SEASON.cur === 'christmas') { SEASON.cur = null; applySeason(); if (MODE === 'wall') renderWall(); }
+  }).catch(function(){});
+}
+function xmasBg() {
+  var list = Array.isArray(XMAS.backgrounds) && XMAS.backgrounds.length ? XMAS.backgrounds : [];
+  if (XMAS.rotateDaily && list.length) { var k = crewDay(0).split('-'); return list[Math.floor(Date.UTC(+k[0], +k[1] - 1, +k[2]) / 864e5) % list.length]; }
+  return XMAS.background || '';
+}
+function xmasTrees() {
+  var h = '', seed = 7, rnd = function(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  [{ y: 330, s: .55, c: '#0f2130', n: 34 }, { y: 400, s: .8, c: '#0b1a24', n: 24 }, { y: 480, s: 1.15, c: '#07121a', n: 16 }].forEach(function(r){
+    for (var i = 0; i < r.n; i++) {
+      var x = (i + rnd() * .6) * (1920 / r.n), ht = (140 + rnd() * 90) * r.s, w = ht * .42, y = r.y + rnd() * 30;
+      var pt = function(a, b){ return (x + w * a).toFixed(0) + ' ' + (y - ht * b).toFixed(0); };
+      h += '<path fill="' + r.c + '" d="M' + pt(0, 1) + ' L' + pt(.35, .62) + ' L' + pt(.18, .62) + ' L' + pt(.5, .3) + ' L' + pt(.25, .3) + ' L' + pt(.6, 0) + ' L' + pt(-.6, 0) + ' L' + pt(-.25, .3) + ' L' + pt(-.5, .3) + ' L' + pt(-.18, .62) + ' L' + pt(-.35, .62) + 'Z"/>';
+    }
+    h += '<rect x="0" y="' + (r.y + 20) + '" width="1920" height="200" fill="' + r.c + '"/>';
+  });
+  return '<svg class="xm-trees" viewBox="0 0 1920 520" preserveAspectRatio="none">' + h + '</svg>';
+}
+function xmasLights() {
+  var mode = XMAS.lights; if (mode === 'off') return '';
+  var pal = mode === 'gold' ? ['#ffd27a', '#c8343c', '#ffe3a1', '#b02a32'] : mode === 'multi' ? ['#ffcf6e', '#e0525a', '#6fcf97', '#7fb2ff', '#fff0c8'] : ['#ffe3a1', '#ffd27a', '#fff0c8'];
+  var wire = '', bulbs = '', n = 0, sw = 6, w = 1920 / sw;
+  for (var s = 0; s < sw; s++) {
+    var x0 = s * w, x1 = x0 + w; wire += 'M' + x0 + ' 6 Q' + (x0 + w / 2) + ' 56 ' + x1 + ' 6 ';
+    for (var i = 1; i < 9; i++) { var t = i / 9, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + w / 2) + t * t * x1, yy = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 56 + t * t * 6, c = pal[n++ % pal.length];
+      bulbs += '<g class="xm-bulb" style="--d:' + (2.4 + Math.random() * 3).toFixed(2) + 's;--dl:-' + (Math.random() * 4).toFixed(2) + 's"><circle cx="' + x.toFixed(1) + '" cy="' + (yy + 9).toFixed(1) + '" r="13" fill="' + c + '" opacity=".22" filter="url(#xmgl)"/><ellipse cx="' + x.toFixed(1) + '" cy="' + (yy + 9).toFixed(1) + '" rx="5" ry="7.5" fill="' + c + '"/></g><rect x="' + (x - 2.5).toFixed(1) + '" y="' + (yy - 1).toFixed(1) + '" width="5" height="4" fill="#2a2f36"/>'; }
+  }
+  return '<svg class="xm-lights" viewBox="0 0 1920 80"><defs><filter id="xmgl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="5"/></filter></defs><path d="' + wire + '" stroke="#1c2128" stroke-width="2.2" fill="none"/>' + bulbs + '</svg>';
+}
+function xmasBack() {
+  var bg = xmasBg(), f = +XMAS.fog || 0;
+  return '<div class="xm-night"></div><div class="xm-moon"></div>' + xmasTrees() +
+    (bg ? '<img class="xm-photo" src="' + esc(bg) + '" alt="" onerror="this.remove();var d=document.querySelector(\'.xm-dim\');if(d)d.remove()"><div class="xm-dim" style="opacity:' + (+XMAS.darken || 0) + '"></div>' : '') +
+    '<div class="xm-layer" style="opacity:' + Math.min(1, f / 70) + '"><div class="xm-fog a"></div><div class="xm-fog b"></div><div class="xm-fog c"></div></div>' +
+    '<div class="xm-layer" style="opacity:' + Math.max(0, Math.min(1, (f - 70) / 80)) + '"><div class="xm-fog d"></div><div class="xm-fog e"></div></div>' +
+    (XMAS.groundSnow ? '<img class="xm-ground" src="season/xmas/ground.webp" alt="" onerror="this.remove()">' : '') +
+    '<canvas class="xm-snow" id="xm-snow-back" width="1920" height="1080"></canvas>';
+}
+function xmasFront() {
+  var f = +XMAS.fog || 0, c = XMAS.corners;
+  return (f > 120 ? '<div class="xm-fogfront" style="opacity:' + (Math.min(1, (f - 120) / 80) * .8) + '"><div class="xm-fog c"></div></div>' : '') +
+    '<canvas class="xm-snow" id="xm-snow-front" width="1920" height="1080"></canvas>' + xmasLights() +
+    (c === 'garland' ? '<img class="xm-corner gc" src="season/xmas/garland_corner.webp" alt="" onerror="this.remove()"><img class="xm-corner gs" src="season/xmas/garland_sprig.webp" alt="" onerror="this.remove()">'
+      : c === 'none' ? '' : '<img class="xm-corner tr" src="season/xmas/branch_tr.webp" alt="" onerror="this.remove()"><img class="xm-corner bl" src="season/xmas/branch_bl.webp" alt="" onerror="this.remove()">');
+}
+/* the wrap around each station on the Today slide */
+function xmasWrap(st) {
+  var paper = (XMAS.paper || {})[st] || 'redgold', bow = (XMAS.bow || {})[st] || 'red';
+  return (paper === 'none' ? '' : /\.(webp|png|jpe?g)$/i.test(paper) ? '<div class="xw-paper" style="background-image:url(' + esc(paper) + ')"></div>' : '<div class="xw-paper ' + esc(paper) + '"></div>') +
+    (XMAS.ribbon ? '<div class="xw-ribbon"></div>' : '') +
+    (XMAS.snowOnPresents ? '<img class="xw-cap" src="season/xmas/cap.webp" alt="" onerror="this.remove()">' : '') +
+    (bow === 'none' ? '' : '<img class="xw-bow ' + (bow === 'blue' ? 'blue' : 'red') + '" src="season/xmas/bow_' + (bow === 'blue' ? 'blue' : 'red') + '.webp" alt="" onerror="this.remove()">');
+}
+/* snow: crystal flakes drawn once, then reused. A few fall in front of the panels, most behind */
+var XSNOW = { on: false, flakes: [], spr: null, last: 0, wind: 0, windTo: 0, gustAt: 0 };
+function xmasSprite(r, kind) {
+  var c = document.createElement('canvas'), s = Math.ceil(r * 2 + 4); c.width = c.height = s; var g = c.getContext('2d'); g.translate(s / 2, s / 2);
+  if (kind === 0) { var gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); return c; }
+  g.strokeStyle = kind === 2 ? 'rgba(220,232,255,.95)' : 'rgba(255,255,255,.95)'; g.lineWidth = Math.max(1, r / 9); g.lineCap = 'round';
+  for (var a = 0; a < 6; a++) { g.save(); g.rotate(a * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r);
+    (kind === 2 ? [.35, .6, .82] : [.45, .72]).forEach(function(p, i){ var l = r * (kind === 2 ? .32 - i * .07 : .28 - i * .08); g.moveTo(0, -r * p); g.lineTo(-l, -r * p - l * .8); g.moveTo(0, -r * p); g.lineTo(l, -r * p - l * .8); });
+    g.stroke(); g.restore(); }
+  return c;
+}
+function xmasFlake(front) {
+  var sp = XSNOW.spr[Math.floor(Math.random() * XSNOW.spr.length)];
+  return { x: Math.random() * 1920, y: Math.random() * 1120 - 40, z: front ? 1.3 + Math.random() * .6 : .4 + Math.random() * .8, sp: sp, a: Math.random() * 6, rs: (Math.random() - .5) * .01, ph: Math.random() * 6, front: front, op: .35 + Math.random() * .6 };
+}
+function xmasStart() {
+  if (!XSNOW.spr) { XSNOW.spr = []; [3, 5, 7].forEach(function(r){ XSNOW.spr.push(xmasSprite(r, 0)); }); [9, 13, 18, 24].forEach(function(r){ XSNOW.spr.push(xmasSprite(r, 1)); XSNOW.spr.push(xmasSprite(r, 2)); }); }
+  var n = Math.max(0, Math.min(400, +XMAS.snow || 0)), front = Math.round(n * .12);
+  XSNOW.flakes = []; for (var i = 0; i < n; i++) XSNOW.flakes.push(xmasFlake(i < front));
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!XSNOW.on) { XSNOW.on = true; XSNOW.last = performance.now(); requestAnimationFrame(xmasTick); }
+}
+function xmasStop() { XSNOW.on = false; }
+function xmasTick(t) {
+  if (!XSNOW.on) return;
+  var cb = $('xm-snow-back'), cf = $('xm-snow-front');
+  if (!cb || !cf || document.hidden) { requestAnimationFrame(xmasTick); XSNOW.last = t; return; }
+  var dt = Math.min(50, t - XSNOW.last) / 16.7; XSNOW.last = t;
+  var gb = cb.getContext('2d'), gf = cf.getContext('2d'), size = +XMAS.flakeSize || 1, str = (+XMAS.wind || 0) / 40;
+  if (t > XSNOW.gustAt) { XSNOW.windTo = (Math.random() * 2 - 1) * str; XSNOW.gustAt = t + 3000 + Math.random() * 7000; }   /* a new gust every 3 to 10 seconds, either way */
+  XSNOW.wind += (XSNOW.windTo - XSNOW.wind) * .01 * dt;
+  gb.clearRect(0, 0, 1920, 1080); gf.clearRect(0, 0, 1920, 1080);
+  XSNOW.flakes.forEach(function(f){
+    f.y += (.6 + f.z * .9) * dt; f.ph += .012 * dt; f.x += (Math.sin(f.ph) * .5 + XSNOW.wind * f.z) * dt; f.a += f.rs * dt;
+    if (f.y > 1110) { var nf = xmasFlake(f.front); nf.y = -40; for (var k in nf) f[k] = nf[k]; }
+    if (f.x > 1950) f.x = -30; if (f.x < -30) f.x = 1950;
+    var g = f.front ? gf : gb, s = f.sp.width * f.z * size * (f.front ? 1.2 : 1);
+    g.globalAlpha = f.front ? f.op * .55 : f.op; g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.drawImage(f.sp, -s / 2, -s / 2, s, s); g.restore();
+  });
+  requestAnimationFrame(xmasTick);
+}
+loadXmasConf(); setInterval(loadXmasConf, 30 * 60e3);
 var SZ_DESK_MASK = '-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%)';
 function applyDeskSeason(t) {
   var el = $('season-desk'); if (!el) return;
@@ -1861,9 +2020,10 @@ function applySeason() {
     back.innerHTML = '';
     front.innerHTML = szFallers(14, szLeafImg, 18, 28) + SZ_FALL_SCENE + SZ_TURKEY;
   } else if (t === 'christmas') {
-    back.innerHTML = '';
-    front.innerHTML = szFallers(30, szFlake, 16, 26) + '<svg width="1920" height="60" viewBox="0 0 1920 60" style="position:absolute;left:0;top:0">' + szLights('left') + szLights('right') + '</svg>' + SZ_TREE;
+    back.innerHTML = xmasBack(); front.innerHTML = xmasFront(); xmasStart();
   } else { back.innerHTML = ''; front.innerHTML = ''; }
+  if (t !== 'christmas') xmasStop();
+  document.body.classList.toggle('sz-xmas', t === 'christmas'); document.body.classList.toggle('xm-cornered', t === 'christmas' && XMAS.corners !== 'none');
   fitStage();
 }
 setInterval(applySeason, 30 * 60e3);
@@ -1917,14 +2077,14 @@ function wallWeather(idx, n) {
 }
 function wallToday(idx, n) {
   if (isFire()) return wallFireToday(idx, n);
-  var units = shiftUnits(crewDay(0)), dd = crewDate();
+  var units = shiftUnits(crewDay(0)), dd = crewDate(), xm = MODE === 'wall' && seasonNow() === 'christmas';   /* 3.25: each station wrapped like a present */
   var groups = ['51', '52'].map(function(st){ return { st: st, us: units.filter(function(u){ return u.station === st; }) }; }).filter(function(g){ return g.us.length; });
   var cols = groups.map(function(g){ return 'minmax(0,' + g.us.length + 'fr)'; }).join(' ');
   var bc = dutyBC(), bcLine = bc && bc.bcs.length ? ' · Duty BC: ' + bc.bcs.map(function(x){ return x.title; }).join(' and ') + (bc.tc ? ' · Training chief: ' + bc.tc.title : '') : '';
   return wHead('Today', DAYS[dd.getDay()] + ', ' + MONTHS[dd.getMonth()] + ' ' + dd.getDate() + esc(bcLine), idx, n) +
-    '<div style="display:grid;grid-template-columns:' + cols + ';gap:48px;flex:1;min-height:0">' + groups.map(function(g){
-      return '<div style="display:flex;flex-direction:column;gap:18px;min-width:0"><h2 style="margin:0;font-size:40px;font-weight:600;color:var(--muted)">Station ' + g.st + '</h2>' +
-        '<div style="display:grid;grid-template-columns:repeat(' + g.us.length + ',minmax(0,1fr));gap:24px;flex:1;min-height:0">' + g.us.map(function(u){
+    '<div style="display:grid;grid-template-columns:' + cols + ';gap:' + (xm ? 56 : 48) + 'px;flex:1;min-height:0' + (xm ? ';margin-top:18px' : '') + '">' + groups.map(function(g){
+      return '<div' + (xm ? ' class="xw"' : '') + ' style="display:flex;flex-direction:column;gap:18px;min-width:0">' + (xm ? xmasWrap(g.st) : '') + '<h2 style="margin:0;font-size:40px;font-weight:600;color:var(--muted)">Station ' + g.st + '</h2>' +
+        '<div class="xw-units" style="display:grid;grid-template-columns:repeat(' + g.us.length + ',minmax(0,1fr));gap:24px;flex:1;min-height:0">' + g.us.map(function(u){
           return '<div class="w-panel" style="padding:40px 44px;display:flex;flex-direction:column;gap:30px">' +
             '<div><div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px"><div style="font-size:140px;font-weight:600;line-height:.85">' + u.call + '</div>' +
             '</div>' +
