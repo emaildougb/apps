@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.25. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.26. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.26 (12/1/2026)
+
+- Crew cards: anyone on the 3rd Call C1 or C2 seat shows "(out of station coverage)" after their name, on Desk, Wall, Pocket and the schedule. A 3rd Call seat no longer fills an empty Crew 2 with a C2 Medic Trainee.
 
 ### v3.25 (11/30/2026)
 

@@ -754,7 +754,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.25';
+var HUB_VERSION = '3.26';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1327,7 +1327,7 @@ function shiftUnits(dayKey) {
     if (!bySeat.C2) Object.keys(bySeat).some(function(k){
       if (k === 'C1' || k === 'AC') return false;
       var ps = bySeat[k];
-      for (var i = 0; i < ps.length; i++) if (seatKind(ps[i].seat, ps[i].role) !== 'PMA' && isTrainee(ps[i].person)) {
+      for (var i = 0; i < ps.length; i++) if (seatKind(ps[i].seat, ps[i].role) !== 'PMA' && seatKind(ps[i].seat, ps[i].role) !== 'THIRD' && isTrainee(ps[i].person)) {
         bySeat.C2 = [ps[i]]; ps.splice(i, 1); if (!ps.length) delete bySeat[k]; c2Trainee = true; return true;
       }
       return false;
@@ -1335,7 +1335,7 @@ function shiftUnits(dayKey) {
     var rank = function(k){ return k === 'C1' ? 0 : k === 'C2' ? 1 : 2; };
     var seats = Object.keys(bySeat).sort(function(a, b){ return rank(a) - rank(b) || (a < b ? -1 : 1); }).map(function(sk){
       var ps = bySeat[sk];
-      return { label: sk === 'C2' && c2Trainee ? posTitle('TRAINEE') : seatLabel(sk, ps[0] && ps[0].role), names: ps.map(function(p){ return p.person + (ps.length > 1 && hm(p.start) ? ' ' + hm(p.start) + ' to ' + hm(p.end) : ''); }).join(', ') };
+      return { label: sk === 'C2' && c2Trainee ? posTitle('TRAINEE') : seatLabel(sk, ps[0] && ps[0].role), names: ps.map(function(p){ return p.person + (ps.length > 1 && hm(p.start) ? ' ' + hm(p.start) + ' to ' + hm(p.end) : '') + (seatKind(p.seat, p.role) === 'THIRD' ? ' (out of station coverage)' : ''); }).join(', ') };
     });
     if (!bySeat.C2 && bySeat.C1) seats.splice(1, 0, { label: posTitle('C2'), names: 'Open', open: true });   /* 3.24.2: empty Crew 2 says Open */
     var core = ['C1', 'C2'].filter(function(sk){ return bySeat[sk]; }).length;
