@@ -1,0 +1,18 @@
+{
+  "note": "Christmas Wall settings (Hub 3.25). Change a value, upload this file, and the Wall picks it up within 30 minutes. Pictures live in season/xmas/.",
+  "background": "season/xmas/tree1.webp",
+  "backgrounds": ["season/xmas/tree1.webp", "season/xmas/tree2.webp", "season/xmas/deer.webp"],
+  "rotateDaily": false,
+  "darken": 0.55,
+  "fog": 70,
+  "snow": 90,
+  "flakeSize": 1,
+  "wind": 35,
+  "lights": "warm",
+  "corners": "ornaments",
+  "groundSnow": true,
+  "snowOnPresents": true,
+  "ribbon": true,
+  "paper": { "51": "redgold", "52": "navy" },
+  "bow": { "51": "red", "52": "blue" }
+}
