@@ -12,6 +12,37 @@ Version 3.25. Three views at one address: **Wall** (the station TV, cycles on it
 - Weekly Protocol Review upload (week.json): [https://github.com/emaildougb/apps/upload/main/This%20Week%20in%20Training](https://github.com/emaildougb/apps/upload/main/This%20Week%20in%20Training)
 - Training calendar, printable page (no sign in): [https://hub.northcountryems.org/training.html](https://hub.northcountryems.org/training.html)
 - Training calendar data (built by the Training Dept project, don't edit by hand): [https://raw.githubusercontent.com/emaildougb/apps/main/training-events.json](https://raw.githubusercontent.com/emaildougb/apps/main/training-events.json)
+- **Christmas Wall settings (edit here):** [https://github.com/emaildougb/apps/edit/main/season/christmas.json](https://github.com/emaildougb/apps/edit/main/season/christmas.json)
+- **Christmas Wall pictures (upload here):** [https://github.com/emaildougb/apps/upload/main/season/xmas](https://github.com/emaildougb/apps/upload/main/season/xmas)
+- Christmas Wall preview on any computer: [https://hub.northcountryems.org/?wall=1&theme=christmas](https://hub.northcountryems.org/?wall=1&theme=christmas) (put it back to the calendar with `?theme=auto`)
+
+## Change the Christmas Wall (quick)
+
+1. Open the settings link above. GitHub opens `season/christmas.json` for editing (signed in as emaildougb).
+2. Change a value (the table below). Keep the quotes and commas exactly as they are.
+3. Click **Commit changes**, then **Commit changes** again in the box.
+4. The station TVs pick it up within 30 minutes. To see it right away, reload the Wall.
+
+| Setting | What it does | Choices |
+|---|---|---|
+| `background` | The picture behind everything | `"season/xmas/tree1.webp"` lit tree, `"season/xmas/tree2.webp"` red ornaments, `"season/xmas/deer.webp"` deer in fog, `""` drawn night forest |
+| `backgrounds` and `rotateDaily` | Turn `rotateDaily` to `true` and the Wall uses a different picture from the `backgrounds` list each day | `true` or `false` |
+| `darken` | How dark the background picture is, so the names stay readable | `0` (none) to `0.9` |
+| `fog` | How much fog | `0` to `200` (above 120 some fog drifts in front of the bottom of the panels) |
+| `snow` | How many snowflakes | `0` to `400` (90 now) |
+| `flakeSize` | Snowflake size | `0.5` to `2` |
+| `wind` | How strong the gusts are (they blow both ways on their own) | `0` to `100` |
+| `lights` | The string of lights across the top | `"warm"`, `"multi"`, `"gold"`, `"off"` |
+| `corners` | Corner decorations | `"ornaments"`, `"garland"`, `"none"` |
+| `groundSnow` | Snowbank along the bottom | `true` or `false` |
+| `snowOnPresents` | Icicle snow on top of each station | `true` or `false` |
+| `ribbon` | Red ribbon down each present | `true` or `false` |
+| `paper` | Wrapping paper per station | `"redgold"`, `"navy"`, `"plaid"`, `"silver"`, `"kraft"`, `"none"`, or a picture like `"season/xmas/mypaper.webp"` |
+| `bow` | Bow per station | `"red"`, `"blue"`, `"none"` |
+
+**New background or wrapping paper picture:** open the pictures upload link above, drag the picture in, click **Commit changes**, then put its name in `background` (or `paper`) as `"season/xmas/yourpicture.jpg"`. Use a name with no spaces. Wide pictures work best for backgrounds.
+
+**Dates:** Thanksgiving Nov 20 through Thanksgiving Day, Christmas from the day after Thanksgiving through Dec 28 (both automatic). New Year's Dec 29 to Jan 3 is next.
 
 ## Files (upload ALL of these)
 
