@@ -756,7 +756,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.29';
+var HUB_VERSION = '3.30';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1314,6 +1314,14 @@ function boardExtras(crews, dayKey) {
   });
   return out;
 }
+/* 3.30 (Doug 12/2): "Third out" only when a BC, Steve Schutts or Josh Robertson is Crew 1 on M54. Any other crew on M54 is "First out" (the crew decides which unit leaves first). */
+var THIRD_OUT_C1 = ['derek langdon', 'doug boyce', 'dennis madler', 'bryce shirley', 'steve schutts', 'stephen schutts', 'josh robertson', 'joshua robertson'];
+function callWhere(c, bySeat) {
+  if (c !== 'M54') return CALL_ROLE[c];
+  var c1 = (bySeat.C1 || []).map(function(p){ return String(p.person || '').toLowerCase(); });
+  var third = c1.some(function(n){ return THIRD_OUT_C1.some(function(x){ return n.indexOf(x) >= 0; }); });
+  return third ? 'Third out' : 'First out';
+}
 function shiftUnits(dayKey) {
   if (isFire()) return fireUnits(dayKey);
   if (!HUB || !HUB.crews) return [];
@@ -1342,7 +1350,7 @@ function shiftUnits(dayKey) {
     if (!bySeat.C2 && bySeat.C1) seats.splice(1, 0, { label: posTitle('C2'), names: 'Open', open: true });   /* 3.24.2: empty Crew 2 says Open */
     var core = ['C1', 'C2'].filter(function(sk){ return bySeat[sk]; }).length;
     var missing = ['C1', 'C2'].filter(function(sk){ return !bySeat[sk]; });
-    return { call: c, station: station, rig: rig ? rigLabel(rig.rig) : '', shop: rig ? rigLabel(rig.rig) : '', last: last, where: CALL_ROLE[c], seats: seats, missing: missing, short: core < 2, staffed: core + ' of 2 staffed' };
+    return { call: c, station: station, rig: rig ? rigLabel(rig.rig) : '', shop: rig ? rigLabel(rig.rig) : '', last: last, where: callWhere(c, bySeat), seats: seats, missing: missing, short: core < 2, staffed: core + ' of 2 staffed' };
   });
 }
 function renderShiftDesk() {
