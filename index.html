@@ -756,7 +756,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.28';
+var HUB_VERSION = '3.29';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1342,7 +1342,7 @@ function shiftUnits(dayKey) {
     if (!bySeat.C2 && bySeat.C1) seats.splice(1, 0, { label: posTitle('C2'), names: 'Open', open: true });   /* 3.24.2: empty Crew 2 says Open */
     var core = ['C1', 'C2'].filter(function(sk){ return bySeat[sk]; }).length;
     var missing = ['C1', 'C2'].filter(function(sk){ return !bySeat[sk]; });
-    return { call: c, station: station, rig: rig ? rigLabel(rig.rig) + (last ? ' (last known)' : '') : '', shop: rig ? rigLabel(rig.rig) : '', last: last, where: CALL_ROLE[c], seats: seats, missing: missing, short: core < 2, staffed: core + ' of 2 staffed' };
+    return { call: c, station: station, rig: rig ? rigLabel(rig.rig) : '', shop: rig ? rigLabel(rig.rig) : '', last: last, where: CALL_ROLE[c], seats: seats, missing: missing, short: core < 2, staffed: core + ' of 2 staffed' };
   });
 }
 function renderShiftDesk() {
@@ -1614,7 +1614,7 @@ function renderDeskHome() {
       var us = units.filter(function(u){ return u.station === st; }); if (!us.length) return '';
       return '<div class="cr-grp" style="flex:' + us.length + '"><p class="stn">Station ' + st + '</p><div class="cr-cards" style="grid-template-columns:repeat(' + us.length + ',minmax(0,1fr))">' + us.map(function(u){
         var seats = u.seats.map(function(s){ return '<div class="cr-seat"><div class="l">' + s.label + '</div><div class="n">' + esc(s.names) + '</div></div>'; });
-        return '<div class="cr-card"><div class="cr-top"><span class="cr-call">' + u.call + '</span><span class="cr-shop" title="' + (u.last ? 'Last known rig' : 'Rig today') + '">' + esc(u.shop) + (u.last ? ' · last known' : '') + '</span></div>' + seats.join('') + '</div>';
+        return '<div class="cr-card"><div class="cr-top"><span class="cr-call">' + u.call + '</span><span class="cr-shop" title="' + (u.last ? 'Last known rig' : 'Rig today') + '">' + esc(u.shop) + '' + '</span></div>' + seats.join('') + '</div>';
       }).join('') + '</div></div>';
     }).join('') + '</div>';
   }
