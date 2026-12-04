@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.33. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.34. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,11 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.34 (12/4/2026)
+
+- Cancelled classes. In the training editor, tick Cancelled on a single event. On a range (like PEAC), pick a day and press Mark that day cancelled. Cancelled items show CANCELLED with a line through them on the calendar and the printable page.
+- Links on a class. Under Links, type one per line as Label | https://... Each link shows on the day's details with a QR code, and a Print with QR button prints one page for a phone to scan. Links show on the Hub only (sign in), not on the printable page.
 
 ### v3.33 (12/4/2026)
 

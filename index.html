@@ -288,11 +288,12 @@ body.deskui.v-apps .app-btn .t { font-size: 15px; }
 .tc-li .d { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
 .tc-li .tc-ev { white-space: normal; font-size: 12px; padding: 4px 8px; }
 .tc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--muted); }
-.tc-admin { margin-top: 16px; padding: 14px; border: 1px solid #cfcfcf; border-radius: 10px; }
+.tc-admin { margin-top: 16px; padding: 14px; border: 1px solid #cfcfcf; border-radius: 10px; background: #fff; color: #222; }
+.tc-admin .sub { color: #555; }
 .tc-admin[hidden] { display: none; }
 .tc-admin h3 { margin: 0 0 8px; font-size: 15px; }
 .tc-admin-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; margin-bottom: 10px; }
-.tc-admin-row { text-align: left; background: none; border: 1px solid #bbb; border-radius: 6px; padding: 4px 8px; font-size: 13px; cursor: pointer; }
+.tc-admin-row { text-align: left; background: #fff; color: #222; border: 1px solid #bbb; border-radius: 6px; padding: 4px 8px; font-size: 13px; cursor: pointer; }
 .tc-admin-row.on { border-color: #222; font-weight: 600; }
 .tc-admin-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .tc-admin-form label { display: flex; flex-direction: column; font-size: 12px; gap: 3px; }
@@ -301,6 +302,20 @@ body.deskui.v-apps .app-btn .t { font-size: 15px; }
 .tc-admin-btns button { padding: 6px 12px; border-radius: 6px; border: 1px solid #888; background: #fff; color: #222; cursor: pointer; }
 .tc-admin-btns .tc-admin-go { background: #1F3864; color: #fff; border-color: #1F3864; }
 body.print-tc #tc-admin { display: none !important; }
+.tc-admin-check { flex-direction: row !important; align-items: center; gap: 6px !important; }
+.tc-admin-wide { grid-column: 1 / -1; }
+.tc-admin-form textarea { font: inherit; padding: 5px; }
+.tc-gone { text-decoration: line-through; opacity: .75; }
+.tc-link { margin-top: 8px; font-size: 13px; }
+.tc-link a { color: #9ec5ff; }
+.tc-qr { margin: 6px 0; background: #fff; display: inline-block; padding: 4px; border-radius: 4px; }
+.tc-print-link { margin-left: 8px; }
+#tc-print-sheet { display: none; }
+body.print-sheet > *:not(#tc-print-sheet) { display: none !important; }
+body.print-sheet #tc-print-sheet { display: block; color: #000; background: #fff; padding: 24px; font-family: sans-serif; }
+body.print-sheet #tc-print-sheet h1 { font-size: 22pt; margin: 0 0 6pt; }
+body.print-sheet #tc-print-sheet h2 { font-size: 16pt; margin: 0 0 12pt; }
+body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-size: 12pt; }
 .tc-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
 .tc-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
 .tc-card { background: var(--raised); border-radius: 16px; padding: 16px 18px; min-width: 0; }
@@ -770,7 +785,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.33';
+var HUB_VERSION = '3.34';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2565,8 +2580,8 @@ function loadTraining() {
 }
 function tcVisible() { return TC.occ.filter(function(o){ return !TC.hidden[tcGroup(o.e.type).key]; }); }
 function tcPill(o, long) {
-  var t = tcType(o.e.type), title = long ? o.e.title : String(o.e.title).replace(/\s*\(.*\)\s*$/, '');
-  return '<div class="tc-ev" style="background:' + esc(t.bg) + ';color:' + esc(t.text) + '" title="' + esc(o.e.title) + '">' + esc(title) + '</div>';
+  var t = tcType(o.e.type), title = long ? o.e.title : String(o.e.title).replace(/\s*\(.*\)\s*$/, ''), gone = tcCancelled(o);
+  return '<div class="tc-ev' + (gone ? ' tc-gone' : '') + '" style="background:' + esc(t.bg) + ';color:' + esc(t.text) + '" title="' + esc(o.e.title) + (gone ? ' (cancelled)' : '') + '">' + (gone ? 'CANCELLED: ' : '') + esc(title) + '</div>';
 }
 function tcRange(e) {
   if (e.date || !e.start) return '';
@@ -2586,12 +2601,27 @@ function tcPrint() {
   setTimeout(function(){ window.print(); }, 50);
 }
 window.addEventListener('afterprint', function(){ document.body.classList.remove('print-tc'); });
-/* 3.33 (Doug 12/4): training calendar editor. Only Doug (TC_EDITOR) sees it. Edits are a draft on this page until Publish,
-   which saves the whole calendar to the ncems-checks Worker (1.21). Undo puts back the save before. Range events
-   (start and end) are shown but are edited in the file only. */
+/* 3.33/3.34 (Doug 12/4): training calendar editor. Only Doug (TC_EDITOR) sees it. Edits are a draft on this page until Publish,
+   which saves the whole calendar to the ncems-checks Worker (1.21). Undo puts back the save before.
+   3.34: a class can be cancelled (a single event, or one day of a range), and any event can carry links (Teams, tests).
+   For range events (start and end) the editor sets cancelled days and links; the title and dates are edited in the file. */
 var TC_EDITOR = 'd.boyce@northcountryems.org';
 var TC_ADMIN = { sel: -1, msg: '' };
 function tcIsEditor() { return !!(msalAccount && String(msalAccount.username || '').toLowerCase() === TC_EDITOR); }
+function tcIsRange(e) { return !!(e && e.start && !e.date); }
+function tcCancelled(o) {
+  var e = o.e;
+  if (tcIsRange(e)) return (e.cancelledDates || []).indexOf(o.on) >= 0;
+  return e.cancelled === true;
+}
+function tcLinksText(links) { return (links || []).map(function(l){ return l.label + ' | ' + l.url; }).join('\n'); }
+function tcParseLinks(txt) {
+  return String(txt || '').split('\n').map(function(line){
+    var p = line.split('|'), url = String(p[p.length - 1] || '').trim();
+    var label = p.length > 1 ? p.slice(0, -1).join('|').trim() : '';
+    return { label: label || 'Link', url: url };
+  }).filter(function(l){ return /^https:\/\//i.test(l.url); });
+}
 function tcAdminSay(m) { TC_ADMIN.msg = m; var el = $('tca-msg'); if (el) el.textContent = m; }
 function tcAdminRender() {
   var box = $('tc-admin'); if (!box) return;
@@ -2603,24 +2633,32 @@ function tcAdminRender() {
     if (e.date) return String(e.date).slice(0, 7) === mk;
     return !!(e.start && String(e.start).slice(0, 7) <= mk && String(e.end || e.start).slice(0, 7) >= mk);
   }).sort(function(a, b){ var ka = String(a.e.date || a.e.start), kb = String(b.e.date || b.e.start); return ka < kb ? -1 : ka > kb ? 1 : 0; });
-  var f = TC.events[TC_ADMIN.sel] || {}, isRange = !!(f.start && !f.date), editing = TC_ADMIN.sel >= 0 && !isRange;
+  var f = TC.events[TC_ADMIN.sel] || {}, isRange = tcIsRange(f), editing = TC_ADMIN.sel >= 0;
+  var dis = isRange ? ' disabled' : '';
   var typeOpts = Object.keys(TC.types).map(function(k){ return '<option value="' + esc(k) + '"' + (f.type === k ? ' selected' : '') + '>' + esc((TC.types[k] || {}).label || k) + '</option>'; }).join('');
   var rows = ev.map(function(x){
     var e = x.e, lbl = e.date ? tcFmt(e.date, { weekday: 'short', month: 'short', day: 'numeric' }) : tcFmt(e.start, { month: 'short', day: 'numeric' }) + ' to ' + tcFmt(e.end || e.start, { month: 'short', day: 'numeric' });
-    return '<button type="button" class="tc-admin-row' + (x.i === TC_ADMIN.sel ? ' on' : '') + '" onclick="tcAdminPick(' + x.i + ')">' + esc(lbl) + ' · ' + esc(e.title) + (e.start && !e.date ? ' (range, edit in the file)' : '') + '</button>';
+    var tags = (e.cancelled ? ' · CANCELLED' : '') + (tcIsRange(e) && (e.cancelledDates || []).length ? ' · ' + e.cancelledDates.length + ' day(s) cancelled' : '') + (e.links && e.links.length ? ' · links' : '');
+    return '<button type="button" class="tc-admin-row' + (x.i === TC_ADMIN.sel ? ' on' : '') + '" onclick="tcAdminPick(' + x.i + ')">' + esc(lbl) + ' · ' + esc(e.title) + esc(tags) + (tcIsRange(e) ? ' (range)' : '') + '</button>';
   }).join('');
+  var cancelDays = (f.cancelledDates || []).slice().sort();
   box.innerHTML =
     '<h3>Edit training calendar (Doug only)</h3>' +
     '<div class="tc-admin-list">' + (rows || '<p class="sub">No events this month.</p>') + '</div>' +
     '<div class="tc-admin-form">' +
-      '<label>Date<input type="date" id="tca-date" value="' + esc(f.date || '') + '"' + (isRange ? ' disabled' : '') + '></label>' +
-      '<label>Event<input type="text" id="tca-title" maxlength="120" value="' + esc(f.title || '') + '"></label>' +
-      '<label>Type<select id="tca-type">' + typeOpts + '</select></label>' +
-      '<label>Time<input type="text" id="tca-time" maxlength="40" value="' + esc(f.time || '') + '"></label>' +
-      '<label>Who / notes<input type="text" id="tca-notes" maxlength="200" value="' + esc(f.notes || '') + '"></label>' +
+      '<label>Date<input type="date" id="tca-date" value="' + esc(f.date || '') + '"' + dis + '></label>' +
+      '<label>Event<input type="text" id="tca-title" maxlength="120" value="' + esc(f.title || '') + '"' + dis + '></label>' +
+      '<label>Type<select id="tca-type"' + dis + '>' + typeOpts + '</select></label>' +
+      '<label>Time<input type="text" id="tca-time" maxlength="40" value="' + esc(f.time || '') + '"' + dis + '></label>' +
+      '<label>Who / notes<input type="text" id="tca-notes" maxlength="200" value="' + esc(f.notes || '') + '"' + dis + '></label>' +
+      '<label class="tc-admin-check"><input type="checkbox" id="tca-cancel"' + (f.cancelled ? ' checked' : '') + dis + '> Cancelled</label>' +
+      '<label class="tc-admin-wide">Links (one per line: Label | https://...)<textarea id="tca-links" rows="3">' + esc(tcLinksText(f.links)) + '</textarea></label>' +
     '</div>' +
+    (isRange ? '<div class="tc-admin-form"><label>Cancel one day of this range<input type="date" id="tca-cday"></label>' +
+      '<div class="tc-admin-btns"><button type="button" onclick="tcAdminCancelDay()">Mark that day cancelled</button><button type="button" onclick="tcAdminClearDays()">Clear cancelled days</button></div></div>' +
+      '<p class="sub">Cancelled days: ' + (cancelDays.length ? cancelDays.map(function(d){ return esc(tcFmt(d, { month: 'short', day: 'numeric' })); }).join(', ') : 'none') + '</p>' : '') +
     '<div class="tc-admin-btns">' +
-      (editing ? '<button type="button" onclick="tcAdminUpdate()">Save this event</button><button type="button" onclick="tcAdminDelete()">Delete this event</button><button type="button" onclick="tcAdminPick(-1)">New event</button>'
+      (editing ? '<button type="button" onclick="tcAdminUpdate()">' + (isRange ? 'Save links' : 'Save this event') + '</button>' + (isRange ? '' : '<button type="button" onclick="tcAdminDelete()">Delete this event</button>') + '<button type="button" onclick="tcAdminPick(-1)">New event</button>'
                : '<button type="button" onclick="tcAdminAdd()">Add event</button>') +
     '</div>' +
     '<div class="tc-admin-btns"><button type="button" class="tc-admin-go" onclick="tcAdminPublish()">Publish calendar</button><button type="button" onclick="tcAdminUndo()">Undo last publish</button></div>' +
@@ -2629,7 +2667,8 @@ function tcAdminRender() {
 function tcAdminPick(i) { TC_ADMIN.sel = i; TC_ADMIN.msg = ''; tcAdminRender(); }
 function tcAdminFields() {
   return { date: $('tca-date').value, title: $('tca-title').value.trim(), type: $('tca-type').value,
-           time: $('tca-time').value.trim(), notes: $('tca-notes').value.trim() };
+           time: $('tca-time').value.trim(), notes: $('tca-notes').value.trim(),
+           cancelled: $('tca-cancel').checked, links: tcParseLinks($('tca-links').value) };
 }
 function tcAdminCheck(f) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) return 'Pick a date first.';
@@ -2637,7 +2676,14 @@ function tcAdminCheck(f) {
   if (!TC.types[f.type]) return 'Pick a type first.';
   return '';
 }
-function tcAdminBuild(f) { var e = { title: f.title, type: f.type, date: f.date }; if (f.time) e.time = f.time; if (f.notes) e.notes = f.notes; return e; }
+function tcAdminBuild(f) {
+  var e = { title: f.title, type: f.type, date: f.date };
+  if (f.time) e.time = f.time;
+  if (f.notes) e.notes = f.notes;
+  if (f.cancelled) e.cancelled = true;
+  if (f.links.length) e.links = f.links;
+  return e;
+}
 function tcAdminResort() { TC.events.sort(function(a, b){ var ka = String(a.date || a.start), kb = String(b.date || b.start); return ka < kb ? -1 : ka > kb ? 1 : 0; }); }
 function tcAdminRebuild() { TC.occ = tcExpand(TC.events); renderTraining(); }
 function tcAdminAdd() {
@@ -2646,8 +2692,15 @@ function tcAdminAdd() {
   TC_ADMIN.msg = 'Added to the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
 }
 function tcAdminUpdate() {
-  var f = tcAdminFields(), err = tcAdminCheck(f); if (err) return tcAdminSay(err);
-  if (TC_ADMIN.sel < 0 || !TC.events[TC_ADMIN.sel] || TC.events[TC_ADMIN.sel].start) return tcAdminSay('Pick an event to change first.');
+  var cur = TC.events[TC_ADMIN.sel];
+  if (TC_ADMIN.sel < 0 || !cur) return tcAdminSay('Pick an event to change first.');
+  var f = tcAdminFields();
+  if (tcIsRange(cur)) {
+    if (f.links.length) cur.links = f.links; else delete cur.links;
+    TC_ADMIN.msg = 'Links saved in the draft. Press Publish calendar to save them for everyone.';
+    return tcAdminRebuild();
+  }
+  var err = tcAdminCheck(f); if (err) return tcAdminSay(err);
   TC.events[TC_ADMIN.sel] = tcAdminBuild(f); tcAdminResort(); TC_ADMIN.sel = -1;
   TC_ADMIN.msg = 'Changed in the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
 }
@@ -2656,6 +2709,20 @@ function tcAdminDelete() {
   if (!window.confirm('Remove this event from the draft? You can still Undo after publishing.')) return;
   TC.events.splice(TC_ADMIN.sel, 1); TC_ADMIN.sel = -1;
   TC_ADMIN.msg = 'Removed from the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
+}
+function tcAdminCancelDay() {
+  var cur = TC.events[TC_ADMIN.sel], d = $('tca-cday') ? $('tca-cday').value : '';
+  if (!cur || !tcIsRange(cur)) return tcAdminSay('Pick a range event first.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return tcAdminSay('Pick the day that is cancelled.');
+  var inRange = tcExpand([{ title: 'x', type: 'off', start: cur.start, end: cur.end, days: cur.days, exclude: cur.exclude }]).some(function(o){ return o.on === d; });
+  if (!inRange) return tcAdminSay('That day is not part of this class.');
+  cur.cancelledDates = (cur.cancelledDates || []).concat([d]).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort();
+  TC_ADMIN.msg = 'Day marked cancelled in the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
+}
+function tcAdminClearDays() {
+  var cur = TC.events[TC_ADMIN.sel]; if (!cur || !tcIsRange(cur)) return;
+  delete cur.cancelledDates;
+  TC_ADMIN.msg = 'Cancelled days cleared in the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
 }
 function tcAdminPublish() {
   tcAdminSay('Publishing...');
@@ -2677,6 +2744,38 @@ function tcAdminUndo() {
     .then(function(){ TC_ADMIN.sel = -1; TC_ADMIN.msg = 'Undone. Calendar reloaded.'; return loadTraining(); })
     .catch(function(e){ tcAdminSay('Undo failed: ' + (e.message || e)); });
 }
+
+/* 3.34: links on a class. Each link shows a clickable address and a QR code (the QR library is qrcode.js in This Week in Training).
+   Print with QR prints one page: the class name, the link, a big QR code and the address, for a phone to scan. */
+var TC_LINK_STORE = [];
+function tcLinksHtml(e) {
+  return (e.links || []).map(function(l){
+    var i = TC_LINK_STORE.push({ title: e.title, label: l.label, url: l.url }) - 1;
+    return '<div class="tc-link"><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>' +
+      '<div class="tc-qr" data-i="' + i + '"></div>' +
+      '<button type="button" class="tc-print-link" onclick="tcPrintLink(' + i + ')">Print with QR</button></div>';
+  }).join('');
+}
+function tcDrawQr() {
+  if (typeof QRCode === 'undefined') return;
+  document.querySelectorAll('#tc-detail .tc-qr').forEach(function(el){
+    var l = TC_LINK_STORE[+el.getAttribute('data-i')]; if (!l) return;
+    el.innerHTML = ''; new QRCode(el, { text: l.url, width: 96, height: 96, correctLevel: QRCode.CorrectLevel.M });
+  });
+}
+function tcPrintLink(i) {
+  var l = TC_LINK_STORE[i];
+  if (!l || typeof QRCode === 'undefined') return;
+  var sheet = $('tc-print-sheet');
+  if (!sheet) { sheet = document.createElement('div'); sheet.id = 'tc-print-sheet'; document.body.appendChild(sheet); }
+  sheet.innerHTML = '<h1>' + esc(l.title) + '</h1><h2>' + esc(l.label) + '</h2><div id="tc-print-qr"></div>' +
+    '<p class="tc-print-url">' + esc(l.url) + '</p><p>Scan the code with your phone camera, or type the address.</p>';
+  new QRCode(document.getElementById('tc-print-qr'), { text: l.url, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  document.body.classList.add('print-sheet');
+  setTimeout(function(){ window.print(); }, 150);
+}
+window.addEventListener('afterprint', function(){ document.body.classList.remove('print-sheet'); });
+
 function renderTraining() {
   if (!$('tc-grid')) return;
   tcAdminRender();
@@ -2723,12 +2822,14 @@ function renderTraining() {
   }).join('') : '<p class="empty" style="margin:8px 0">' + (TC.err ? esc(TC.err) : TC.loaded ? 'Nothing scheduled this month.' : 'Loading…') + '</p>';
   /* Day details */
   var sel = byDay[TC.sel] || [];
+  TC_LINK_STORE.length = 0;
   $('tc-detail').innerHTML = '<h3>' + (TC.sel ? esc(tcFmt(TC.sel, { weekday: 'long', month: 'long', day: 'numeric' })) + (TC.sel === today ? ' · Today' : '') : 'Day details') + '</h3>' +
     (TC.err ? '<p class="empty" style="margin:0">' + esc(TC.err) + '</p>' : !TC.loaded ? '<p class="empty" style="margin:0">Loading…</p>' : sel.length ? sel.map(function(o){
-      var t = tcType(o.e.type), rg = tcRange(o.e);
-      return '<div class="tc-de"><span class="tag" style="background:' + esc(t.bg) + ';color:' + esc(t.text) + '">' + esc(t.label) + '</span><div class="t">' + esc(o.e.title) + '</div>' +
-        (o.e.time ? '<div class="sub">' + esc(o.e.time) + '</div>' : '') + (rg ? '<div class="sub">Runs ' + esc(rg) + '</div>' : '') + (o.e.notes ? '<div class="sub" style="color:#d6d6d6">' + esc(o.e.notes) + '</div>' : '') + '</div>';
+      var t = tcType(o.e.type), rg = tcRange(o.e), gone = tcCancelled(o);
+      return '<div class="tc-de">' + (gone ? '<span class="tag" style="background:#444;color:#fff">CANCELLED</span>' : '<span class="tag" style="background:' + esc(t.bg) + ';color:' + esc(t.text) + '">' + esc(t.label) + '</span>') + '<div class="t"' + (gone ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(o.e.title) + '</div>' +
+        (o.e.time ? '<div class="sub">' + esc(o.e.time) + '</div>' : '') + (rg ? '<div class="sub">Runs ' + esc(rg) + '</div>' : '') + (o.e.notes ? '<div class="sub" style="color:#d6d6d6">' + esc(o.e.notes) + '</div>' : '') + tcLinksHtml(o.e) + '</div>';
     }).join('') : '<p class="empty" style="margin:0">Nothing scheduled.</p>');
+  tcDrawQr();
   /* Upcoming: next 10, a range shows once with its dates */
   var seen = {}, up = [];
   vis.forEach(function(o){
