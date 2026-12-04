@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.30. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.32. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,16 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.32 (12/4/2026)
+
+- On shift: an out of service ambulance is never shown as a unit's rig. Without a claim today, a unit shows the rig its crew checked out yesterday, then its usual rig, skipping any that are out of service.
+- Out of service ambulances are listed at the very bottom of On shift, under "Out of service ... not expected today," with the reason.
+
+### v3.31 (12/4/2026)
+
+- Third call in the Crew 2 slot: Crew 2 no longer says Open. It shows "Third call - resident" for Heath Skinner or Connor O'Donnellfield, "Third call - Bumpski" for Naomi Cooper or Kelly O'Loughlin, and "Third call" for any other EMT. No name is shown in that slot.
+- Third call in the Crew 1 slot shows the name with "(Crew 1 - third call)".
 
 ### v3.30 (12/2/2026)
 

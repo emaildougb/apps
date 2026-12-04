@@ -756,7 +756,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.30';
+var HUB_VERSION = '3.32';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1063,8 +1063,16 @@ function crewRigs() {
     var cl = rigs.filter(function(r){ return r.claim && r.claim.crew === c && !used[r.rig]; }).sort(function(a, b){ return (a.claim.at || '') < (b.claim.at || '') ? -1 : 1; })[0];
     if (cl) { out[c] = { rig: cl, last: false }; used[cl.rig] = c; }
   });
+  /* 3.32 (Doug 12/4): an out of service rig is never a unit's rig. Without a claim today, a unit shows the rig its crew checked out yesterday, then its usual rig. */
+  var isOos = function(id){ var r = rigs.filter(function(x){ return x.rig === id; })[0]; return !!(r && r.oos); };
+  var prevClaims = (HUB.fleet && HUB.fleet.prev && HUB.fleet.prev.claims) || [];
   CALLS.forEach(function(c){
-    if (out[c] || !crews[c] || !crews[c].length || !info[c] || !info[c].primary || used[info[c].primary]) return;
+    if (out[c] || !crews[c] || !crews[c].length) return;
+    var pc = prevClaims.filter(function(x){ return x.crew === c && !used[x.rig] && !isOos(x.rig); })[0];
+    if (pc) { out[c] = { rig: rigs.filter(function(r){ return r.rig === pc.rig; })[0] || { rig: pc.rig }, last: true }; used[pc.rig] = c; }
+  });
+  CALLS.forEach(function(c){
+    if (out[c] || !crews[c] || !crews[c].length || !info[c] || !info[c].primary || used[info[c].primary] || isOos(info[c].primary)) return;
     out[c] = { rig: rigs.filter(function(r){ return r.rig === info[c].primary; })[0] || { rig: info[c].primary }, last: true }; used[info[c].primary] = c;
   });
   return out;
@@ -1322,6 +1330,14 @@ function callWhere(c, bySeat) {
   var third = c1.some(function(n){ return THIRD_OUT_C1.some(function(x){ return n.indexOf(x) >= 0; }); });
   return third ? 'Third out' : 'First out';
 }
+/* 3.31 (Doug 12/4): a third call person in the Crew 2 slot erases Crew 2 and shows a note instead of a name.
+   Heath Skinner and Connor O'Donnellfield are residents; Naomi Cooper and Kelly O'Loughlin live on Bumpski Road next to the station; any other EMT is just third call. */
+function thirdCallNote(name) {
+  var k = String(name || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (k === 'heathskinner' || k === 'connorodonnellfield') return 'Third call - resident';
+  if (k === 'naomicooper' || k === 'kellyoloughlin') return 'Third call - Bumpski';
+  return 'Third call';
+}
 function shiftUnits(dayKey) {
   if (isFire()) return fireUnits(dayKey);
   if (!HUB || !HUB.crews) return [];
@@ -1342,10 +1358,20 @@ function shiftUnits(dayKey) {
       }
       return false;
     });
+    if (!bySeat.C2) Object.keys(bySeat).some(function(k){
+      if (k === 'C1' || k === 'AC') return false;
+      var ps = bySeat[k];
+      for (var i = 0; i < ps.length; i++) if (seatKind(ps[i].seat, ps[i].role) === 'THIRD') {
+        bySeat.C2 = [ps[i]]; ps.splice(i, 1); if (!ps.length) delete bySeat[k]; return true;
+      }
+      return false;
+    });
+    var isThirdC2 = !!(bySeat.C2 && seatKind(bySeat.C2[0].seat, bySeat.C2[0].role) === 'THIRD');
     var rank = function(k){ return k === 'C1' ? 0 : k === 'C2' ? 1 : 2; };
     var seats = Object.keys(bySeat).sort(function(a, b){ return rank(a) - rank(b) || (a < b ? -1 : 1); }).map(function(sk){
       var ps = bySeat[sk];
-      return { label: sk === 'C2' && c2Trainee ? posTitle('TRAINEE') : seatLabel(sk, ps[0] && ps[0].role), names: ps.map(function(p){ return p.person + (ps.length > 1 && hm(p.start) ? ' ' + hm(p.start) + ' to ' + hm(p.end) : '') + (seatKind(p.seat, p.role) === 'THIRD' ? ' (out of station coverage)' : ''); }).join(', ') };
+      if (sk === 'C2' && isThirdC2) return { label: posTitle('C2'), names: thirdCallNote(ps[0].person) };
+      return { label: sk === 'C2' && c2Trainee ? posTitle('TRAINEE') : seatLabel(sk, ps[0] && ps[0].role), names: ps.map(function(p){ return p.person + (ps.length > 1 && hm(p.start) ? ' ' + hm(p.start) + ' to ' + hm(p.end) : '') + (seatKind(p.seat, p.role) === 'THIRD' ? (sk === 'C1' ? ' (Crew 1 - third call)' : ' (out of station coverage)') : ''); }).join(', ') };
     });
     if (!bySeat.C2 && bySeat.C1) seats.splice(1, 0, { label: posTitle('C2'), names: 'Open', open: true });   /* 3.24.2: empty Crew 2 says Open */
     var core = ['C1', 'C2'].filter(function(sk){ return bySeat[sk]; }).length;
@@ -1370,6 +1396,9 @@ function renderShiftDesk() {
   }).join('') + '</div>';
   var tmr = shiftUnits(crewDay(1));
   if (tmr.length) html += '<div class="tmr"><b>Tomorrow</b> &nbsp;' + tmr.map(function(u){ return u.call + ': ' + esc(u.seats.map(function(s){ return s.names; }).join(', ')); }).join(' &nbsp;·&nbsp; ') + '</div>';
+  /* 3.32: out of service ambulances go at the very bottom, not expected today */
+  var oosRigs = ((HUB.fleet && HUB.fleet.rigs) || []).filter(function(r){ return r.oos; });
+  if (oosRigs.length) html += '<div class="tmr"><b>Out of service</b> &nbsp;' + oosRigs.map(function(r){ return esc(rigLabel(r.rig)) + (r.oos.reason ? ' (' + esc(r.oos.reason) + ')' : ''); }).join(' &nbsp;·&nbsp; ') + ' &nbsp;<span>not expected today</span></div>';
   b.innerHTML = html;
 }
 function renderFireShift(b) {
