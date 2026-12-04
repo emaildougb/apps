@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.32. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.33. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.33 (12/4/2026)
+
+- Training calendar editor (Doug only). On the Desk, under the Training calendar, Doug can add, change and delete events, then press Publish calendar. Publish saves the whole calendar to the ncems-checks Worker (1.21), so the Hub and the printable page update within about a minute. Undo last publish puts back the save before.
+- The Hub and the printable page read the calendar from the Worker. training-events.json on GitHub is now only a fallback until the first publish.
+- Range events (a start and end) show on the calendar but are still edited in the file.
 
 ### v3.32 (12/4/2026)
 

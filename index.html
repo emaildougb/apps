@@ -288,6 +288,19 @@ body.deskui.v-apps .app-btn .t { font-size: 15px; }
 .tc-li .d { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
 .tc-li .tc-ev { white-space: normal; font-size: 12px; padding: 4px 8px; }
 .tc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.tc-admin { margin-top: 16px; padding: 14px; border: 1px solid #cfcfcf; border-radius: 10px; }
+.tc-admin[hidden] { display: none; }
+.tc-admin h3 { margin: 0 0 8px; font-size: 15px; }
+.tc-admin-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; margin-bottom: 10px; }
+.tc-admin-row { text-align: left; background: none; border: 1px solid #bbb; border-radius: 6px; padding: 4px 8px; font-size: 13px; cursor: pointer; }
+.tc-admin-row.on { border-color: #222; font-weight: 600; }
+.tc-admin-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.tc-admin-form label { display: flex; flex-direction: column; font-size: 12px; gap: 3px; }
+.tc-admin-form input, .tc-admin-form select { font: inherit; padding: 5px; }
+.tc-admin-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tc-admin-btns button { padding: 6px 12px; border-radius: 6px; border: 1px solid #888; background: #fff; color: #222; cursor: pointer; }
+.tc-admin-btns .tc-admin-go { background: #1F3864; color: #fff; border-color: #1F3864; }
+body.print-tc #tc-admin { display: none !important; }
 .tc-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
 .tc-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
 .tc-card { background: var(--raised); border-radius: 16px; padding: 16px 18px; min-width: 0; }
@@ -683,6 +696,7 @@ body.fire .ems-only { display: none !important; }
       <div class="tc-grid" id="tc-grid"></div>
       <div class="tc-list" id="tc-list"></div>
       <div class="tc-legend" id="tc-legend"></div>
+      <div class="tc-admin" id="tc-admin" hidden></div>
       <div class="tc-side">
         <div class="tc-card" id="tc-detail"></div>
         <div class="tc-card"><h3>Upcoming</h3><div id="tc-up"></div></div>
@@ -756,7 +770,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.32';
+var HUB_VERSION = '3.33';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2532,8 +2546,13 @@ function tcExpand(list) {
   return out.sort(function(x, y){ return x.on < y.on ? -1 : x.on > y.on ? 1 : x.i - y.i; });
 }
 function loadTraining() {
-  return fetch('training-events.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+  /* 3.33: the saved calendar from the Worker first; the GitHub file only if the Worker has none yet */
+  return fetch(FLEET_URL + '/training/events', { cache: 'no-store' })
+    .then(function(r){
+      if (r.status === 404) return fetch('training-events.json?t=' + Date.now(), { cache: 'no-store' }).then(function(f){ if (!f.ok) throw new Error(f.status); return f.json(); });
+      if (!r.ok) throw new Error(r.status);
+      return r.json().then(function(w){ return w.data || w; });
+    })
     .then(function(j){
       var list = Array.isArray(j) ? j : (j.events || []), types = {};
       Object.keys(TC_TYPES).forEach(function(k){ types[k] = TC_TYPES[k]; });
@@ -2567,8 +2586,100 @@ function tcPrint() {
   setTimeout(function(){ window.print(); }, 50);
 }
 window.addEventListener('afterprint', function(){ document.body.classList.remove('print-tc'); });
+/* 3.33 (Doug 12/4): training calendar editor. Only Doug (TC_EDITOR) sees it. Edits are a draft on this page until Publish,
+   which saves the whole calendar to the ncems-checks Worker (1.21). Undo puts back the save before. Range events
+   (start and end) are shown but are edited in the file only. */
+var TC_EDITOR = 'd.boyce@northcountryems.org';
+var TC_ADMIN = { sel: -1, msg: '' };
+function tcIsEditor() { return !!(msalAccount && String(msalAccount.username || '').toLowerCase() === TC_EDITOR); }
+function tcAdminSay(m) { TC_ADMIN.msg = m; var el = $('tca-msg'); if (el) el.textContent = m; }
+function tcAdminRender() {
+  var box = $('tc-admin'); if (!box) return;
+  if (!tcIsEditor()) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  var cur = TC.cur || new Date(), mk = tcYmd(cur).slice(0, 7);
+  var ev = TC.events.map(function(e, i){ return { e: e, i: i }; }).filter(function(x){
+    var e = x.e;
+    if (e.date) return String(e.date).slice(0, 7) === mk;
+    return !!(e.start && String(e.start).slice(0, 7) <= mk && String(e.end || e.start).slice(0, 7) >= mk);
+  }).sort(function(a, b){ var ka = String(a.e.date || a.e.start), kb = String(b.e.date || b.e.start); return ka < kb ? -1 : ka > kb ? 1 : 0; });
+  var f = TC.events[TC_ADMIN.sel] || {}, isRange = !!(f.start && !f.date), editing = TC_ADMIN.sel >= 0 && !isRange;
+  var typeOpts = Object.keys(TC.types).map(function(k){ return '<option value="' + esc(k) + '"' + (f.type === k ? ' selected' : '') + '>' + esc((TC.types[k] || {}).label || k) + '</option>'; }).join('');
+  var rows = ev.map(function(x){
+    var e = x.e, lbl = e.date ? tcFmt(e.date, { weekday: 'short', month: 'short', day: 'numeric' }) : tcFmt(e.start, { month: 'short', day: 'numeric' }) + ' to ' + tcFmt(e.end || e.start, { month: 'short', day: 'numeric' });
+    return '<button type="button" class="tc-admin-row' + (x.i === TC_ADMIN.sel ? ' on' : '') + '" onclick="tcAdminPick(' + x.i + ')">' + esc(lbl) + ' · ' + esc(e.title) + (e.start && !e.date ? ' (range, edit in the file)' : '') + '</button>';
+  }).join('');
+  box.innerHTML =
+    '<h3>Edit training calendar (Doug only)</h3>' +
+    '<div class="tc-admin-list">' + (rows || '<p class="sub">No events this month.</p>') + '</div>' +
+    '<div class="tc-admin-form">' +
+      '<label>Date<input type="date" id="tca-date" value="' + esc(f.date || '') + '"' + (isRange ? ' disabled' : '') + '></label>' +
+      '<label>Event<input type="text" id="tca-title" maxlength="120" value="' + esc(f.title || '') + '"></label>' +
+      '<label>Type<select id="tca-type">' + typeOpts + '</select></label>' +
+      '<label>Time<input type="text" id="tca-time" maxlength="40" value="' + esc(f.time || '') + '"></label>' +
+      '<label>Who / notes<input type="text" id="tca-notes" maxlength="200" value="' + esc(f.notes || '') + '"></label>' +
+    '</div>' +
+    '<div class="tc-admin-btns">' +
+      (editing ? '<button type="button" onclick="tcAdminUpdate()">Save this event</button><button type="button" onclick="tcAdminDelete()">Delete this event</button><button type="button" onclick="tcAdminPick(-1)">New event</button>'
+               : '<button type="button" onclick="tcAdminAdd()">Add event</button>') +
+    '</div>' +
+    '<div class="tc-admin-btns"><button type="button" class="tc-admin-go" onclick="tcAdminPublish()">Publish calendar</button><button type="button" onclick="tcAdminUndo()">Undo last publish</button></div>' +
+    '<p class="sub" id="tca-msg">' + esc(TC_ADMIN.msg) + '</p>';
+}
+function tcAdminPick(i) { TC_ADMIN.sel = i; TC_ADMIN.msg = ''; tcAdminRender(); }
+function tcAdminFields() {
+  return { date: $('tca-date').value, title: $('tca-title').value.trim(), type: $('tca-type').value,
+           time: $('tca-time').value.trim(), notes: $('tca-notes').value.trim() };
+}
+function tcAdminCheck(f) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) return 'Pick a date first.';
+  if (!f.title) return 'Type the event name first.';
+  if (!TC.types[f.type]) return 'Pick a type first.';
+  return '';
+}
+function tcAdminBuild(f) { var e = { title: f.title, type: f.type, date: f.date }; if (f.time) e.time = f.time; if (f.notes) e.notes = f.notes; return e; }
+function tcAdminResort() { TC.events.sort(function(a, b){ var ka = String(a.date || a.start), kb = String(b.date || b.start); return ka < kb ? -1 : ka > kb ? 1 : 0; }); }
+function tcAdminRebuild() { TC.occ = tcExpand(TC.events); renderTraining(); }
+function tcAdminAdd() {
+  var f = tcAdminFields(), err = tcAdminCheck(f); if (err) return tcAdminSay(err);
+  TC.events.push(tcAdminBuild(f)); tcAdminResort(); TC_ADMIN.sel = -1;
+  TC_ADMIN.msg = 'Added to the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
+}
+function tcAdminUpdate() {
+  var f = tcAdminFields(), err = tcAdminCheck(f); if (err) return tcAdminSay(err);
+  if (TC_ADMIN.sel < 0 || !TC.events[TC_ADMIN.sel] || TC.events[TC_ADMIN.sel].start) return tcAdminSay('Pick an event to change first.');
+  TC.events[TC_ADMIN.sel] = tcAdminBuild(f); tcAdminResort(); TC_ADMIN.sel = -1;
+  TC_ADMIN.msg = 'Changed in the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
+}
+function tcAdminDelete() {
+  if (TC_ADMIN.sel < 0 || !TC.events[TC_ADMIN.sel]) return;
+  if (!window.confirm('Remove this event from the draft? You can still Undo after publishing.')) return;
+  TC.events.splice(TC_ADMIN.sel, 1); TC_ADMIN.sel = -1;
+  TC_ADMIN.msg = 'Removed from the draft. Press Publish calendar to save it for everyone.'; tcAdminRebuild();
+}
+function tcAdminPublish() {
+  tcAdminSay('Publishing...');
+  idToken().then(function(t){
+    return fetch(FLEET_URL + '/training/events', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { types: TC.types, events: TC.events } }) });
+  }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || r.status); return j; }); })
+    .then(function(){
+      TC_ADMIN.msg = 'Published at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Everyone sees it within about a minute.';
+      tcAdminRender();
+    })
+    .catch(function(e){ tcAdminSay('Not published: ' + (e.message || e)); });
+}
+function tcAdminUndo() {
+  if (!window.confirm('Put back the calendar from before the last publish?')) return;
+  tcAdminSay('Undoing...');
+  idToken().then(function(t){ return fetch(FLEET_URL + '/training/events/undo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); })
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || r.status); }); })
+    .then(function(){ TC_ADMIN.sel = -1; TC_ADMIN.msg = 'Undone. Calendar reloaded.'; return loadTraining(); })
+    .catch(function(e){ tcAdminSay('Undo failed: ' + (e.message || e)); });
+}
 function renderTraining() {
   if (!$('tc-grid')) return;
+  tcAdminRender();
   var now = new Date(), today = tcToday();
   if (!TC.cur) { TC.cur = new Date(now.getFullYear(), now.getMonth(), 1, 12); TC.sel = today; }
   var cur = TC.cur, month = cur.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), mk = tcYmd(cur).slice(0, 7);

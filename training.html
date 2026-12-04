@@ -126,7 +126,7 @@ $('prev').onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1,1
 $('next').onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1,12);render()};
 $('todayBtn').onclick=function(){var t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1,12);sel=TODAY;render()};
 render();
-fetch('training-events.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
+fetch('https://ncems-checks.d-boyce.workers.dev/training/events',{cache:'no-store'}).then(function(r){if(r.status===404)return fetch('training-events.json?t='+Date.now(),{cache:'no-store'}).then(function(f){if(!f.ok)throw new Error(f.status);return f.json()});if(!r.ok)throw new Error(r.status);return r.json().then(function(w){return w.data||w})}).then(function(j){
   var list=Array.isArray(j)?j:(j.events||[]);if(!Array.isArray(j)&&j.types)Object.keys(j.types).forEach(function(k){TYPES[k]=j.types[k]});
   EVENTS=list;ALL=expand(list);loaded=true;render();if(q.get('print')==='1')setTimeout(function(){window.print()},400);
 }).catch(function(){err='The training calendar didn’t load. Check the connection and try again.';render()});
