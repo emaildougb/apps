@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.34. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.35. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.35 (12/4/2026)
+- Third call on the crew card now sits on the seat label, the name stays on the main line, and the gray line is gone. Crew 2 residents read CREW 2 - 3rd call (Resident) (Heath Skinner, Connor O'Donnellfield). Naomi Cooper and Kelly O'Loughlin read CREW 2 - 3rd call (Bumpski). Any other Crew 2 third call reads CREW 2 - 3rd call.
+- A Crew 1 third call reads CREW 1 - 3rd call and the name no longer repeats the tag.
+- Out of station coverage on other seats is unchanged.
+- Training calendar, cancelled classes, links and QR codes are unchanged from 3.34.
 
 ### v3.34 (12/4/2026)
 
