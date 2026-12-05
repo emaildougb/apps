@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.57. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.58. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,11 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.58 (12/5/2026)
+- Admin has a new **Stations** tab: Station 1 (51), Station 2 (52) and Station 3 (FD13). For each one, edit the Daily Tasks (one per line, by day for 51 and 52) and the Adders (who can add tasks for the day), then press **Change** to save it for every screen. Undo last change puts the save before back. Needs ncems-checks 1.24.
+- Until the first Change, the Hub keeps the lists built into the page and the usual adder rules. An empty Adders box keeps the usual rule. The BCs and the Chief can always add.
+- Mike Wagner and Chuck Andrus now see Admin too, with only Station 3 (FD13 daily tasks and FD13 adders) and an **FD13 notice** tab.
 
 ### v3.57 (12/5/2026)
 - FD13 side daily tasks now include the Station 51 weekly duties (same building) under the FD13 fire list. They share check offs with Station 51, so a task checked on either side shows done on both.

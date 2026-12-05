@@ -418,6 +418,14 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .adm-tabs { display:flex; gap:8px; margin:6px 0 18px; border-bottom:1px solid var(--line, #2a2a2a); }
 .adm-tab { background:none; border:0; border-bottom:3px solid transparent; color:var(--muted); font-size:18px; font-weight:600; padding:10px 16px; cursor:pointer; }
 .adm-tab.on { color:#fff; border-bottom-color:#fff; }
+.stn-chips { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 16px; }
+.stn-chip { border:1px solid var(--control); background:none; color:var(--text); border-radius:999px; padding:8px 16px; font-size:15px; cursor:pointer; }
+.stn-chip.on { background:#fff; color:#000; border-color:#fff; }
+.stn-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; }
+.stn-grid label, .stn-wide { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
+.stn-grid textarea, .stn-wide textarea { background:var(--nest); color:var(--text); border:1px solid var(--control); border-radius:10px; padding:8px 10px; font:inherit; font-size:14px; min-height:96px; resize:vertical; }
+.stn-h { font-size:18px; font-weight:700; margin:20px 0 6px; color:var(--text); }
+.stn-btns { display:flex; gap:10px; align-items:center; margin-top:18px; flex-wrap:wrap; }
 .adm-row { display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .adm-label { font-size:22px; font-weight:700; }
 .sw { position:relative; flex:none; width:58px; height:32px; border-radius:999px; border:0; background:#4c4c4c; cursor:pointer; transition:background .15s; }
@@ -773,7 +781,7 @@ body.fire .ems-only { display: none !important; }
       <div class="row"><div class="grow">Duty BC<div class="sub">From Derek's board feed</div></div><span class="tag dim">Live</span></div>
     </section>
 
-    <section class="panel span-12" id="xmas-panel" data-tab="admin" data-desk="admin" ><div class="adm-tabs" role="tablist"><button type="button" class="adm-tab on" id="adm-tab-flash" role="tab" aria-selected="true" onclick="admTab('flash')">Vehicle check flashing button</button><button type="button" class="adm-tab" id="adm-tab-xmas" role="tab" aria-selected="false" onclick="admTab('xmas')">Christmas Wall</button></div><div id="adm-pane-flash" class="adm-pane"><div id="flash-admin"></div></div><div id="adm-pane-xmas" class="adm-pane" hidden><div id="xmas-edit"></div></div></section>
+    <section class="panel span-12" id="xmas-panel" data-tab="admin" data-desk="admin" ><div class="adm-tabs" role="tablist"><button type="button" class="adm-tab on" id="adm-tab-flash" role="tab" aria-selected="true" onclick="admTab('flash')">Vehicle check flashing button</button><button type="button" class="adm-tab" id="adm-tab-xmas" role="tab" aria-selected="false" onclick="admTab('xmas')">Christmas Wall</button><button type="button" class="adm-tab" id="adm-tab-stations" role="tab" aria-selected="false" onclick="admTab('stations')">Stations</button><button type="button" class="adm-tab" id="adm-tab-fnotice" role="tab" aria-selected="false" onclick="admTab('fnotice')">FD13 notice</button></div><div id="adm-pane-flash" class="adm-pane"><div id="flash-admin"></div></div><div id="adm-pane-xmas" class="adm-pane" hidden><div id="xmas-edit"></div></div><div id="adm-pane-stations" class="adm-pane" hidden><div id="stn-admin"></div></div><div id="adm-pane-fnotice" class="adm-pane" hidden><div id="fn-admin"></div></div></section>
     <section class="panel span-12" data-tab="apps" data-desk="apps" aria-labelledby="h-apps">
       <div class="ph"><h2 id="h-apps">Apps</h2></div>
       <div id="apps-body"></div>
@@ -832,7 +840,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.57';
+var HUB_VERSION = '3.58';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -953,7 +961,7 @@ function tomorrowTasks() {
   var d = dutyDate(); d.setDate(d.getDate() + 1);
   return isFire() ? fireDayTasks(d).map(function(t){ return t.text; }) : (stationWeek()[DAYS[d.getDay()]] || []);
 }
-function canAddDuty() { return !!(HUB && (isFire() ? HUB.canAddFire : HUB.canAdd)); }
+function canAddDuty() { if (HUB && HUB.canAddSt) return !!HUB.canAddSt[isFire() ? 'fd13' : STATION]; return !!(HUB && (isFire() ? HUB.canAddFire : HUB.canAdd)); }   /* 3.58: per station adders from ncems-checks 1.24 */
 function canRemoveDuty(x) { return !!(HUB && (HUB.canAdd || (isFire() && String(x.addedBy || '').toLowerCase() === email()))); }
 function stationWeek() { return WEEKS[STATION] || {}; }
 /* Saved ids: Station 51 weekly items keep w:Day:n so old check offs stay; Station 52 uses w52:Day:n.
@@ -1125,7 +1133,7 @@ function flashStop() {
 }
 /* 3.49 (Doug 12/5): the admin section. Tabs switch between the flashing switch and the Christmas Wall editor. */
 function admTab(k) {
-  ['flash', 'xmas'].forEach(function(n){
+  ['flash', 'xmas', 'stations', 'fnotice'].forEach(function(n){
     var on = n === k;
     var t = $('adm-tab-' + n), p = $('adm-pane-' + n);
     if (t) { t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); }
@@ -1148,8 +1156,131 @@ function renderFlashAdmin() {
     '<button type="button" id="flash-switch" class="sw" role="switch" aria-checked="' + (stopped ? 'false' : 'true') + '" aria-label="Vehicle check flashing" onclick="flashSwitch()"></button></div>' +
     (FLASH.err ? '<p class="sub" style="margin:10px 0 0;color:var(--bad)">' + esc(FLASH.err) + '</p>' : '');
 }
+/* ===== 3.58 (Doug 12/5): Admin, Stations tab. Station 1 = 51, Station 2 = 52, Station 3 = FD13.
+   Daily tasks and adders per station, saved with Change to ncems-checks 1.24 (/stations). Until the first save the
+   lists built into this page are used. BCs and the Chief change everything; Mike Wagner and Chuck Andrus (FD13 admins)
+   see only Station 3 and the FD13 notice. */
+var STN = { data: null, canEdit: false, canEditFire: false, loaded: false, sel: '', draft: null, msg: '', busy: false, at: '', by: '' };
+var DEF_WEEK51 = JSON.parse(JSON.stringify(WEEK51)), DEF_WEEK52 = JSON.parse(JSON.stringify(WEEK52)), DEF_FIRE_DAILY = FIRE_DAILY.map(function(x){ return x.slice(); });
+var STN_NAMES = { '51': 'Station 1 (51)', '52': 'Station 2 (52)', 'fd13': 'Station 3 (FD13)' };
+function loadStations() {
+  if (!msalAccount) return;
+  idToken().then(function(t){ return fetch(FLEET_URL + '/stations', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' }); })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if (!j) return;
+      STN.canEdit = !!j.canEdit; STN.canEditFire = !!j.canEditFire; renderNavXmas();
+      if (STN.loaded && JSON.stringify(j.data) === JSON.stringify(STN.data)) return;
+      STN.data = j.data || null; STN.at = j.at || ''; STN.by = j.by || ''; STN.loaded = true;
+      applyStations(); if (VIEW === 'admin') renderAdminTabs(); renderAll();
+    }).catch(function(){});
+}
+function stnSetWeek(target, src) { Object.keys(target).forEach(function(k){ delete target[k]; }); DAYS.forEach(function(d){ var l = (src && src[d]) || []; if (l.length) target[d] = l.slice(); }); }
+function applyStations() {
+  var d = STN.data;
+  stnSetWeek(WEEK51, d ? d.week51 : DEF_WEEK51);
+  stnSetWeek(WEEK52, d ? d.week52 : DEF_WEEK52);
+  FIRE_DAILY.length = 0;
+  if (d && Array.isArray(d.fd13Daily)) d.fd13Daily.forEach(function(t, i){
+    var hit = DEF_FIRE_DAILY.filter(function(x){ return x[1] === t; })[0];   /* unchanged lines keep their old ids, so today's check offs stay */
+    FIRE_DAILY.push([hit ? hit[0] : 's' + i, t]);
+  });
+  else DEF_FIRE_DAILY.forEach(function(x){ FIRE_DAILY.push(x.slice()); });
+}
+function stnUser(e) { e = String(e || '').trim().toLowerCase(); if (!e) return ''; return e.indexOf('@') < 0 ? e + DOMAIN : e; }
+function stnShort(e) { e = String(e || '').toLowerCase(); return e.slice(-DOMAIN.length) === DOMAIN ? e.slice(0, -DOMAIN.length) : e; }
+function stnDraft() {
+  if (STN.draft) return STN.draft;
+  var a = (STN.data && STN.data.adders) || {};
+  STN.draft = { week51: JSON.parse(JSON.stringify(WEEK51)), week52: JSON.parse(JSON.stringify(WEEK52)),
+    fd13Daily: FIRE_DAILY.map(function(x){ return x[1]; }), adders: { '51': (a['51'] || []).slice(), '52': (a['52'] || []).slice(), 'fd13': (a['fd13'] || []).slice() } };
+  return STN.draft;
+}
+function stnLines(v) { return String(v || '').split('\n').map(function(x){ return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); }
+function stnRead() {
+  var d = stnDraft(), st = STN.sel;
+  if (!st || !$('stn-adders')) return;
+  if (st === 'fd13') d.fd13Daily = stnLines($('stn-daily').value);
+  else { var w = {}; DAYS.forEach(function(day){ var el = $('stn-d-' + day); if (el) { var l = stnLines(el.value); if (l.length) w[day] = l; } }); d['week' + st] = w; }
+  d.adders[st] = stnLines($('stn-adders').value).map(stnUser).filter(function(e){ return /@northcountryems\.org$/.test(e); });
+}
+function stnPick(st) { stnRead(); STN.sel = st; STN.msg = ''; renderStationsAdmin(); }
+function renderAdminTabs() {
+  var all = XMAS_EDIT.canEdit, fire = all || STN.canEditFire;
+  ['flash', 'xmas'].forEach(function(n){ var t = $('adm-tab-' + n); if (t) t.hidden = !all; });
+  ['stations', 'fnotice'].forEach(function(n){ var t = $('adm-tab-' + n); if (t) t.hidden = !fire; });
+  if (!all && fire) { var on = document.querySelector('.adm-tab.on'); if (!on || on.hidden) admTab('stations'); }
+  renderStationsAdmin(); renderFireNoticeAdmin();
+}
+function renderStationsAdmin() {
+  var box = $('stn-admin'); if (!box) return;
+  var all = XMAS_EDIT.canEdit, fire = all || STN.canEditFire;
+  if (!fire) { box.innerHTML = ''; return; }
+  var sts = all ? ['51', '52', 'fd13'] : ['fd13'];
+  if (sts.indexOf(STN.sel) < 0) STN.sel = sts[0];
+  var st = STN.sel, d = stnDraft();
+  var h = '<div class="stn-chips">' + sts.map(function(k){ return '<button type="button" class="stn-chip' + (k === st ? ' on' : '') + '" onclick="stnPick(\'' + k + '\')">' + STN_NAMES[k] + '</button>'; }).join('') + '</div>';
+  h += '<div class="stn-h">Daily Tasks</div>';
+  if (st === 'fd13') {
+    h += '<label class="stn-wide">Every day, one task per line<textarea id="stn-daily" rows="6">' + esc(d.fd13Daily.join('\n')) + '</textarea></label>' +
+      '<p class="sub" style="margin:6px 0 0">The reserve apparatus inspections and the Station 51 weekly duties are added on their days automatically.</p>';
+  } else {
+    var w = d['week' + st] || {};
+    h += '<p class="sub" style="margin:0 0 10px">One task per line. Rig checks show on Vehicle checks, not here.</p><div class="stn-grid">' +
+      DAYS.map(function(day){ return '<label>' + day + '<textarea id="stn-d-' + day + '" rows="4">' + esc((w[day] || []).join('\n')) + '</textarea></label>'; }).join('') + '</div>';
+  }
+  var rule = st === 'fd13' ? 'any paid NCEMS account can add FD13 tasks' : 'only the BCs, the Chief, AC Robertson and AC Schutts can add';
+  h += '<div class="stn-h">Adders</div><label class="stn-wide">Who can add tasks for the day at ' + STN_NAMES[st] + '. One per line, the part before @northcountryems.org (for example m.wagner)' +
+    '<textarea id="stn-adders" rows="4">' + esc((d.adders[st] || []).map(stnShort).join('\n')) + '</textarea></label>' +
+    '<p class="sub" style="margin:6px 0 0">Leave it empty to keep the usual rule (' + rule + '). The BCs and the Chief can always add' + (st === 'fd13' ? ', and so can Mike Wagner and Chuck Andrus' : '') + '.</p>';
+  var last = STN.at ? 'Last changed ' + new Date(STN.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (STN.by ? ' by ' + stnShort(STN.by) : '') : 'Using the built in lists. Nothing changed yet.';
+  h += '<div class="stn-btns"><button type="button" class="pill" onclick="stnSave()"' + (STN.busy ? ' disabled' : '') + '>Change</button>' +
+    (all && STN.data ? '<button type="button" class="pill ghost" onclick="stnUndo()"' + (STN.busy ? ' disabled' : '') + '>Undo last change</button>' : '') +
+    '<button type="button" class="pill ghost" onclick="stnReset()">Reset form</button>' +
+    '<span class="sub" id="stn-msg">' + esc(STN.msg || last) + '</span></div>';
+  box.innerHTML = h;
+}
+function stnReset() { STN.draft = null; STN.msg = ''; renderStationsAdmin(); }
+function stnSay(m) { STN.msg = m; var el = $('stn-msg'); if (el) el.textContent = m; }
+function stnSave() {
+  stnRead(); STN.busy = true; stnSay('Saving...');
+  var body = JSON.stringify({ data: stnDraft() });
+  idToken().then(function(t){ return fetch(FLEET_URL + '/stations', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: body }); })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) throw new Error(j.error || ('status ' + r.status)); return j; }); })
+    .then(function(j){ STN.busy = false; STN.data = j.data; STN.at = j.at; STN.by = j.by; STN.draft = null; applyStations(); loadFleet();
+      STN.msg = 'Changed. Every screen picks it up within a few minutes.'; renderStationsAdmin(); renderAll(); })
+    .catch(function(e){ STN.busy = false; STN.msg = 'Not saved: ' + (e.message || e); renderStationsAdmin(); });
+}
+function stnUndo() {
+  if (!window.confirm('Put back the station settings from before the last change?')) return;
+  STN.busy = true; stnSay('Undoing...');
+  idToken().then(function(t){ return fetch(FLEET_URL + '/stations/undo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) throw new Error(j.error || ('status ' + r.status)); return j; }); })
+    .then(function(j){ STN.busy = false; STN.data = j.data; STN.draft = null; applyStations(); loadFleet(); STN.msg = 'Undone.'; renderStationsAdmin(); renderAll(); })
+    .catch(function(e){ STN.busy = false; STN.msg = 'Undo failed: ' + (e.message || e); renderStationsAdmin(); });
+}
+/* FD13 notice from the Admin section (same /fleet/fire/notice the FD13 side already uses) */
+function renderFireNoticeAdmin() {
+  var box = $('fn-admin'); if (!box) return;
+  if (!(XMAS_EDIT.canEdit || STN.canEditFire)) { box.innerHTML = ''; return; }
+  var cur = FNOTICE && FNOTICE.message ? String(FNOTICE.message) : '';
+  box.innerHTML = '<p class="sub" style="margin:0 0 10px">Shows across the top of the FD13 side and on the FD13 Wall.</p>' +
+    '<p style="margin:0 0 12px">' + (cur ? 'Now showing: ' + esc(cur) + (FNOTICE.urgent ? ' (urgent)' : '') : 'No FD13 notice posted.') + '</p>' +
+    '<label class="stn-wide">New notice<textarea id="fn-msg" rows="3"></textarea></label>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fn-urgent"> Urgent (red)</label>' +
+    '<div class="stn-btns"><button type="button" class="pill" onclick="fnSend(false)">Post</button><button type="button" class="pill ghost" onclick="fnSend(true)">Clear notice</button><span class="sub" id="fn-say"></span></div>';
+}
+function fnSend(clear) {
+  var msg = clear ? '' : ($('fn-msg').value || '').trim();
+  if (!clear && !msg) { $('fn-say').textContent = 'Type the notice first.'; return; }
+  $('fn-say').textContent = 'Saving...';
+  idToken().then(function(t){ return fetch(FLEET_URL + '/fleet/fire/notice', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(clear ? { message: '' } : { message: msg, urgent: $('fn-urgent').checked }) }); })
+    .then(function(r){ if (!r.ok) throw new Error(r.status === 403 ? 'your account is not allowed to post FD13 notices' : 'the server said ' + r.status); })
+    .then(function(){ loadFireNotice(); setTimeout(renderFireNoticeAdmin, 1200); $('fn-say').textContent = clear ? 'Cleared.' : 'Posted.'; })
+    .catch(function(e){ $('fn-say').textContent = 'Could not save: ' + (e.message || e); });
+}
 function loadFleet() {
-  loadFlash();
+  loadFlash(); loadStations();
   return idToken().then(function(t){
     return fetch(FLEET_URL + '/fleet/hub', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' });
   }).then(function(r){ if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.error || ('status ' + r.status)); }); return r.json(); })
@@ -1842,7 +1973,7 @@ function goView(v, soonKey) {
   else $('d-title').textContent = VIEW === 'checks' && isFire() ? 'FD13 Apparatus Check' : VIEW_TITLE[VIEW];   /* 3.18 */
   if (VIEW === 'map') ensureDeskMap();
   if (VIEW === 'training') renderTraining();
-  if (VIEW === 'admin') { renderXmasEditor(); renderFlashAdmin(); }
+  if (VIEW === 'admin') { renderXmasEditor(); renderFlashAdmin(); renderAdminTabs(); }
   if (VIEW === 'shifts') loadShifts();
   window.scrollTo(0, 0);
 }
@@ -2081,13 +2212,13 @@ function xmasFromWorker() {
     .then(function(r){ if (!r.ok) return false; return r.json().then(function(j){
       XMAS_EDIT.canEdit = !!j.canEdit; XMAS_EDIT.theme = j.theme || null; renderNavXmas();
       store('ncems_can_edit', JSON.stringify({ u: msalAccount ? msalAccount.username : '', c: !!j.canEdit }));
-      if (VIEW === 'admin') { renderXmasEditor(); renderFlashAdmin(); }
+      if (VIEW === 'admin') { renderXmasEditor(); renderFlashAdmin(); renderAdminTabs(); }
       if (j.theme && j.theme.settings) { xmasApply(j.theme.settings); return true; }
       return false; }); })
     .catch(function(){ return false; });
 }
 function loadXmasConf() { xmasFromWorker().then(function(ok){ if (!ok) xmasFromFile(); }); }
-function renderNavXmas() { var b = $('nav-admin'); if (b) b.classList.toggle('hide', !XMAS_EDIT.canEdit); }
+function renderNavXmas() { var b = $('nav-admin'); if (b) b.classList.toggle('hide', !(XMAS_EDIT.canEdit || STN.canEditFire)); }
 /* 3.53 (Doug 12/5): show Admin straight away for a user who had it last time, then let the server answer confirm it. */
 function applyCachedEdit() {
   var tries = 0;
