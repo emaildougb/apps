@@ -818,16 +818,18 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.51';
+var HUB_VERSION = '3.53';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
     if (m && m[1] !== HUB_VERSION) {
-      if (MODE === 'wall') applyUpdate(); else document.getElementById('update-bar').classList.add('show');
+      if (MODE === 'wall') { UPDATE_DUE = true; wallRefreshCheck(); } else document.getElementById('update-bar').classList.add('show');
     }
   }).catch(function(){});
 }
 function applyUpdate() { location.replace(location.pathname + '?r=' + Date.now()); }
+/* 3.52 (Doug 12/5): on the Wall a new Hub version does not reload by itself. The Refresh button shows and reloads the page. */
+var UPDATE_DUE = false;
 
 /* ===== SMALL HELPERS ===== */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -2070,6 +2072,7 @@ function xmasFromWorker() {
   return idToken().then(function(t){ return fetch(FLEET_URL + '/theme', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' }); })
     .then(function(r){ if (!r.ok) return false; return r.json().then(function(j){
       XMAS_EDIT.canEdit = !!j.canEdit; XMAS_EDIT.theme = j.theme || null; renderNavXmas();
+      store('ncems_can_edit', JSON.stringify({ u: msalAccount ? msalAccount.username : '', c: !!j.canEdit }));
       if (VIEW === 'admin') { renderXmasEditor(); renderFlashAdmin(); }
       if (j.theme && j.theme.settings) { xmasApply(j.theme.settings); return true; }
       return false; }); })
@@ -2077,6 +2080,17 @@ function xmasFromWorker() {
 }
 function loadXmasConf() { xmasFromWorker().then(function(ok){ if (!ok) xmasFromFile(); }); }
 function renderNavXmas() { var b = $('nav-admin'); if (b) b.classList.toggle('hide', !XMAS_EDIT.canEdit); }
+/* 3.53 (Doug 12/5): show Admin straight away for a user who had it last time, then let the server answer confirm it. */
+function applyCachedEdit() {
+  var tries = 0;
+  (function tick() {
+    if (msalAccount) {
+      try { var c = JSON.parse(store('ncems_can_edit') || 'null'); if (c && c.u === (msalAccount.username || '')) { XMAS_EDIT.canEdit = !!c.c; renderNavXmas(); } } catch (e) {}
+      return;
+    }
+    if (++tries < 40) setTimeout(tick, 500);
+  })();
+}
 function xmasEditDraft() { if (!XMAS_EDIT.draft) XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS)); return XMAS_EDIT.draft; }
 function xmasTiles(d) { var t = XMAS_TILES.slice(); (Array.isArray(d.backgrounds) ? d.backgrounds : []).forEach(function(u){ if (t.indexOf(u) < 0) t.push(u); }); return t; }
 function xmasWhen() { return (XMAS_EDIT.theme && XMAS_EDIT.theme.by) ? 'Last saved by ' + XMAS_EDIT.theme.by + ', ' + new Date(XMAS_EDIT.theme.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Nothing saved yet. The Christmas file is in use.'; }
@@ -2249,7 +2263,7 @@ function xmasTick(t) {
   });
   requestAnimationFrame(xmasTick);
 }
-loadXmasConf(); setInterval(loadXmasConf, 60e3);   /* 3.28: the saved theme every minute */
+applyCachedEdit(); loadXmasConf(); setInterval(loadXmasConf, 60e3);   /* 3.28: the saved theme every minute */
 var SZ_DESK_MASK = '-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%)';
 function applyDeskSeason(t) {
   var el = $('season-desk'); if (!el) return;
@@ -2541,12 +2555,14 @@ var WALL_OK = Date.now();
 function wallRefreshCheck() {
   var b = $('wall-refresh'); if (!b) return;
   var stale = Date.now() - WALL_OK > 10 * 60e3, failed = !!(FLEET && FLEET.err);
-  b.classList.toggle('due', MODE === 'wall' && (stale || failed));
+  b.classList.toggle('due', MODE === 'wall' && (UPDATE_DUE || stale || failed));
+  if (!b.disabled) b.textContent = UPDATE_DUE ? 'New version. Refresh' : 'Refresh';
 }
 setInterval(wallRefreshCheck, 30e3);
 /* 3.39: Refresh pulls every feed again and redraws the slide on screen. The button is not a slide change. */
 function wallRefresh() {
   var b = $('wall-refresh'); if (!b || b.disabled) return;
+  if (UPDATE_DUE) { applyUpdate(); return; }
   b.disabled = true; b.textContent = 'Refreshing…';
   var done = function(){ b.disabled = false; b.textContent = 'Refresh'; b.classList.remove('due'); if (MODE === 'wall') { renderWall(); wallRefreshCheck(); } };
   try {
