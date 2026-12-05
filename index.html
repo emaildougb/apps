@@ -412,7 +412,7 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-cal-legend { display:flex; gap:28px; font-size:22px; color:var(--muted); margin:-6px 0 10px; }
 .w-cal-legend span { display:flex; align-items:center; gap:10px; }
 .w-cal-legend i { display:inline-block; width:18px; height:18px; border-radius:4px; }
-.w-cal-day { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
+.w-cal-day { background:color-mix(in srgb, var(--surface) 95%, transparent); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
 .w-cal-day.today { border:2px solid var(--warn); }
 .w-cal-day.past { opacity:.45; }
 .w-cal-dn { display:flex; justify-content:space-between; align-items:baseline; }
@@ -809,7 +809,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.48';
+var HUB_VERSION = '3.49';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2466,10 +2466,10 @@ function raceStrip() {
     '<polyline points="' + emtLine.join(' ') + '" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>' +
     '</svg>';
   var lastM = S.medic[N - 1] || 0, lastE = S.emt[N - 1] || 0;
-  return '<div class="w-panel" style="flex:0 0 900px;width:900px;height:240px;padding:18px 26px;display:flex;flex-direction:column;min-height:0">' +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:26px;color:var(--muted)"><span>Weekly Reviews Completed</span>' +
+  return '<div class="w-panel" style="flex:0 0 600px;width:600px;height:160px;padding:12px 18px;display:flex;flex-direction:column;min-height:0">' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:18px;color:var(--muted)"><span>Weekly Reviews Completed</span>' +
     '<span><b style="color:#ffffff">EMT ' + lastE + '</b> &nbsp; <b style="color:#3b82f6">Paramedic ' + lastM + '</b></span></div>' +
-    '<div style="flex:1;min-height:0;margin-top:8px">' + svg + '</div></div>';
+    '<div style="flex:1;min-height:0;margin-top:4px">' + svg + '</div></div>';
 }
 function wallProtocol(idx, n) {
   var w = PR.data, lines = prLines(w), many = lines.join(' ').length > 260 || hasNotice();
@@ -2482,7 +2482,7 @@ function wallProtocol(idx, n) {
     '<div class="w-panel" style="padding:36px 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">' +
       '<div style="display:flex;gap:48px">' + codes.map(function(c){ return '<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="w-pr-sq">' + prQr(c[2]) + '</div><div style="font-size:54px;font-weight:700;color:' + c[1] + '">' + c[0] + '</div></div>'; }).join('') + '</div>' +
       '<div style="font-size:30px;color:var(--muted);text-align:center;line-height:1.4">Scan to answer. About three minutes.<br>BLS for EMTs, ALS for medics.</div></div></div>' +
-    '<div style="display:flex;justify-content:flex-end;flex:0 0 240px">' + raceStrip() + '</div></div>';
+    '<div style="display:grid;grid-template-columns:minmax(0,1fr) 900px;gap:32px;flex:0 0 160px"><div></div><div style="display:flex;justify-content:center;align-items:center">' + raceStrip() + '</div></div></div>';
 }
 function wallSlides() {
   var list = [];
