@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.39. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.48. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,37 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.48 (12/5/2026)
+- What would you do slide: the protocol race panel is centered under the QR code box and renamed "Weekly Reviews Completed".
+
+### v3.47 (12/5/2026)
+- Wall Refresh button hides again once a refresh succeeds. It shows only while the Wall is stale or a load failed, even when the cursor is showing.
+
+### v3.46 (12/5/2026)
+- Wall protocol race is about 45 percent bigger (900 by 330 panel, was 620 by 240).
+- Wall training calendar refreshes every 5 minutes (was 30), so edits show up quickly.
+
+### v3.45 (12/5/2026)
+- Wall Refresh button now stays hidden. It appears (amber, always visible) only when the last good load is more than 10 minutes old or the last load failed.
+
+### v3.44 (12/5/2026)
+- BC admin page: "Stop flashing for today" button (BCs and the Chief). Stops the 1pm vehicle-check flashing on every Wall for that duty day.
+- Needs the ncems-checks Worker route GET /fleet/flash and POST /fleet/flash/stop (patch in the handoff). Until the Worker has it, the flashing keeps going.
+
+### v3.43 (12/5/2026)
+- New BC admin page on the Desk (sidebar, shown to the BCs and the Chief only). The Christmas Wall editor moved in from its own page. Future Wall admin tools go here.
+
+### v3.42 (12/5/2026)
+- Wall, Vehicle checks: from 13:00, a primary ambulance not checked yet flashes red with both crew names under it, until it is checked. Checked rigs stay plain. No stop button yet (Wall only, per Doug).
+
+### v3.41 (12/5/2026)
+- Wall training slide is now a two-week calendar (Sunday this week to Saturday next week), same data as the Hub training calendar. Today outlined, past days dimmed, cancelled classes struck through, up to four classes per day with "+N more".
+- Legend on the slide uses the same group colors as the Hub.
+
+### v3.40 (12/5/2026)
+- Desk Christmas tree redrawn: layered green tiers with shading, gold garland, glowing star, eight animated lights, and presents at the base.
+- Wall flashing for unchecked ambulances: not in this file (checked 3.39 code). Lives in the ncems-checks Worker or notice path; still to locate and turn off from the BC desk.
 
 ### v3.39 (12/5/2026)
 - Wall: the key hints at the bottom right now sit on a dark, semi-transparent panel so they can be read. A Refresh button (same amber as the Desk update bar) appears at the top right when someone taps or moves the mouse. It reloads every feed and redraws the slide on screen. It does not change slides.

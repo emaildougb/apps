@@ -408,11 +408,31 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-task .txt { flex: 1; font-size: 48px; font-weight: 600; line-height: 1.15; }
 .w-big { font-size: 112px; font-weight: 600; line-height: 1; }
 #wall-sign { position: absolute; left: 24px; bottom: 24px; z-index: 3; color: var(--bad); font-size: 18px; }
+.w-cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:12px; flex:1; min-height:0; }
+.w-cal-legend { display:flex; gap:28px; font-size:22px; color:var(--muted); margin:-6px 0 10px; }
+.w-cal-legend span { display:flex; align-items:center; gap:10px; }
+.w-cal-legend i { display:inline-block; width:18px; height:18px; border-radius:4px; }
+.w-cal-day { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
+.w-cal-day.today { border:2px solid var(--warn); }
+.w-cal-day.past { opacity:.45; }
+.w-cal-dn { display:flex; justify-content:space-between; align-items:baseline; }
+.w-cal-dn b { font-size:40px; font-weight:700; }
+.w-cal-dn small { font-size:20px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.w-cal-ev { border-radius:12px; padding:6px 10px; line-height:1.2; flex:none; }
+.w-cal-t { font-size:22px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.w-cal-m { font-size:18px; opacity:.85; }
+.w-cal-ev.gone { background:var(--off-bg) !important; color:var(--muted) !important; }
+.w-cal-ev.gone .w-cal-t { text-decoration:line-through; }
+.w-cal-x { color:var(--warn); font-weight:700; text-decoration:none; font-size:18px; text-transform:uppercase; }
+.w-cal-more { font-size:19px; color:var(--faint); }
+.w-row.w-flash { animation: wFlash 1s steps(2, start) infinite; border-radius: 14px; padding-left: 14px; padding-right: 14px; }
+.w-flash-names { font-size: 30px; font-weight: 700; color: #fff; margin-top: 6px; }
+@keyframes wFlash { 0% { background: rgba(255,80,90,.18); box-shadow: 0 0 0 3px rgba(255,80,90,.9); } 50% { background: rgba(255,80,90,.55); box-shadow: 0 0 40px 8px rgba(255,80,90,.6); } 100% { background: rgba(255,80,90,.18); box-shadow: 0 0 0 3px rgba(255,80,90,.9); } }
 #wall-keys { position: absolute; right: 24px; bottom: 24px; z-index: 3; color: #e8edf2; font-size: 15px; padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.14); opacity: 0; transition: opacity .3s; pointer-events: none; }
 #wall.cursor #wall-keys { opacity: 1; }
 /* 3.39 (Doug 12/5): Refresh on the Wall, same amber as the Desk update bar. Shows with the key hints when someone taps or moves the mouse. */
 #wall-refresh { position: absolute; right: 24px; top: 24px; z-index: 4; border: 0; border-radius: 999px; padding: 10px 22px; background: var(--warn); color: #000; font-size: 16px; font-weight: 700; cursor: pointer; opacity: 0; transition: opacity .3s; pointer-events: none; }
-#wall.cursor #wall-refresh { opacity: 1; pointer-events: auto; }
+#wall-refresh.due { opacity: 1; pointer-events: auto; }
 #wall-paused { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 3; display: none; padding: 10px 22px; border-radius: 999px; background: var(--raised); color: #fff; font-size: 18px; font-weight: 600; }
 #wall-paused.show { display: block; }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
@@ -584,7 +604,7 @@ body.fire .ems-only { display: none !important; }
     <button type="button" data-v="notes">Daily Snapshot</button>
     <button type="button" data-v="soon" data-soon="lms">Training Status <span class="s">Soon</span></button>
     <button type="button" data-v="apps">Apps</button>
-    <button type="button" data-v="xmas" id="nav-xmas" class="hide">Christmas Wall</button>
+    <button type="button" data-v="admin" id="nav-admin" class="hide">BC admin</button>
   </aside>
   <header class="top">
     <img src="logo.png" alt="" id="top-logo">
@@ -621,7 +641,7 @@ body.fire .ems-only { display: none !important; }
   <div class="notice" id="notice" onclick="openInfo()"><b id="notice-kind">Notice</b><span id="notice-text"></span></div>
 
   <main class="desk" id="desk">
-    <div class="title-row on" data-tab="home" data-desk="home schedule shifts duties checks weather map notes soon apps training xmas">
+    <div class="title-row on" data-tab="home" data-desk="home schedule shifts duties checks weather map notes soon apps training admin">
       <div>
         <h1 id="d-title">Today</h1>
         <p id="d-sub"></p>
@@ -732,7 +752,7 @@ body.fire .ems-only { display: none !important; }
       <div class="row"><div class="grow">Duty BC<div class="sub">From Derek's board feed</div></div><span class="tag dim">Live</span></div>
     </section>
 
-    <section class="panel span-12" id="xmas-panel" data-tab="xmas" data-desk="xmas" aria-labelledby="h-xmas"><div class="ph"><h2 id="h-xmas">Christmas Wall</h2></div><div id="xmas-edit"></div></section>
+    <section class="panel span-12" id="xmas-panel" data-tab="admin" data-desk="admin" aria-labelledby="h-admin"><div class="ph"><h2 id="h-admin">BC admin</h2></div><p class="sub" style="margin:0 0 14px">For the BCs and the Chief. Changes here show on the Wall. More admin tools will go in this section.</p><div id="flash-admin"></div><h3 style="margin:18px 0 8px;font-size:22px">Christmas Wall</h3><div id="xmas-edit"></div></section>
     <section class="panel span-12" data-tab="apps" data-desk="apps" aria-labelledby="h-apps">
       <div class="ph"><h2 id="h-apps">Apps</h2></div>
       <div id="apps-body"></div>
@@ -789,7 +809,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.39';
+var HUB_VERSION = '3.48';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1057,11 +1077,40 @@ function clearNotice() { sendNotice({ message: '' }, 'Cleared.'); }
 var FLEET_URL = 'https://ncems-checks.d-boyce.workers.dev';
 var FLEET = { data: null, err: '' };
 var HUB = null;
+/* 3.44 (Doug 12/5): the BC stop for the 1pm flashing. Stored in the ncems-checks Worker (table flash_stop), one row per
+   duty day. If the Worker does not have the route yet, the flashing simply keeps going (fails open). */
+var FLASH = { stopped: '', by: '', err: '' };
+function loadFlash() {
+  return idToken().then(function(t){ return fetch(FLEET_URL + '/fleet/flash', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' }); })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ if (j) { FLASH.stopped = j.stoppedDay || ''; FLASH.by = j.by || ''; FLASH.err = ''; } renderFlashAdmin(); })
+    .catch(function(e){ FLASH.err = 'Stop control not available right now'; renderFlashAdmin(); });
+}
+function flashStopped() { return FLASH.stopped === dutyKey(); }
+function flashStop() {
+  var b = $('flash-stop'); if (b) b.disabled = true;
+  return idToken().then(function(t){ return fetch(FLEET_URL + '/fleet/flash/stop', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ day: dutyKey() }) }); })
+    .then(function(r){ if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.error || ('status ' + r.status)); }); return r.json(); })
+    .then(function(j){ FLASH.stopped = j.stoppedDay || dutyKey(); FLASH.by = j.by || ''; FLASH.err = ''; renderFlashAdmin(); if (MODE === 'wall') renderWall(); })
+    .catch(function(e){ FLASH.err = 'Could not stop: ' + (e && e.message || e); renderFlashAdmin(); });
+}
+function renderFlashAdmin() {
+  var box = $('flash-admin'); if (!box) return;
+  if (!XMAS_EDIT.canEdit) { box.innerHTML = ''; return; }
+  var stopped = flashStopped();
+  var status = stopped ? 'Flashing is stopped for today' + (FLASH.by ? ' (by ' + esc(FLASH.by) + ')' : '') + '. It starts again tomorrow at 13:00 for any rig still not checked.'
+    : 'Unchecked primary ambulances flash red on the Wall from 13:00 until they are checked.';
+  box.innerHTML = '<h3 style="margin:18px 0 8px;font-size:22px">Vehicle checks flashing</h3>' +
+    '<p class="sub" style="margin:0 0 12px">' + status + '</p>' +
+    (stopped ? '' : '<button type="button" id="flash-stop" class="link-btn" onclick="flashStop()">Stop flashing for today</button>') +
+    (FLASH.err ? '<p class="sub" style="margin:10px 0 0;color:var(--bad)">' + esc(FLASH.err) + '</p>' : '');
+}
 function loadFleet() {
+  loadFlash();
   return idToken().then(function(t){
     return fetch(FLEET_URL + '/fleet/hub', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' });
   }).then(function(r){ if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.error || ('status ' + r.status)); }); return r.json(); })
-    .then(function(d){ HUB = d; FLEET.data = d.fleet; FLEET.err = ''; store('ncems_hub_v31', JSON.stringify({ at: Date.now(), d: d })); renderAll(); })
+    .then(function(d){ HUB = d; FLEET.data = d.fleet; FLEET.err = ''; WALL_OK = Date.now(); store('ncems_hub_v31', JSON.stringify({ at: Date.now(), d: d })); renderAll(); })
     .catch(function(e){
       FLEET.err = String(e && e.message || e);
       if (!HUB) { try { var c = JSON.parse(store('ncems_hub_v31') || 'null'); if (c && Date.now() - c.at < 3 * 3600e3) { HUB = c.d; FLEET.data = c.d.fleet; } } catch (er) {} }
@@ -1738,7 +1787,7 @@ var SOON = {
   lms: ['Training Status', 'Training records and completion will show here once the new LMS is connected.'],
   fd13: ['Fire District 13', 'Fire District 13 items will show here in a later build.']
 };
-var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar', xmas: 'Christmas Wall' };
+var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar', admin: 'BC admin' };
 var VIEW = 'home', SOON_KEY = '';
 function goView(v, soonKey) {
   VIEW = VIEW_TITLE[v] || v === 'soon' ? v : 'home'; SOON_KEY = soonKey || '';
@@ -1750,7 +1799,7 @@ function goView(v, soonKey) {
   else $('d-title').textContent = VIEW === 'checks' && isFire() ? 'FD13 Apparatus Check' : VIEW_TITLE[VIEW];   /* 3.18 */
   if (VIEW === 'map') ensureDeskMap();
   if (VIEW === 'training') renderTraining();
-  if (VIEW === 'xmas') renderXmasEditor();
+  if (VIEW === 'admin') { renderXmasEditor(); renderFlashAdmin(); }
   if (VIEW === 'shifts') loadShifts();
   window.scrollTo(0, 0);
 }
@@ -1954,10 +2003,17 @@ function szLights(side) {
       '<ellipse cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" rx="5" ry="8" fill="' + cols[k % cols.length] + '" style="filter:drop-shadow(0 0 6px ' + cols[k % cols.length] + ')"/></g>'; }
   return h;
 }
-var SZ_TREE = '<svg width="150" height="129" viewBox="0 0 70 60" style="position:absolute;right:12px;bottom:0;opacity:.95;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))">' +
-  '<path d="M35 6 L52 26 H44 L58 42 H48 L62 54 H8 L22 42 H12 L26 26 H18 Z" fill="#1f5a2e"/><rect x="31" y="54" width="8" height="6" fill="#6b4320"/>' +
-  '<path d="M35 0 L37 5 L42 5 L38 8 L40 13 L35 10 L30 13 L32 8 L28 5 L33 5 Z" fill="#ffd24b"/>' +
-  ['24,36,#ff4b4b', '44,32,#4b9bff', '30,47,#ffd24b', '47,48,#ff8a3d', '36,22,#4bd16b', '40,41,#ff4b4b'].map(function(v, i){ var a = v.split(',');
+var SZ_TREE = '<svg width="150" height="141" viewBox="0 0 70 66" style="position:absolute;right:12px;bottom:0;opacity:.97;filter:drop-shadow(0 6px 12px rgba(0,0,0,.65))">' +
+  '<defs><linearGradient id="szG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9a4f"/><stop offset="1" stop-color="#14401f"/></linearGradient>' +
+  '<radialGradient id="szStar" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffc83d"/></radialGradient></defs>' +
+  '<path d="M35 7 L45 24 H41 L52 38 H46 L58 53 H12 L24 38 H18 L29 24 H25 Z" fill="url(#szG)"/>' +
+  '<path d="M25 24 L29 24 L24 33 Z M45 24 L41 24 L46 33 Z M18 38 L24 38 L18 46 Z M52 38 L46 38 L52 46 Z" fill="#0f3117" opacity=".55"/>' +
+  '<path d="M20 36 Q27 44 35 36 T50 36 M15 49 Q24 57 35 49 T55 49" fill="none" stroke="#ffd24b" stroke-width="1.1" stroke-dasharray="2 1.4" opacity=".9"/>' +
+  '<rect x="31" y="53" width="8" height="7" fill="#6b4320"/>' +
+  '<rect x="6" y="58" width="14" height="8" rx="1" fill="#c8102e"/><rect x="12" y="58" width="2" height="8" fill="#ffd24b"/>' +
+  '<rect x="50" y="59" width="13" height="7" rx="1" fill="#2f5fb3"/><rect x="55" y="59" width="2" height="7" fill="#ffd24b"/>' +
+  '<path d="M35 0 L37.4 5.4 L43 5.6 L38.6 9 L40.2 14.4 L35 11.2 L29.8 14.4 L31.4 9 L27 5.6 L32.6 5.4 Z" fill="url(#szStar)" style="filter:drop-shadow(0 0 3px #ffd24b)"/>' +
+  ['24,36,#ff4b4b', '44,32,#4b9bff', '30,47,#ffd24b', '47,48,#ff8a3d', '36,22,#4bd16b', '40,41,#ff4b4b', '20,50,#4b9bff', '52,52,#ffd24b'].map(function(v, i){ var a = v.split(',');
     return '<circle class="sz-bulb" style="animation-delay:-' + (i * .6) + 's" cx="' + a[0] + '" cy="' + a[1] + '" r="2.6" fill="' + a[2] + '"/>'; }).join('') + '</svg>';
 /* ===== 3.25 CHRISTMAS WALL (Doug 11/30) =====
    Built from Doug's mockup: photo or drawn night forest, drifting fog, snowbank, crystal snowfall with gusts that blow
@@ -1991,13 +2047,13 @@ function xmasFromWorker() {
   return idToken().then(function(t){ return fetch(FLEET_URL + '/theme', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' }); })
     .then(function(r){ if (!r.ok) return false; return r.json().then(function(j){
       XMAS_EDIT.canEdit = !!j.canEdit; XMAS_EDIT.theme = j.theme || null; renderNavXmas();
-      if (VIEW === 'xmas') renderXmasEditor();
+      if (VIEW === 'admin') { renderXmasEditor(); renderFlashAdmin(); }
       if (j.theme && j.theme.settings) { xmasApply(j.theme.settings); return true; }
       return false; }); })
     .catch(function(){ return false; });
 }
 function loadXmasConf() { xmasFromWorker().then(function(ok){ if (!ok) xmasFromFile(); }); }
-function renderNavXmas() { var b = $('nav-xmas'); if (b) b.classList.toggle('hide', !XMAS_EDIT.canEdit); }
+function renderNavXmas() { var b = $('nav-admin'); if (b) b.classList.toggle('hide', !XMAS_EDIT.canEdit); }
 function xmasEditDraft() { if (!XMAS_EDIT.draft) XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS)); return XMAS_EDIT.draft; }
 function xmasTiles(d) { var t = XMAS_TILES.slice(); (Array.isArray(d.backgrounds) ? d.backgrounds : []).forEach(function(u){ if (t.indexOf(u) < 0) t.push(u); }); return t; }
 function xmasWhen() { return (XMAS_EDIT.theme && XMAS_EDIT.theme.by) ? 'Last saved by ' + XMAS_EDIT.theme.by + ', ' + new Date(XMAS_EDIT.theme.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Nothing saved yet. The Christmas file is in use.'; }
@@ -2208,6 +2264,10 @@ function wHead(title, sub, idx, n) {
     '<div class="w-prog"><i style="width:' + Math.round((idx + 1) / n * 100) + '%"></i></div></div></div>' +
     '<div class="w-notice' + (nt ? ' show' + (NOTICE.urgent ? ' urgent' : '') : '') + '"><b>' + (nt && NOTICE.urgent ? 'Urgent' : 'Notice') + '</b><span>' + (nt ? esc(NOTICE.message) : '') + '</span></div>';
 }
+function wallCrewNames(call) {
+  var people = ((HUB && HUB.crews && HUB.crews[HUB.day]) || {})[call] || [];
+  return people.map(function(p){ return esc(p.person); }).join(' and ');
+}
 function wallChecks(idx, n) {
   var s = fleetSummary(), col = gaugeColor(s.pct), day = DAYS[dutyDate().getDay()], extra = dueOthers().filter(function(u){ return !u.done; }).map(function(u){ return u.name; });
   var notYet = s.total - s.done;
@@ -2215,7 +2275,12 @@ function wallChecks(idx, n) {
     var rows = s.rows.filter(function(x){ return x.station === st; }); if (!rows.length) return '';
     var sp = s.stations[st];
     return '<div style="min-width:0"><p class="w-faint">Station ' + st + (sp ? ' · ' + sp.done + ' of ' + sp.total + ' primary' : '') + '</p>' + rows.map(function(x){
-      return '<div class="w-row"><div class="w-unit">' + esc(x.rig) + '</div><div style="flex:1;min-width:0"><span class="w-tag" style="background:var(--' + x.state.cls + '-bg);color:var(--' + x.state.cls + ')">' + esc(x.state.tag) + '</span><div class="w-detail">' + esc(x.line) + '</div></div></div>';
+      /* 3.41 (Doug 12/5): from 13:00, a primary ambulance not checked yet flashes red with both crew names under it,
+         until it is checked. Checked rigs stay plain. */
+      var late = new Date().getHours() >= 13, flash = late && x.primary && x.state.key === 'due' && !flashStopped();
+      var names = flash ? wallCrewNames(x.crew) : '';
+      return '<div class="w-row' + (flash ? ' w-flash' : '') + '"><div class="w-unit">' + esc(x.rig) + '</div><div style="flex:1;min-width:0"><span class="w-tag" style="background:var(--' + x.state.cls + '-bg);color:var(--' + x.state.cls + ')">' + esc(x.state.tag) + '</span><div class="w-detail">' + esc(x.line) + '</div>' +
+        (names ? '<div class="w-flash-names">' + names + '</div>' : '') + '</div></div>';
     }).join('') + '</div>';
   }).join('');
   var ex = extra.length ? '<div style="grid-column:1/-1;margin-top:24px"><p class="w-faint">Also due today, ' + day + '</p><div style="font-size:44px;font-weight:600">' + extra.map(esc).join(' · ') + '</div></div>' : '';
@@ -2298,38 +2363,31 @@ function trainingNext(max) {
   });
   return out;
 }
+/* 3.40 (Doug 12/5): the Wall shows training as a two-week calendar, Sunday this week to Saturday next week.
+   Today is outlined, past days dim, cancelled classes are struck through, and each day shows up to four classes
+   with "+N more" after that. Same data as the Hub calendar (tcVisible), so the group filters carry over. */
 function wallTraining(idx, n) {
-  var days = training7(), budget = hasNotice() ? 7 : 8, shown = [], used = 0, left = 0, today = tcToday(), sun = trainingNextSun(), split = false;
-  if (days.some(function(d){ return ymdDiff(today, d.date) < sun; }) && days.some(function(d){ return ymdDiff(today, d.date) >= sun; })) { split = true; budget -= 1; }
-  if (!days.length) {
-    var nx = trainingNext(hasNotice() ? 4 : 5);
-    return wHead('Training this week and next', 'Nothing on the training calendar for the next two weeks', idx, n) +
-      '<div class="w-panel" style="padding:8px 48px;flex:1;min-height:0;overflow:hidden"><div class="w-label" style="padding:18px 0 4px">Coming up</div>' + (nx.length ? nx.map(function(o){
-        var t = tcType(o.e.type), l = ymdLabel(o.on), when = o.e.date ? l.day + ' ' + l.date : l.date + ' to ' + ymdLabel(o.e.end || o.e.start).date;
-        return '<div class="w-row" style="min-height:0;padding:16px 0"><div style="width:400px;flex:none;font-size:40px;font-weight:600;white-space:nowrap">' + esc(when) + '</div>' +
-          '<span class="w-tag" style="flex:none;background:' + esc(t.bg) + ';color:' + esc(t.text) + '">' + esc(t.label) + '</span>' +
-          '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-size:42px;font-weight:600">' + esc(String(o.e.title).replace(/\s*\(.*\)\s*$/, '')) + '</span>' +
-          (o.e.time ? '<span style="font-size:30px;color:var(--muted)"> &nbsp;' + esc(o.e.time) + '</span>' : '') + '</div></div>';
-      }).join('') : '<div style="font-size:40px;color:var(--muted);padding:24px 0">Nothing scheduled yet</div>') + '</div>';
-  }
-  days.forEach(function(d){
-    var room = budget - used;
-    if (room <= 0) { left += d.evs.length; return; }
-    var evs = d.evs.slice(0, room); used += evs.length; left += d.evs.length - evs.length;
-    shown.push({ date: d.date, evs: evs });
-  });
-  var wk = function(d){ return ymdDiff(today, d.date) >= sun; }, firstNext = shown.filter(wk)[0];
-  return wHead('Training this week and next', 'Today through ' + ymdLabel(trainingEndYmd()).day + ' ' + ymdLabel(trainingEndYmd()).date + ' · full calendar on the Hub, Training calendar', idx, n) +
-    '<div class="w-panel" style="padding:8px 48px;flex:1;min-height:0;overflow:hidden">' + shown.map(function(d){
-      var l = ymdLabel(d.date);
-      return (split && d === firstNext ? '<div class="w-label" style="padding:18px 0 2px;color:var(--muted)">Next week</div>' : '') + '<div class="w-row" style="min-height:0;padding:16px 0;align-items:flex-start"><div style="width:400px;flex:none;display:flex;align-items:baseline;gap:16px;white-space:nowrap"><span style="font-size:44px;font-weight:600">' + esc(whenWord(d)) + '</span><span style="font-size:28px;color:var(--muted)">' + esc(l.date) + '</span></div>' +
-        '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">' + d.evs.map(function(o){
-          var t = tcType(o.e.type);
-          return '<div style="display:flex;align-items:center;gap:22px;min-width:0"><span class="w-tag" style="flex:none;background:' + esc(t.bg) + ';color:' + esc(t.text) + '">' + esc(t.label) + '</span>' +
-            '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-size:42px;font-weight:600">' + esc(String(o.e.title).replace(/\s*\(.*\)\s*$/, '')) + '</span>' +
-            (o.e.time ? '<span style="font-size:30px;color:var(--muted)"> &nbsp;' + esc(o.e.time) + '</span>' : '') + '</div></div>';
-        }).join('') + '</div></div>';
-    }).join('') + (left ? '<div style="font-size:30px;color:var(--muted);padding-top:16px">And ' + left + ' more in the next two weeks on the Hub</div>' : '') + '</div>';
+  var today = tcToday(), t0 = tcDate(today), sunday = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - t0.getDay(), 12);
+  var days = [], byDay = {}, cap = 4;
+  for (var i = 0; i < 14; i++) { var d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i, 12); days.push(tcYmd(d)); }
+  tcVisible().forEach(function(o){ if (days.indexOf(o.on) >= 0) (byDay[o.on] = byDay[o.on] || []).push(o); });
+  var pill = function(o){
+    var t = tcType(o.e.type), gone = tcCancelled(o), title = String(o.e.title).replace(/\s*\(.*\)\s*$/, '');
+    return '<div class="w-cal-ev' + (gone ? ' gone' : '') + '" style="background:' + esc(t.bg) + ';color:' + esc(t.text) + '">' +
+      '<div class="w-cal-t">' + (gone ? '<span class="w-cal-x">Cancelled</span> ' : '') + esc(title) + '</div>' +
+      (o.e.time && !gone ? '<div class="w-cal-m">' + esc(o.e.time) + '</div>' : '') + '</div>';
+  };
+  var cell = function(k, i){
+    var l = ymdLabel(k), evs = (byDay[k] || []).slice().sort(function(a, b){ return String(a.e.time || '').localeCompare(String(b.e.time || '')); });
+    var cls = 'w-cal-day' + (k === today ? ' today' : '') + (k < today ? ' past' : '');
+    var more = evs.length > cap ? '<div class="w-cal-more">+' + (evs.length - cap) + ' more</div>' : '';
+    return '<div class="' + cls + '"><div class="w-cal-dn"><b>' + Number(k.slice(8, 10)) + '</b><small>' + (k === today ? 'Today' : l.day) + '</small></div>' +
+      evs.slice(0, cap).map(pill).join('') + more + '</div>';
+  };
+  var from = ymdLabel(days[0]), to = ymdLabel(days[13]);
+  return wHead('Training this week and next', from.day + ' ' + from.date + ' to ' + to.day + ' ' + to.date + ' · full calendar on the Hub, Training calendar', idx, n) +
+    '<div class="w-cal-legend">' + TC_GROUPS.map(function(g){ return '<span><i style="background:' + esc(g.bg) + '"></i>' + esc(g.label) + '</span>'; }).join('') + '</div>' +
+    '<div class="w-cal">' + days.map(cell).join('') + '</div>';
 }
 /* 3.17: Weekly Protocol Review (Doug 11/18). Data lives in "This Week in Training/week.json", the same file the station screen page reads.
    Shows on the Wall right after This week in training (every station, FD13 too) and on the Desk/phone Training page. */
@@ -2392,7 +2450,7 @@ function raceSeries(j) {
    EMT is the white band at the bottom, paramedic is the blue band on top. Starts at zero. No axis numbers. */
 function raceStrip() {
   if (!RACE.data) return '';
-  var S = raceSeries(RACE.data), N = S.labels.length, W = 620, H = 150, L = 8, R = 8, T = 8, B = 8;
+  var S = raceSeries(RACE.data), N = S.labels.length, W = 900, H = 230, L = 10, R = 10, T = 10, B = 10;
   if (N < 2) return '';
   var top = S.emt.map(function(e, i){ return e + S.medic[i]; });
   var ymax = Math.max(4, Math.max.apply(null, top));
@@ -2408,8 +2466,8 @@ function raceStrip() {
     '<polyline points="' + emtLine.join(' ') + '" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>' +
     '</svg>';
   var lastM = S.medic[N - 1] || 0, lastE = S.emt[N - 1] || 0;
-  return '<div class="w-panel" style="flex:0 0 240px;width:620px;padding:16px 22px;display:flex;flex-direction:column;min-height:0">' +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:20px;color:var(--muted)"><span>Reviews done</span>' +
+  return '<div class="w-panel" style="flex:0 0 900px;width:900px;height:240px;padding:18px 26px;display:flex;flex-direction:column;min-height:0">' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:26px;color:var(--muted)"><span>Weekly Reviews Completed</span>' +
     '<span><b style="color:#ffffff">EMT ' + lastE + '</b> &nbsp; <b style="color:#3b82f6">Paramedic ' + lastM + '</b></span></div>' +
     '<div style="flex:1;min-height:0;margin-top:8px">' + svg + '</div></div>';
 }
@@ -2418,13 +2476,13 @@ function wallProtocol(idx, n) {
   var codes = [['BLS', '#f5a623', w.blsFormId], ['ALS', '#e8423a', w.alsFormId]].filter(function(c){ return String(c[2] || '').trim(); });
   return wHead('What would you do?', esc(w.topic || '') + ' · ' + esc(prSub(w)), idx, n) +
     '<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:24px">' +
-    '<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px">' +
+    '<div style="flex:1 1 0;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 900px;gap:32px">' +
     '<div class="w-panel" style="padding:36px 44px;overflow:hidden"><div class="w-label" style="color:#f5a623;font-weight:700;margin-bottom:18px">THE CALL</div>' +
       lines.map(function(x, i){ return '<div style="font-size:' + (many ? 38 : 46) + 'px;line-height:1.3;margin-bottom:18px;' + (i === lines.length - 1 && /\?\s*$/.test(x) ? 'font-weight:700' : '') + '">' + esc(x) + '</div>'; }).join('') + '</div>' +
     '<div class="w-panel" style="padding:36px 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">' +
       '<div style="display:flex;gap:48px">' + codes.map(function(c){ return '<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="w-pr-sq">' + prQr(c[2]) + '</div><div style="font-size:54px;font-weight:700;color:' + c[1] + '">' + c[0] + '</div></div>'; }).join('') + '</div>' +
       '<div style="font-size:30px;color:var(--muted);text-align:center;line-height:1.4">Scan to answer. About three minutes.<br>BLS for EMTs, ALS for medics.</div></div></div>' +
-    '<div style="display:flex;justify-content:flex-end">' + raceStrip() + '</div></div>';
+    '<div style="display:flex;justify-content:flex-end;flex:0 0 240px">' + raceStrip() + '</div></div>';
 }
 function wallSlides() {
   var list = [];
@@ -2454,11 +2512,20 @@ function wallPoke() {
   WALL.hideT = setTimeout(function(){ $('wall').classList.remove('cursor'); }, 4000);
 }
 ['mousemove', 'touchstart', 'click'].forEach(function(ev){ $('wall').addEventListener(ev, wallPoke, { passive: true }); });
+/* 3.45 (Doug 12/5): the Refresh button only shows when the Wall has an update to pull: the last good load is more than
+   10 minutes old (a feed is stuck), or the last load failed. Otherwise it stays hidden. */
+var WALL_OK = Date.now();
+function wallRefreshCheck() {
+  var b = $('wall-refresh'); if (!b) return;
+  var stale = Date.now() - WALL_OK > 10 * 60e3, failed = !!(FLEET && FLEET.err);
+  b.classList.toggle('due', MODE === 'wall' && (stale || failed));
+}
+setInterval(wallRefreshCheck, 30e3);
 /* 3.39: Refresh pulls every feed again and redraws the slide on screen. The button is not a slide change. */
 function wallRefresh() {
   var b = $('wall-refresh'); if (!b || b.disabled) return;
   b.disabled = true; b.textContent = 'Refreshing…';
-  var done = function(){ b.disabled = false; b.textContent = 'Refresh'; if (MODE === 'wall') renderWall(); };
+  var done = function(){ b.disabled = false; b.textContent = 'Refresh'; b.classList.remove('due'); if (MODE === 'wall') { renderWall(); wallRefreshCheck(); } };
   try {
     Promise.all([loadApps(), loadNotice(), loadFleet(), loadWeather(), loadShifts(), loadBoard(), loadTraining(), loadProtocol(), loadRace(), loadSnapshot(), loadFire(), loadFireNotice(), loadDanger(), loadFireChecks()].map(function(p){ return Promise.resolve(p).catch(function(){}); })).then(done, done);
   } catch (e) { done(); }
@@ -3281,7 +3348,7 @@ setInterval(function(){
 setInterval(function(){ if (msalAccount && !document.hidden) { loadNotice(); loadFleet(); if (isFire()) { loadFireNotice(); loadFireChecks(); } } }, 120000);
 setInterval(function(){ if (msalAccount && !document.hidden && isFire()) { loadFire(); loadDanger(); } }, 15 * 60e3);
 setInterval(function(){ if (msalAccount && !document.hidden) { loadShifts(); loadBoard(); loadSnapshot(); } }, 5 * 60e3);
-setInterval(function(){ if (msalAccount && !document.hidden) loadTraining(); }, 30 * 60e3);
+setInterval(function(){ if (msalAccount && !document.hidden) loadTraining(); }, 5 * 60e3);   /* 3.45: 5 minutes so the Wall calendar picks up edits quickly */
 setInterval(function(){ if (msalAccount) loadProtocol(); }, 30 * 60e3);
 setInterval(function(){ if (msalAccount) { loadWeather(); checkForUpdate(); } }, 15 * 60e3);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && msalAccount) { loadNotice(); loadFleet(); loadSnapshot(); checkForUpdate(); } });
