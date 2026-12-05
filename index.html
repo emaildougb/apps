@@ -415,6 +415,15 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-cal-day { background:color-mix(in srgb, var(--surface) 95%, transparent); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
 .w-cal-day.today { border:2px solid var(--warn); }
 .w-cal-day.past { opacity:.45; }
+.adm-tabs { display:flex; gap:8px; margin:6px 0 18px; border-bottom:1px solid var(--line, #2a2a2a); }
+.adm-tab { background:none; border:0; border-bottom:3px solid transparent; color:var(--muted); font-size:18px; font-weight:600; padding:10px 16px; cursor:pointer; }
+.adm-tab.on { color:#fff; border-bottom-color:#fff; }
+.adm-row { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.adm-label { font-size:22px; font-weight:700; }
+.sw { position:relative; flex:none; width:58px; height:32px; border-radius:999px; border:0; background:#4c4c4c; cursor:pointer; transition:background .15s; }
+.sw::after { content:''; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .15s; }
+.sw[aria-checked="true"] { background:#2d6a2d; }
+.sw[aria-checked="true"]::after { left:30px; }
 .w-cal-dn { display:flex; justify-content:space-between; align-items:baseline; }
 .w-cal-dn b { font-size:40px; font-weight:700; }
 .w-cal-dn small { font-size:20px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
@@ -604,7 +613,7 @@ body.fire .ems-only { display: none !important; }
     <button type="button" data-v="notes">Daily Snapshot</button>
     <button type="button" data-v="soon" data-soon="lms">Training Status <span class="s">Soon</span></button>
     <button type="button" data-v="apps">Apps</button>
-    <button type="button" data-v="admin" id="nav-admin" class="hide">BC admin</button>
+    <button type="button" data-v="admin" id="nav-admin" class="hide">Admin</button>
   </aside>
   <header class="top">
     <img src="logo.png" alt="" id="top-logo">
@@ -752,7 +761,7 @@ body.fire .ems-only { display: none !important; }
       <div class="row"><div class="grow">Duty BC<div class="sub">From Derek's board feed</div></div><span class="tag dim">Live</span></div>
     </section>
 
-    <section class="panel span-12" id="xmas-panel" data-tab="admin" data-desk="admin" aria-labelledby="h-admin"><div class="ph"><h2 id="h-admin">BC admin</h2></div><p class="sub" style="margin:0 0 14px">For the BCs and the Chief. Changes here show on the Wall. More admin tools will go in this section.</p><div id="flash-admin"></div><h3 style="margin:18px 0 8px;font-size:22px">Christmas Wall</h3><div id="xmas-edit"></div></section>
+    <section class="panel span-12" id="xmas-panel" data-tab="admin" data-desk="admin" aria-labelledby="h-admin"><div class="ph"><h2 id="h-admin">Admin section</h2></div><div class="adm-tabs" role="tablist"><button type="button" class="adm-tab on" id="adm-tab-flash" role="tab" aria-selected="true" onclick="admTab('flash')">Vehicle check flashing button</button><button type="button" class="adm-tab" id="adm-tab-xmas" role="tab" aria-selected="false" onclick="admTab('xmas')">Christmas Wall</button></div><div id="adm-pane-flash" class="adm-pane"><div id="flash-admin"></div></div><div id="adm-pane-xmas" class="adm-pane" hidden><div id="xmas-edit"></div></div></section>
     <section class="panel span-12" data-tab="apps" data-desk="apps" aria-labelledby="h-apps">
       <div class="ph"><h2 id="h-apps">Apps</h2></div>
       <div id="apps-body"></div>
@@ -809,7 +818,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.49';
+var HUB_VERSION = '3.50';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1094,15 +1103,30 @@ function flashStop() {
     .then(function(j){ FLASH.stopped = j.stoppedDay || dutyKey(); FLASH.by = j.by || ''; FLASH.err = ''; renderFlashAdmin(); if (MODE === 'wall') renderWall(); })
     .catch(function(e){ FLASH.err = 'Could not stop: ' + (e && e.message || e); renderFlashAdmin(); });
 }
+/* 3.49 (Doug 12/5): the admin section. Tabs switch between the flashing switch and the Christmas Wall editor. */
+function admTab(k) {
+  ['flash', 'xmas'].forEach(function(n){
+    var on = n === k;
+    var t = $('adm-tab-' + n), p = $('adm-pane-' + n);
+    if (t) { t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); }
+    if (p) p.hidden = !on;
+  });
+}
+function flashStart() {
+  return idToken().then(function(t){ return fetch(FLEET_URL + '/fleet/flash/start', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ day: dutyKey() }) }); })
+    .then(function(r){ if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.error || ('status ' + r.status)); }); return r.json(); })
+    .then(function(j){ FLASH.stopped = ''; FLASH.by = ''; FLASH.err = ''; renderFlashAdmin(); if (MODE === 'wall') renderWall(); })
+    .catch(function(e){ FLASH.err = 'Could not turn it back on: ' + (e && e.message || e); renderFlashAdmin(); });
+}
+function flashSwitch() { if (flashStopped()) flashStart(); else flashStop(); }
 function renderFlashAdmin() {
   var box = $('flash-admin'); if (!box) return;
   if (!XMAS_EDIT.canEdit) { box.innerHTML = ''; return; }
   var stopped = flashStopped();
-  var status = stopped ? 'Flashing is stopped for today' + (FLASH.by ? ' (by ' + esc(FLASH.by) + ')' : '') + '. It starts again tomorrow at 13:00 for any rig still not checked.'
-    : 'Unchecked primary ambulances flash red on the Wall from 13:00 until they are checked.';
-  box.innerHTML = '<h3 style="margin:18px 0 8px;font-size:22px">Vehicle checks flashing</h3>' +
-    '<p class="sub" style="margin:0 0 12px">' + status + '</p>' +
-    (stopped ? '' : '<button type="button" id="flash-stop" class="link-btn" onclick="flashStop()">Stop flashing for today</button>') +
+  var status = stopped ? 'Off for today' + (FLASH.by ? ' (stopped by ' + esc(FLASH.by) + ')' : '') + '. Flashing starts again tomorrow at 13:00 for any rig still not checked.'
+    : 'On. Unchecked primary ambulances flash red on the Wall from 13:00 until they are checked.';
+  box.innerHTML = '<div class="adm-row"><div><div class="adm-label">Vehicle check flashing button</div><p class="sub" style="margin:4px 0 0">' + status + '</p></div>' +
+    '<button type="button" id="flash-switch" class="sw" role="switch" aria-checked="' + (stopped ? 'false' : 'true') + '" aria-label="Vehicle check flashing" onclick="flashSwitch()"></button></div>' +
     (FLASH.err ? '<p class="sub" style="margin:10px 0 0;color:var(--bad)">' + esc(FLASH.err) + '</p>' : '');
 }
 function loadFleet() {
@@ -1787,7 +1811,7 @@ var SOON = {
   lms: ['Training Status', 'Training records and completion will show here once the new LMS is connected.'],
   fd13: ['Fire District 13', 'Fire District 13 items will show here in a later build.']
 };
-var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar', admin: 'BC admin' };
+var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar', admin: 'Admin' };
 var VIEW = 'home', SOON_KEY = '';
 function goView(v, soonKey) {
   VIEW = VIEW_TITLE[v] || v === 'soon' ? v : 'home'; SOON_KEY = soonKey || '';
