@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.53. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.54. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,9 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.54 (12/5/2026)
+- The Wall shows the Hub version in the bottom left corner, so crews can see at a glance which version a screen is running.
 
 ### v3.53 (12/5/2026)
 - The Admin button appears right after sign-in for a user who had it last time, instead of waiting for the server check. The server answer still decides every load.

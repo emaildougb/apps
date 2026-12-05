@@ -437,6 +437,7 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-row.w-flash { animation: wFlash 1s steps(2, start) infinite; border-radius: 14px; padding-left: 14px; padding-right: 14px; }
 .w-flash-names { font-size: 30px; font-weight: 700; color: #fff; margin-top: 6px; }
 @keyframes wFlash { 0% { background: rgba(255,80,90,.18); box-shadow: 0 0 0 3px rgba(255,80,90,.9); } 50% { background: rgba(255,80,90,.55); box-shadow: 0 0 40px 8px rgba(255,80,90,.6); } 100% { background: rgba(255,80,90,.18); box-shadow: 0 0 0 3px rgba(255,80,90,.9); } }
+#wall-ver { position: absolute; left: 24px; bottom: 24px; z-index: 3; color: #e8edf2; font-size: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(0,0,0,.55); opacity: .85; pointer-events: none; }
 #wall-keys { position: absolute; right: 24px; bottom: 24px; z-index: 3; color: #e8edf2; font-size: 15px; padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.14); opacity: 0; transition: opacity .3s; pointer-events: none; }
 #wall.cursor #wall-keys { opacity: 1; }
 /* 3.39 (Doug 12/5): Refresh on the Wall, same amber as the Desk update bar. Shows with the key hints when someone taps or moves the mouse. */
@@ -812,13 +813,14 @@ body.fire .ems-only { display: none !important; }
   <div class="stage season" id="season-front" aria-hidden="true"></div>
   <div id="wall-sign"></div>
   <button id="wall-refresh" type="button" onclick="wallRefresh()">Refresh</button>
+  <div id="wall-ver">Hub</div>
   <div id="wall-keys">Arrow keys change slides · Space pauses · Enter continues · Esc goes back to Desk</div>
   <div id="wall-paused" role="status">Paused · press Enter to continue</div>
 </div>
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.53';
+var HUB_VERSION = '3.54';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -3378,6 +3380,7 @@ function boot() {
 try { var cn = JSON.parse(store('ncems_hub_notice_v1') || 'null'); if (cn) NOTICE = cn; } catch (e) {}
 try { var cs = JSON.parse(store('ncems_hub_snap_v1') || 'null'); if (cs) { SNAP.items = cs.items || []; SNAP.itemsAt = cs.itemsAt || ''; SNAP.itemsBy = cs.itemsBy || ''; SNAP.nir = cs.nir || null; SNAP.nirAt = cs.nirAt || ''; SNAP.pos = cs.pos || null; SNAP.loaded = true; } } catch (e) {}
 boot();
+if ($('wall-ver')) $('wall-ver').textContent = 'Hub ' + HUB_VERSION;
 checkForUpdate();
 setInterval(function(){
   if (!msalAccount) return;
