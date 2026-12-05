@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.56. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.57. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,9 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.57 (12/5/2026)
+- FD13 side daily tasks now include the Station 51 weekly duties (same building) under the FD13 fire list. They share check offs with Station 51, so a task checked on either side shows done on both.
 
 ### v3.56 (12/5/2026)
 - Desk Christmas picture now runs all the way to the left edge, under the sidebar menu, which is 80 percent black so the menu still reads clearly.

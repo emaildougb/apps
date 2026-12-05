@@ -832,7 +832,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.56';
+var HUB_VERSION = '3.57';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -943,6 +943,10 @@ function fireDayTasks(d) {
   if (dow === 1 && (nth === 2 || nth === 4)) out.push({ id: 'wfd13:insp:b17e05', text: 'Reserve apparatus inspection: Brush 17 (51) and Engine 05 (50)', insp: true });
   if (dow === 5) out.push({ id: 'wfd13:insp:wt72', text: 'Reserve apparatus inspection: Water Tender 72 (52), every other Friday (check if this is the week)', insp: true });
   if (dow === 3 && nth === 5) out.push({ id: 'wfd13:insp:r9r10', text: 'Reserve apparatus inspection: Rescue 9 (C52) and Rescue 10 (C51), 5th Wednesday', insp: true });
+  /* 3.57 (Doug 12/5): FD13 shares the building with Station 51, so it gets the Station 51 weekly duties too.
+     Same ids as Station 51 (w:Day:n), so a check off on either side shows on both. */
+  var day = DAYS[dow];
+  (WEEK51[day] || []).forEach(function(t, i){ out.push({ id: 'w:' + day + ':' + i, text: t, shared: true }); });
   return out;
 }
 function tomorrowTasks() {
