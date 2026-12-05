@@ -1,0 +1,6 @@
+{
+  "note": "Protocol review race. One entry per day with reviews submitted that day. medic = paramedics (blue), emt = EMTs (white). Days with no entry show as a flat pause. Update after each send.",
+  "days": [
+    { "d": "2026-11-30", "medic": 5, "emt": 8 }
+  ]
+}
