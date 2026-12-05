@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.36. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.37. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.37 (12/5/2026)
+- The protocol review race now sits at the bottom of the What would you do slide, and the separate race slide is gone. EMTs are the white line, paramedics the blue line. No numbers on the axes; the totals show in the corner.
+- Both lines start at zero. protocol-race.json starts on the day before the first send.
 
 ### v3.36 (12/4/2026)
 - Wall: protocol review race is now a line graph. Y axis is reviews done, X axis is days. A day with no reviews is a flat pause. EMTs are the white line, paramedics the blue line. Data is protocol-race.json in this repo (one entry per day with reviews, medic and emt counts). Update it after each send.

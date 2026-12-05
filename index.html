@@ -785,7 +785,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.36';
+var HUB_VERSION = '3.37';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2384,52 +2384,40 @@ function raceSeries(j) {
   }
   return { labels: labels, medic: medic, emt: emt };
 }
-function wallRace(idx, n) {
-  var head = wHead('Protocol review race', 'Reviews done by medics and EMTs, day by day', idx, n);
-  if (!RACE.data) return head + '<div class="w-panel"><div class="w-label">Waiting for the race data</div></div>';
-  var S = raceSeries(RACE.data), N = S.labels.length, W = 1500, H = 620, L = 90, R = 30, T = 30, B = 70;
-  var ymax = Math.max(5, Math.max.apply(null, S.medic.concat(S.emt)));
-  ymax = Math.ceil(ymax / 5) * 5;
-  var xs = function(i){ return L + (N <= 1 ? 0 : i * (W - L - R) / (N - 1)); };
+/* 3.37 (Doug 12/5): the race sits at the bottom of the What would you do slide. No axis numbers. Starts at zero for both. */
+function raceStrip() {
+  if (!RACE.data) return '';
+  var S = raceSeries(RACE.data), N = S.labels.length, W = 1500, H = 200, L = 16, R = 24, T = 24, B = 24;
+  if (N < 2) return '';
+  var ymax = Math.max(4, Math.max.apply(null, S.medic.concat(S.emt)));
+  var xs = function(i){ return L + i * (W - L - R) / (N - 1); };
   var ys = function(v){ return T + (H - T - B) * (1 - v / ymax); };
-  var grid = '', yt = '';
-  for (var g = 0; g <= ymax; g += Math.max(1, ymax / 5)) {
-    var gy = ys(g).toFixed(1);
-    grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="#2a2a2a" stroke-width="2"/>';
-    yt += '<text x="' + (L - 14) + '" y="' + (+gy + 8) + '" text-anchor="end" font-size="26" fill="#9a9a9a">' + Math.round(g) + '</text>';
-  }
-  var step = Math.max(1, Math.ceil(N / 8)), xt = '';
-  for (var i = 0; i < N; i += step) {
-    var d = new Date(S.labels[i] + 'T12:00:00');
-    xt += '<text x="' + xs(i).toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="24" fill="#9a9a9a">' + (d.getMonth() + 1) + '/' + d.getDate() + '</text>';
-  }
   var line = function(arr, color){
-    return '<polyline fill="none" stroke="' + color + '" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" points="' +
+    return '<polyline fill="none" stroke="' + color + '" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="' +
       arr.map(function(v, i){ return xs(i).toFixed(1) + ',' + ys(v).toFixed(1); }).join(' ') + '"/>' +
-      arr.map(function(v, i){ return i === N - 1 ? '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(v).toFixed(1) + '" r="11" fill="' + color + '"/>' : ''; }).join('');
+      arr.map(function(v, i){ return '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(v).toFixed(1) + '" r="' + (i === N - 1 ? 10 : 6) + '" fill="' + color + '"/>'; }).join('');
   };
   var lastM = S.medic[N - 1] || 0, lastE = S.emt[N - 1] || 0;
-  var lead = lastE === lastM ? 'Tied at ' + lastM : (lastE > lastM ? 'EMTs lead ' + lastE + ' to ' + lastM : 'Paramedics lead ' + lastM + ' to ' + lastE);
-  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">' + grid + yt + xt +
-    '<text x="' + L + '" y="' + (T - 4) + '" font-size="24" fill="#9a9a9a">Reviews done</text>' +
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" preserveAspectRatio="none">' +
+    '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ys(0).toFixed(1) + '" y2="' + ys(0).toFixed(1) + '" stroke="#2a2a2a" stroke-width="2"/>' +
     line(S.emt, '#ffffff') + line(S.medic, '#3b82f6') + '</svg>';
-  return head + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;flex:1;min-height:0">' +
-    '<div class="w-panel" style="display:flex;flex-direction:column;min-height:0"><div class="w-label">Reviews done, day by day</div><div style="flex:1;min-height:0">' + svg + '</div></div>' +
-    '<div class="w-panel" style="display:flex;flex-direction:column;gap:28px">' +
-      '<div><div class="w-label">EMTs (white)</div><div style="font-size:72px;font-weight:700;color:#ffffff">' + lastE + '</div></div>' +
-      '<div><div class="w-label">Paramedics (blue)</div><div style="font-size:72px;font-weight:700;color:#3b82f6">' + lastM + '</div></div>' +
-      '<div style="font-size:30px;color:var(--muted)">' + lead + '</div></div></div>';
+  return '<div class="w-panel" style="flex:0 0 260px;padding:20px 36px;display:flex;flex-direction:column;min-height:0">' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:26px;color:var(--muted)"><span>Protocol reviews done</span>' +
+    '<span><b style="color:#ffffff">EMT ' + lastE + '</b> &nbsp;&nbsp; <b style="color:#3b82f6">Paramedic ' + lastM + '</b></span></div>' +
+    '<div style="flex:1;min-height:0;margin-top:8px">' + svg + '</div></div>';
 }
 function wallProtocol(idx, n) {
   var w = PR.data, lines = prLines(w), many = lines.join(' ').length > 260 || hasNotice();
   var codes = [['BLS', '#f5a623', w.blsFormId], ['ALS', '#e8423a', w.alsFormId]].filter(function(c){ return String(c[2] || '').trim(); });
   return wHead('What would you do?', esc(w.topic || '') + ' · ' + esc(prSub(w)), idx, n) +
+    '<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:24px">' +
     '<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px">' +
     '<div class="w-panel" style="padding:36px 44px;overflow:hidden"><div class="w-label" style="color:#f5a623;font-weight:700;margin-bottom:18px">THE CALL</div>' +
       lines.map(function(x, i){ return '<div style="font-size:' + (many ? 38 : 46) + 'px;line-height:1.3;margin-bottom:18px;' + (i === lines.length - 1 && /\?\s*$/.test(x) ? 'font-weight:700' : '') + '">' + esc(x) + '</div>'; }).join('') + '</div>' +
     '<div class="w-panel" style="padding:36px 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">' +
       '<div style="display:flex;gap:48px">' + codes.map(function(c){ return '<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="w-pr-sq">' + prQr(c[2]) + '</div><div style="font-size:54px;font-weight:700;color:' + c[1] + '">' + c[0] + '</div></div>'; }).join('') + '</div>' +
-      '<div style="font-size:30px;color:var(--muted);text-align:center;line-height:1.4">Scan to answer. About three minutes.<br>BLS for EMTs, ALS for medics.</div></div></div>';
+      '<div style="font-size:30px;color:var(--muted);text-align:center;line-height:1.4">Scan to answer. About three minutes.<br>BLS for EMTs, ALS for medics.</div></div></div>' +
+    raceStrip() + '</div>';
 }
 function wallSlides() {
   var list = [];
@@ -2438,7 +2426,6 @@ function wallSlides() {
   if (!isFire() && openShifts7().length) list.push(wallShifts);
   if (TC.loaded && (training7().length || trainingNext(1).length)) list.push(wallTraining);
   if (PR.data && PR.data.topic && (PR.data.blsFormId || PR.data.alsFormId)) list.push(wallProtocol);
-  if (!isFire() && RACE.data) list.push(wallRace);
   if (FLEET.data && !isFire()) list.push(wallChecks);
   if (isFire() && FCHK.data) list.push(wallFireChecks);   /* 3.18: FD13 rotation only */
   list.push(wallDuties);
