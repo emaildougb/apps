@@ -463,8 +463,9 @@ body.deskui #season-deskbg.on { display: block; }
 #season-deskbg .xm-scene { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--xs, 1)); }
 #season-desk .xm-lights { width: 100%; height: auto; transform: scaleY(.55); transform-origin: 50% 0; opacity: .85; }
 body.deskui.sz-dxmas { background: transparent; }
+/* 3.56 (Doug 12/5): the picture runs all the way to the left edge, under the sidebar, which goes 80 percent black */
+body.deskui.sz-dxmas .side { background: rgba(0,0,0,.8); }
 #season-deskbg .xm-ground { filter: brightness(.42) saturate(.8); }
-#season-desk .xm-corner.dr { right: -14px; bottom: -10px; width: 220px; transform: scaleX(-1); opacity: .9; }
 body.deskui.sz-dxmas .title-row, body.deskui.sz-dxmas main.desk > h2 { text-shadow: 0 2px 10px rgba(0,0,0,.9); }
 .sz-fall { position: absolute; top: -60px; left: 0; will-change: transform; animation: szFall linear infinite; }
 .sz-fall > * { display: block; animation: szSway ease-in-out infinite alternate; }
@@ -831,7 +832,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.55';
+var HUB_VERSION = '3.56';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2276,7 +2277,7 @@ function applyDeskSeason(t) {
     '<img src="season/branch.webp" alt="" style="position:absolute;top:0;right:0;height:40px;width:auto;opacity:.7;transform:scaleX(-1);' + SZ_DESK_MASK + '">' +
     '<img src="season/cornucopia.webp" alt="" style="position:absolute;left:4px;bottom:16px;width:120px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">' +
     '<img src="season/turkey.webp" alt="" style="position:absolute;right:8px;bottom:22px;height:84px;width:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">';
-  else if (t === 'christmas') h = xmasLights() + (XMAS.corners === 'none' ? '' : '<img class="xm-corner dr" src="season/xmas/branch_bl.webp" alt="" onerror="this.remove()">');
+  else if (t === 'christmas') h = xmasLights();   /* 3.56 (Doug 12/5): no corner branch on the Desk, just the picture and lights */
   el.innerHTML = h; el.classList.toggle('on', !!h); document.body.classList.toggle('sz-desk', !!h && t === 'thanksgiving');
   var bg = $('season-deskbg');
   if (bg) { bg.innerHTML = t === 'christmas' ? '<div class="xm-scene">' + xmasDeskBack() + '</div>' : ''; bg.classList.toggle('on', t === 'christmas'); deskSceneFit(); }
