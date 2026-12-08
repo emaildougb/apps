@@ -228,12 +228,11 @@ body.deskui.v-home .dtmr { display: none; }
 .nir.no { background: var(--bad-bg); } .nir.no .dot { background: var(--bad); } .nir.no .t b { color: var(--bad); }
 .nir.none .dot { background: var(--dim); }
 .br-h { font-size: 13px; color: var(--muted); margin: 16px 0 4px; font-weight: 600; }
-.br-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--rule); }
+.br-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--rule); }
 .br-row:first-of-type { border-top: 0; }
 .br-row .tri { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 6px; background: var(--dim); }
 .br-row .t { font-weight: 600; font-size: 15px; line-height: 1.35; }
 .br-row .d { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-body.deskui.v-home #snap-panel .br-row:nth-of-type(n+7) { display: none; }
 .wx-graph { display: block; width: 100%; height: auto; margin-top: 6px; }
 .w-panel .wx-graph { width: 100%; height: 100%; margin: 0; }
 .bc-tc { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
@@ -855,7 +854,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.65';
+var HUB_VERSION = '3.66';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2803,10 +2802,12 @@ var FIRE_GROUPS = ['General', 'Chief', 'Fire Dept'];
 var BRIEF_ORDER = ['Operations', 'Logistics', 'Training', 'Chief'];
 function briefRank(i) { var k = BRIEF_ORDER.indexOf(String((i && i.category) || '').trim()); return k < 0 ? BRIEF_ORDER.length : k; }
 function briefSickCall(i) { var s = (i.title || '') + ' ' + (i.say || ''); return /\bsick\b/i.test(s) && /derek|langdon/i.test(s + ' ' + (i.assigned || '')); }
+/* 3.66 Doug: inside each group, Red first, then Yellow, then Green, then anything not triaged */
+function briefTriRank(i) { var k = ['Red', 'Yellow', 'Green'].indexOf(String((i && i.triage) || '').trim()); return k < 0 ? 3 : k; }
 function briefItems() {
   return (SNAP.items || []).filter(function(i){ return i && i.title && !briefSickCall(i) && (!isFire() || FIRE_GROUPS.indexOf(i.category) >= 0); })
     .map(function(i, n){ return { i: i, n: n }; })
-    .sort(function(a, b){ return (briefRank(a.i) - briefRank(b.i)) || (a.n - b.n); })
+    .sort(function(a, b){ return (briefRank(a.i) - briefRank(b.i)) || (briefTriRank(a.i) - briefTriRank(b.i)) || (a.n - b.n); })
     .map(function(x){ return x.i; });
 }
 /* 3.15: fire danger and DNR burn ban for the district (WA DNR public map, Vancouver fire danger area, read at Station 51) */
@@ -2834,6 +2835,8 @@ function dangerHtml() {
 }
 function briefStale() { return SNAP.itemsAt && Date.now() - new Date(SNAP.itemsAt).getTime() > 36 * 3600e3; }
 var SNAP_LINKS = [];
+var SNAP_OPEN = false;
+function snapToggle() { SNAP_OPEN = !SNAP_OPEN; if (!SNAP_OPEN && VIEW === 'notes') { goView('home'); return; } renderSnapshot(); }
 /* 3.59: today's classes with their links and QR codes, shown on the Snapshot (Hub and Desk) */
 function snapTodayHtml() {
   var today = tcToday(), evs = tcVisible().filter(function(o){ return o.on === today; });
@@ -2866,7 +2869,7 @@ function renderSnapshot() {
   $('snap-meta').textContent = SNAP.itemsAt ? 'Briefing list from CG Staff · ' + hhmm(new Date(SNAP.itemsAt)) + (briefStale() ? ', ' + new Date(SNAP.itemsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') : '';
   var FN = isFire() && hasNotice() ? curNotice() : null;
   /* 3.59: the home Snapshot shows four rows and See all; the Snapshot page shows everything with Collapse */
-  var teaser = VIEW === 'home' && MODE === 'desk' && items.length > 4;
+  var teaser = VIEW === 'home' && MODE === 'desk' && items.length > 4 && !SNAP_OPEN;
   var shown = teaser ? items.slice(0, 4) : items, rows = '', lastGroup = null;
   shown.forEach(function(i){
     var r = briefRank(i), g = r < BRIEF_ORDER.length ? BRIEF_ORDER[r] : (i.category || 'Other');
@@ -2876,8 +2879,8 @@ function renderSnapshot() {
       (i.say ? '<div class="d">' + esc(i.say) + '</div>' : '') + '</div></div>';
   });
   var more = '';
-  if (teaser) more = '<button class="link-btn" onclick="goView(\'notes\')" style="margin-top:8px">See all ' + items.length + '</button>';
-  if (VIEW === 'notes' && items.length > 4) more = '<button class="link-btn" onclick="goView(\'home\')" style="margin-top:8px">Collapse</button>';
+  if (VIEW === 'home' && MODE === 'desk' && items.length > 4) more = '<button class="link-btn" onclick="snapToggle()" style="margin-top:8px">' + (SNAP_OPEN ? 'Collapse' : 'See all ' + items.length) + '</button>';
+  if (VIEW === 'notes' && items.length > 4) more = '<button class="link-btn" onclick="snapToggle()" style="margin-top:8px">Collapse</button>';
   b.innerHTML = (isFire() ? dangerHtml() + (FN ? '<div class="fd-danger" style="margin-top:10px;background:' + (FN.urgent ? 'var(--bad-bg)' : '#3a0c0e') + '"><span class="fire-tag">' + (FN.urgent ? 'URGENT' : 'NOTICE') + '</span><div class="t">' + esc(FN.message) + '</div></div>' : '') : nirHtml()) +
     (isFire() ? '' : snapTodayHtml()) +
     '<div class="br-h">For shift briefing</div>' + (items.length ? rows + more
