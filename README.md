@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.58. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.59. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.59 (12/8/2026)
+- Daily Snapshot groups the briefing list by CG Staff board: Operations, Logistics, Training, Chief, then anything else. The Snapshot page has a Collapse button that goes back to Today; Today keeps See all.
+- A sick call-out for Derek Langdon is left off the Hub (Snapshot and Wall).
+- Items that say cover show a COVER tag in the rust color used for Crew 1 labels.
+- Training today: each class on the Snapshot shows its link with a Click here arrow and a QR code between the classes (Hub and Desk).
 
 ### v3.58 (12/5/2026)
 - Admin has a new **Stations** tab: Station 1 (51), Station 2 (52) and Station 3 (FD13). For each one, edit the Daily Tasks (one per line, by day for 51 and 52) and the Adders (who can add tasks for the day), then press **Change** to save it for every screen. Undo last change puts the save before back. Needs ncems-checks 1.24.
