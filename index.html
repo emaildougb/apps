@@ -320,6 +320,10 @@ body.print-tc #tc-admin { display: none !important; }
 .snap-go { color: #9ec5ff; font-weight: 600; text-decoration: none; font-size: 14px; }
 .snap-go:hover { text-decoration: underline; }
 .snap-qr { background: #fff; padding: 4px; border-radius: 4px; display: inline-block; line-height: 0; }
+/* 3.62: QR codes for today's classes on the Wall training calendar */
+.w-cal-qr { background: #fff; border-radius: 8px; padding: 6px; width: 132px; margin-top: 6px; }
+.w-cal-qr svg { width: 100%; height: auto; display: block; }
+.w-cal-qr small { display: block; color: #222; font-size: 11px; font-weight: 600; margin-top: 3px; line-height: 1.2; }
 .tc-print-link { margin-left: 8px; }
 #tc-print-sheet { display: none; }
 body.print-sheet > *:not(#tc-print-sheet) { display: none !important; }
@@ -851,7 +855,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.61';
+var HUB_VERSION = '3.62';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2565,6 +2569,14 @@ function trainingNext(max) {
 /* 3.40 (Doug 12/5): the Wall shows training as a two-week calendar, Sunday this week to Saturday next week.
    Today is outlined, past days dim, cancelled classes are struck through, and each day shows up to four classes
    with "+N more" after that. Same data as the Hub calendar (tcVisible), so the group filters carry over. */
+/* 3.62: QR for today's class links on the Wall (same qrcode.js library the Desk uses) */
+function wallQr(url) { var q = qrcode(0, 'H'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 3, margin: 1, scalable: true }); }
+function wallTodayQr(o) {
+  if (typeof qrcode !== 'function' || tcCancelled(o)) return '';
+  return (o.e.links || []).filter(function(l){ return /^https:\/\//i.test(l.url); }).map(function(l){
+    return '<div class="w-cal-qr">' + wallQr(l.url) + '<small>' + esc(l.label) + '</small></div>';
+  }).join('');
+}
 function wallTraining(idx, n) {
   var today = tcToday(), t0 = tcDate(today), sunday = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - t0.getDay(), 12);
   var days = [], byDay = {}, cap = 4;
@@ -2581,7 +2593,7 @@ function wallTraining(idx, n) {
     var cls = 'w-cal-day' + (k === today ? ' today' : '') + (k < today ? ' past' : '');
     var more = evs.length > cap ? '<div class="w-cal-more">+' + (evs.length - cap) + ' more</div>' : '';
     return '<div class="' + cls + '"><div class="w-cal-dn"><b>' + Number(k.slice(8, 10)) + '</b><small>' + (k === today ? 'Today' : l.day) + '</small></div>' +
-      evs.slice(0, cap).map(pill).join('') + more + '</div>';
+      evs.slice(0, cap).map(function(o){ return pill(o) + (k === today ? wallTodayQr(o) : ''); }).join('') + more + '</div>';
   };
   var from = ymdLabel(days[0]), to = ymdLabel(days[13]);
   return wHead('Training this week and next', from.day + ' ' + from.date + ' to ' + to.day + ' ' + to.date + ' · full calendar on the Hub, Training calendar', idx, n) +
