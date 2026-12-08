@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.63. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.64. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.64 (12/8/2026)
+- Removed the COVER tag from the Daily Snapshot (Wall and Desk). Cover logic will come back later.
+- Wall Daily Snapshot: tighter spacing between rows and between groups.
 
 ### v3.63 (12/8/2026)
 - Wall training calendar shows one QR code per class, for the video link (Teams). Exam links stay on the Desk.

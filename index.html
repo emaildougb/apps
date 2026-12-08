@@ -855,7 +855,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.63';
+var HUB_VERSION = '3.64';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2803,7 +2803,6 @@ var FIRE_GROUPS = ['General', 'Chief', 'Fire Dept'];
 var BRIEF_ORDER = ['Operations', 'Logistics', 'Training', 'Chief'];
 function briefRank(i) { var k = BRIEF_ORDER.indexOf(String((i && i.category) || '').trim()); return k < 0 ? BRIEF_ORDER.length : k; }
 function briefSickCall(i) { var s = (i.title || '') + ' ' + (i.say || ''); return /\bsick\b/i.test(s) && /derek|langdon/i.test(s + ' ' + (i.assigned || '')); }
-function briefCover(i) { return /\bcover\b/i.test((i.title || '') + ' ' + (i.say || '')); }
 function briefItems() {
   return (SNAP.items || []).filter(function(i){ return i && i.title && !briefSickCall(i) && (!isFire() || FIRE_GROUPS.indexOf(i.category) >= 0); })
     .map(function(i, n){ return { i: i, n: n }; })
@@ -2873,7 +2872,7 @@ function renderSnapshot() {
     var r = briefRank(i), g = r < BRIEF_ORDER.length ? BRIEF_ORDER[r] : (i.category || 'Other');
     if (VIEW === 'notes' && g !== lastGroup) { rows += '<div class="snap-grp">' + esc(g) + '</div>'; lastGroup = g; }
     rows += '<div class="br-row"><span class="tri" style="background:' + (TRI_COLOR[i.triage] || 'var(--dim)') + '"></span><div style="min-width:0"><div class="t">' + esc(briefTitle(i.title)) +
-      (briefCover(i) ? '<span class="snap-cover">COVER</span>' : '') + '</div>' +
+      '</div>' +
       (i.say ? '<div class="d">' + esc(i.say) + '</div>' : '') + '</div></div>';
   });
   var more = '';
@@ -2915,11 +2914,11 @@ function wallSnapList(shown) {
   return groups.map(function(g){
     var gl = g.rank < BRIEF_ORDER.length ? BRIEF_ORDER[g.rank] : (g.rows[0].category || 'General');
     var rows = g.rows.map(function(i){
-      return '<div class="w-row" style="min-height:0;padding:6px 0;align-items:flex-start;gap:22px"><span style="width:24px;height:24px;border-radius:50%;flex:none;margin-top:12px;background:' + (TRI_COLOR[i.triage] || '#5a5a5a') + '"></span>' +
+      return '<div class="w-row" style="min-height:0;padding:2px 0;align-items:flex-start;gap:22px"><span style="width:24px;height:24px;border-radius:50%;flex:none;margin-top:12px;background:' + (TRI_COLOR[i.triage] || '#5a5a5a') + '"></span>' +
         '<div style="min-width:0"><div style="font-size:42px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(briefTitle(i.title)) + '</div>' +
         (i.say ? '<div style="font-size:28px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(i.say) + '</div>' : '') + '</div></div>';
     }).join('');
-    return '<div style="font-size:18px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:4px">' + esc(gl) + '</div>' +
+    return '<div style="font-size:18px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:0">' + esc(gl) + '</div>' +
       '<div style="display:flex;gap:16px;align-items:stretch"><div style="width:26px;flex:none;display:flex">' + WALL_BRACE + '</div><div style="flex:1;min-width:0">' + rows + '</div></div>';
   }).join('');
 }
