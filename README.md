@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.67. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.68. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,9 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.68 (12/14/2026)
+- Vehicle check flashing: an ambulance not checked yet flashes for the first 5 minutes of each hour from 1pm through 5pm, then stays off for the day. The Stop switch still works.
 
 ### v3.67 (12/9/2026)
 - Desk training: removed the Training this week and next panel and the Upcoming list. Everyone sees the calendar and the day details.

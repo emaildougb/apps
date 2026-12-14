@@ -848,7 +848,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.67';
+var HUB_VERSION = '3.68';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1159,7 +1159,7 @@ function renderFlashAdmin() {
   var box = $('flash-admin'); if (!box) return;
   if (!XMAS_EDIT.canEdit) { box.innerHTML = ''; return; }
   var stopped = flashStopped();
-  var status = 'Ambulance will have flashing lights if not checked after 1300 hours.';
+  var status = 'Ambulance flashes for 5 minutes at the top of each hour, 1pm to 6pm, if not checked. Off after 6pm.';
   box.innerHTML = '<div class="adm-row"><div><div class="adm-label">Vehicle check flashing button</div><p class="sub" style="margin:4px 0 0">' + status + '</p></div>' +
     '<button type="button" id="flash-switch" class="sw" role="switch" aria-checked="' + (stopped ? 'false' : 'true') + '" aria-label="Vehicle check flashing" onclick="flashSwitch()"></button></div>' +
     (FLASH.err ? '<p class="sub" style="margin:10px 0 0;color:var(--bad)">' + esc(FLASH.err) + '</p>' : '');
@@ -2471,9 +2471,10 @@ function wallChecks(idx, n) {
     var rows = s.rows.filter(function(x){ return x.station === st; }); if (!rows.length) return '';
     var sp = s.stations[st];
     return '<div style="min-width:0"><p class="w-faint">Station ' + st + (sp ? ' · ' + sp.done + ' of ' + sp.total + ' primary' : '') + '</p>' + rows.map(function(x){
-      /* 3.41 (Doug 12/5): from 13:00, a primary ambulance not checked yet flashes red with both crew names under it,
-         until it is checked. Checked rigs stay plain. */
-      var late = new Date().getHours() >= 13, flash = late && x.primary && x.state.key === 'due' && !flashStopped();
+      /* 3.41 (Doug 12/5): a primary ambulance not checked yet flashes red with both crew names under it.
+         3.68 (Doug 12/14): it flashes for the first 5 minutes of each hour from 1pm through 5pm, then stays off for the day.
+         Checked rigs stay plain. */
+      var now = new Date(), hr = now.getHours(), late = hr >= 13 && hr <= 17 && now.getMinutes() < 5, flash = late && x.primary && x.state.key === 'due' && !flashStopped();
       var names = flash ? wallCrewNames(x.crew) : '';
       return '<div class="w-row' + (flash ? ' w-flash' : '') + '"><div class="w-unit">' + esc(x.rig) + '</div><div style="flex:1;min-width:0"><span class="w-tag" style="background:var(--' + x.state.cls + '-bg);color:var(--' + x.state.cls + ')">' + esc(x.state.tag) + '</span><div class="w-detail">' + esc(x.line) + '</div>' +
         (names ? '<div class="w-flash-names">' + names + '</div>' : '') + '</div></div>';
