@@ -852,7 +852,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.70';
+var HUB_VERSION = '3.71';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -935,7 +935,7 @@ function applyStationLock() {
 /* ===== WEEKLY STATION DUTIES (one list per station, 3.8) =====
    Station 51 is the NCEMS / FD13 Weekly Station Duties checklist (6.2025). Rig checks on that list show on
    Vehicle checks instead (Doug, 11/14). The daily cleaning list from page 1 is not shown.
-   Station 52 starts empty until Doug sends its list; chiefs can still add tasks for the day. */
+   3.71 (Doug 12/15): Station 52 has the same setup. Its daily cleaning list is the same every day, and Monday adds the trash line. */
 var WEEK51 = {
   Sunday:    ['Hose, squeegee and pick up Medic Bays', 'Check and clean First Aid / Walk-in Room', 'EMS laundry: linens and straps/tarps only'],
   Monday:    ['Sweep both sets of outside stairs', 'Wipe down weight room equipment'],
@@ -945,7 +945,11 @@ var WEEK51 = {
   Friday:    ['Sweep and mop Fire Stairwell', 'Station 1.5 (Admin): trash, recycling, vacuum, bathrooms'],
   Saturday:  ['Clean Station 51 office windows, inside and out', 'Check station refrigerators, toss expired food', 'Start and check the station generator']
 };
-var WEEK52 = {};
+var DAILY52 = ['Sweep all hard floors with the dry mop', 'Vacuum hallway carpet', 'Wet mop as needed', 'Take out all garbage and recycling', 'Clean up after yourself in the kitchen', 'Wipe down everything', 'Run the dishwasher', 'Clean bedroom and personal bathroom', 'Vacuum bedrooms as needed'];
+var WEEK52 = {
+  Sunday: DAILY52.slice(), Monday: DAILY52.concat(['Trash goes out tonight.']), Tuesday: DAILY52.slice(), Wednesday: DAILY52.slice(),
+  Thursday: DAILY52.slice(), Friday: DAILY52.slice(), Saturday: DAILY52.slice()
+};
 var WEEKS = { '51': WEEK51, '52': WEEK52 };
 /* ===== 3.16 FD13 DAILY LIST (Doug 11/17, from the FD13 "Shift Responsibilities" slide) =====
    Minimums every day, plus reserve apparatus inspections on their days. Anyone can check them off.
@@ -1191,7 +1195,7 @@ function stnSetWeek(target, src) { Object.keys(target).forEach(function(k){ dele
 function applyStations() {
   var d = STN.data;
   stnSetWeek(WEEK51, d ? d.week51 : DEF_WEEK51);
-  stnSetWeek(WEEK52, d ? d.week52 : DEF_WEEK52);
+  stnSetWeek(WEEK52, d && d.week52 && Object.keys(d.week52).length ? d.week52 : DEF_WEEK52);   /* 3.71: an empty saved Station 52 list falls back to the built in one */
   FIRE_DAILY.length = 0;
   if (d && Array.isArray(d.fd13Daily)) d.fd13Daily.forEach(function(t, i){
     var hit = DEF_FIRE_DAILY.filter(function(x){ return x[1] === t; })[0];   /* unchanged lines keep their old ids, so today's check offs stay */

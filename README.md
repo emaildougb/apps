@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.70. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.71. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.71 (12/15/2026)
+- Station 52 daily duties are built in, the same way Station 51 is. Every day shows the nine cleaning tasks, and Monday adds "Trash goes out tonight."
+- An empty saved Station 52 list in Stations falls back to the built in list.
 
 ### v3.70 (12/15/2026)
 - The payroll timesheet reminder also shows on the Wall, under the neuro coverage, in a larger size with the same red flash.
