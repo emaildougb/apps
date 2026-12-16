@@ -852,7 +852,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.72';
+var HUB_VERSION = '3.73';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -945,7 +945,8 @@ var WEEK51 = {
   Friday:    ['Sweep and mop Fire Stairwell', 'Station 1.5 (Admin): trash, recycling, vacuum, bathrooms'],
   Saturday:  ['Clean Station 51 office windows, inside and out', 'Check station refrigerators, toss expired food', 'Start and check the station generator']
 };
-var DAILY52 = ['Sweep all hard floors with the dry mop', 'Vacuum hallway carpet', 'Wet mop as needed', 'Take out all garbage and recycling', 'Clean up after yourself in the kitchen', 'Wipe down everything', 'Run the dishwasher', 'Clean bedroom and personal bathroom', 'Vacuum bedrooms as needed'];
+/* 3.73 (Doug 12/15): most days first, then everything to do before you leave */
+var DAILY52 = ['Dry mop hard floors', 'Vacuum hallway', 'Wet mop', 'Vacuum bedrooms', 'Garbage and recycling out', 'Clean up your kitchen', 'Wipe everything down', 'Run the dishwasher', 'Clean your bedroom and bathroom'];
 var WEEK52 = {
   Sunday: DAILY52.slice(), Monday: DAILY52.concat(['Trash goes out tonight.']), Tuesday: DAILY52.slice(), Wednesday: DAILY52.slice(),
   Thursday: DAILY52.slice(), Friday: DAILY52.slice(), Saturday: DAILY52.slice()
