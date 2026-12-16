@@ -852,7 +852,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.71';
+var HUB_VERSION = '3.72';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2500,8 +2500,8 @@ function wallDuties(idx, n) {
   var d = dutyDate(), day = DAYS[d.getDay()], next = DAYS[(d.getDay() + 1) % 7];
   return wHead(day + ' duties', 'Crew can log in to check complete', idx, n) +
     '<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;flex:1;min-height:0">' +
-    '<div class="w-panel" style="padding:24px 48px">' + dutyList().sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); }).map(function(x){
-      return '<div class="w-task"><svg width="56" height="56" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="' + (x.done ? '#1f1f1f' : 'none') + '" stroke="' + (x.done ? '#1f1f1f' : '#5a5a5a') + '" stroke-width="3"/>' + (x.done ? '<path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#7ed67f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg>' +
+    '<div class="w-panel" style="padding:24px 48px;column-count:2;column-gap:48px">' + dutyList().sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); }).map(function(x){
+      return '<div class="w-task" style="break-inside:avoid"><svg width="56" height="56" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="' + (x.done ? '#1f1f1f' : 'none') + '" stroke="' + (x.done ? '#1f1f1f' : '#5a5a5a') + '" stroke-width="3"/>' + (x.done ? '<path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#7ed67f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg>' +
         '<div class="txt" style="color:' + (x.done ? 'var(--dim)' : '#fff') + '">' + esc(x.text) + (x.added ? '<div style="font-size:26px;font-weight:500;color:var(--warn);margin-top:6px">' + esc(x.added) + '</div>' : '') + '</div>' +
         '</div>';
     }).join('') + '</div>' +
