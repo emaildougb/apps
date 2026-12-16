@@ -640,16 +640,16 @@ body.fire .ems-only { display: none !important; }
   <aside class="side" aria-label="Desk pages">
     <div class="sb-title"><img src="fd13-logo.png" alt=""><span id="sb-name">NCEMS Desk</span></div>
     <button type="button" data-v="home">Today</button>
+    <button type="button" data-v="notes">Daily Snapshot</button>
+    <button type="button" data-v="checks">Vehicle checks</button>
     <button type="button" data-v="schedule">Schedule</button>
     <button type="button" data-v="shifts" class="ems-only">Open shifts</button>
-    <button type="button" data-v="checks">Vehicle checks</button>
     <button type="button" data-v="duties">Daily tasks</button>
     <button type="button" data-v="training">Training calendar</button>
+    <button type="button" data-v="soon" data-soon="lms">Training Status <span class="s">Soon</span></button>
     <button type="button" data-v="soon" data-soon="videos">Training videos <span class="s">Soon</span></button>
     <button type="button" data-v="weather">Weather</button>
     <button type="button" data-v="map">District map</button>
-    <button type="button" data-v="notes">Daily Snapshot</button>
-    <button type="button" data-v="soon" data-soon="lms">Training Status <span class="s">Soon</span></button>
     <button type="button" data-v="apps">Apps</button>
     <button type="button" data-v="admin" id="nav-admin" class="hide">Admin</button>
   </aside>
@@ -852,7 +852,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.74';
+var HUB_VERSION = '3.75';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
