@@ -458,6 +458,10 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-cal-more { font-size:19px; color:var(--faint); }
 .w-row.w-flash { animation: wFlash 1s steps(2, start) infinite; border-radius: 14px; padding-left: 14px; padding-right: 14px; }
 .w-flash-names { font-size: 30px; font-weight: 700; color: #fff; margin-top: 6px; }
+.pay-note { border-radius: 12px; padding: 12px 16px; margin: 0 0 12px; background: #3a0c0e; border: 1px solid var(--bad); }
+.pay-note .t { font-size: 17px; font-weight: 600; }
+.pay-note.flash { animation: payFlash 1.2s ease-in-out infinite; }
+@keyframes payFlash { 0%, 100% { background: #3a0c0e; box-shadow: 0 0 0 0 rgba(255,80,90,0); } 50% { background: #b3262e; box-shadow: 0 0 16px 4px rgba(255,80,90,.55); } }
 @keyframes wFlash { 0% { background: rgba(255,80,90,.18); box-shadow: 0 0 0 3px rgba(255,80,90,.9); } 50% { background: rgba(255,80,90,.55); box-shadow: 0 0 40px 8px rgba(255,80,90,.6); } 100% { background: rgba(255,80,90,.18); box-shadow: 0 0 0 3px rgba(255,80,90,.9); } }
 #wall-ver { position: absolute; left: 24px; bottom: 24px; z-index: 3; color: #e8edf2; font-size: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(0,0,0,.55); opacity: .85; pointer-events: none; }
 #wall-keys { position: absolute; right: 24px; bottom: 24px; z-index: 3; color: #e8edf2; font-size: 15px; padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.14); opacity: 0; transition: opacity .3s; pointer-events: none; }
@@ -848,7 +852,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.68';
+var HUB_VERSION = '3.69';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2855,6 +2859,29 @@ function snapDrawQr() {
     new QRCode(el, { text: l.url, width: 96, height: 96, correctLevel: QRCode.CorrectLevel.M });
   });
 }
+/* 3.69 (Doug 12/15): payroll timesheet reminder on the Daily Snapshot (Hub only, not the Wall). Due dates are the 1st and 15th.
+   It shows two days before each due date and on the due date itself. It flashes red during the first 15 minutes of each hour. */
+var PAY_LAST = '';
+function payrollInfo() {
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth(), today = new Date(y, m, now.getDate());
+  var dues = [new Date(y, m, 1), new Date(y, m, 15), new Date(y, m + 1, 1)];
+  for (var k = 0; k < dues.length; k++) {
+    var n = Math.round((dues[k] - today) / 864e5);
+    if (n >= 0 && n <= 2) return { days: n, flash: now.getMinutes() < 15 };
+  }
+  return null;
+}
+function payrollHtml() {
+  var p = isFire() ? null : payrollInfo();
+  if (!p) return '';
+  var msg = p.days === 0 ? 'Payroll timesheets are due today.' : p.days === 1 ? 'Payroll timesheets are due tomorrow.' : 'Payroll timesheets are due in two days.';
+  return '<div class="pay-note' + (p.flash ? ' flash' : '') + '" role="status"><div class="t">' + msg + '</div></div>';
+}
+function payrollTick() {
+  var p = payrollInfo(), key = p ? p.days + (p.flash ? 'f' : 's') : 'none';
+  if (key !== PAY_LAST) { PAY_LAST = key; renderSnapshot(); }
+}
+setInterval(payrollTick, 30e3);
 function renderSnapshot() {
   var b = $('snap-body'); if (!b) return;
   SNAP_LINKS.length = 0;
@@ -2876,7 +2903,7 @@ function renderSnapshot() {
   var more = '';
   if (VIEW === 'home' && MODE === 'desk' && items.length > 4) more = '<button class="link-btn" onclick="snapToggle()" style="margin-top:8px">' + (SNAP_OPEN ? 'Collapse' : 'See all ' + items.length) + '</button>';
   if (VIEW === 'notes' && items.length > 4) more = '<button class="link-btn" onclick="snapToggle()" style="margin-top:8px">Collapse</button>';
-  b.innerHTML = (isFire() ? dangerHtml() + (FN ? '<div class="fd-danger" style="margin-top:10px;background:' + (FN.urgent ? 'var(--bad-bg)' : '#3a0c0e') + '"><span class="fire-tag">' + (FN.urgent ? 'URGENT' : 'NOTICE') + '</span><div class="t">' + esc(FN.message) + '</div></div>' : '') : nirHtml()) +
+  b.innerHTML = payrollHtml() + (isFire() ? dangerHtml() + (FN ? '<div class="fd-danger" style="margin-top:10px;background:' + (FN.urgent ? 'var(--bad-bg)' : '#3a0c0e') + '"><span class="fire-tag">' + (FN.urgent ? 'URGENT' : 'NOTICE') + '</span><div class="t">' + esc(FN.message) + '</div></div>' : '') : nirHtml()) +
     (isFire() ? '' : snapTodayHtml()) +
     '<div class="br-h">For shift briefing</div>' + (items.length ? rows + more
     : '<p class="empty" style="margin:6px 0 0">Nothing flagged for briefing.</p>') +
