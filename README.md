@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.69. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.70. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,9 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.70 (12/15/2026)
+- The payroll timesheet reminder also shows on the Wall, under the neuro coverage, in a larger size with the same red flash.
 
 ### v3.69 (12/15/2026)
 - Payroll timesheet reminder on the Daily Snapshot (Hub only, not the Wall). Due dates are the 1st and 15th: "due in two days," "due tomorrow," and "due today" show on the two days before and on the due date.
