@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.75. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.76. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.76 (12/18/2026)
+
+- Wall: an always on refresh circle in the top right, like CG Staff. It spins while the Wall refreshes, and a tap refreshes now.
+- Wall: refreshes every feed by itself every 5 minutes, and right away (at most every 2 minutes) when a feed is stuck over 10 minutes or vehicle data failed.
+- The circle turns amber with a short message when a feed is stuck or failed, or a new Hub version is waiting (tap to load it, same as before).
 
 ### v3.75 (12/16/2026)
 - Desk sidebar reordered: Today, Daily Snapshot, Vehicle checks, Schedule, Open shifts, Daily tasks, Training calendar, Training Status, Training videos, Weather, District map, Apps, Admin.
