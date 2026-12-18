@@ -860,17 +860,17 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.76';
+var HUB_VERSION = '3.77';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
     if (m && m[1] !== HUB_VERSION) {
-      if (MODE === 'wall') { UPDATE_DUE = true; wallRefreshCheck(); } else document.getElementById('update-bar').classList.add('show');
+      if (MODE === 'wall') { UPDATE_DUE = true; applyUpdate(); } else document.getElementById('update-bar').classList.add('show');   /* 3.77 Doug 12/18: the Wall loads a new version by itself */
     }
   }).catch(function(){});
 }
 function applyUpdate() { location.replace(location.pathname + '?r=' + Date.now()); }
-/* 3.52 (Doug 12/5): on the Wall a new Hub version does not reload by itself. The Refresh button shows and reloads the page. */
+/* 3.52 (Doug 12/5) said the Wall waits for a tap on a new version. 3.77 (Doug 12/18): it now reloads itself within 15 minutes of a new version. */
 var UPDATE_DUE = false;
 
 /* ===== SMALL HELPERS ===== */
