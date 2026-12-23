@@ -632,8 +632,10 @@ body.fire .ems-only { display: none !important; }
 .ny-count b{font-weight:600}
 .ny-zone{position:absolute;top:66px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;color:#ffe39a;text-shadow:0 0 10px #05081a;text-align:right}
 .ny-sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;opacity:.9;pointer-events:none;z-index:1}
-.ny-pole{position:absolute;left:9%;margin-left:-5px;width:10px;top:14%;height:58%;background:linear-gradient(90deg,#4c5566,#e9edf3,#6d7480);border-radius:4px;opacity:0;transition:opacity .6s;z-index:2}
-.ny-ball{position:absolute;left:9%;width:12vw;height:12vw;margin-left:-6vw;top:18%;opacity:0;transition:top .3s linear,opacity .6s;z-index:3}
+.ny-pole{position:absolute;left:119px;margin-left:-5px;width:10px;top:14%;height:58%;background:linear-gradient(90deg,#4c5566,#e9edf3,#6d7480);border-radius:4px;opacity:0;transition:opacity .6s;z-index:2}
+.ny-ball{position:absolute;left:24px;width:200px;height:200px;margin-left:0;top:18%;opacity:0;transition:top .3s linear,opacity .6s;z-index:3}
+/* 3.89 (Doug 12/23): the ball hangs on the far left of the stage (fixed size), and the Wall content moves right to make room */
+body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 .ny-ball.on,.ny-pole.on{opacity:1}
 .ny-ball img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #ffe39a88)}
 .ny-banner{position:absolute;left:50%;top:9%;transform:translateX(-50%);font-family:Georgia,'Times New Roman',serif;font-size:4vw;color:#ffe39a;text-shadow:0 0 26px #e7c46a;opacity:0;transition:opacity .6s;white-space:nowrap;z-index:4}
@@ -879,7 +881,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.88';
+var HUB_VERSION = '3.89';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2290,12 +2292,12 @@ function nyPreviewBall() {
   setTimeout(function(){ NY.preview = 0; }, 66500);
 }
 function nyStart() {
-  nyStop(); NY.done = false;
+  nyStop(); NY.done = false; document.body.classList.add('ny-left');
   NY.timer = setInterval(nyTick, 250); nyTick();
   NY.parts = []; NY.rockets = []; NY.next = 0;
   NY.raf = requestAnimationFrame(nyFrame);
 }
-function nyStop() { if (NY.timer) clearInterval(NY.timer); NY.timer = null; if (NY.raf) cancelAnimationFrame(NY.raf); NY.raf = 0; }
+function nyStop() { document.body.classList.remove('ny-left'); if (NY.timer) clearInterval(NY.timer); NY.timer = null; if (NY.raf) cancelAnimationFrame(NY.raf); NY.raf = 0; }
 var NY_COLS = ['#ffd978', '#f5f7fb', '#e7c46a', '#ff7a6b', '#9fc3ff'];
 function nyBurst() { var cv = $('ny-fx'); if (!cv || !NY.parts) return; var W = cv.width, H = cv.height; for (var i = 0; i < 160; i++) NY.parts.push({ x: W * (.1 + Math.random() * .8), y: H * .45, vx: (Math.random() - .5) * 6, vy: -2 - Math.random() * 6, life: 1, col: NY_COLS[i % NY_COLS.length], grav: .12, fall: .006, rect: true }); }
 function nyFrame(t) {
