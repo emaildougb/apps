@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.89. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.90. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -157,6 +157,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 
 ### v3.88 (12/23/2026)
 - Weekly Protocol Review is a Year-End Review with a holiday message. The review starts back up in January. The Wall slide shows even without form codes.
+
+### v3.90 (12/23/2026)
+
+- Weekly Protocol Review Wall slide: the "THE CALL" label above the year-end message is removed.
 
 ### v3.89 (12/23/2026)
 
