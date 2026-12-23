@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.84. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.85. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.85 (12/23/2026)
+
+- New Year's Wall: the ball and its pole sit on the left side of the screen. The ball hangs still from the start of the countdown and does not move until midnight. At midnight it drops over 5 seconds to the bottom of the pole and stays there.
+- The Test wall ball drop (60 seconds) now ends with the drop at zero, the same as New Year's.
+- New Year's has no snowflakes by default (Snow amount is 0). The Snow amount slider in the admin Themes section still works for New Year's if you want flakes back.
 
 ### v3.84 (12/23/2026)
 
