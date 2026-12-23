@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.81. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.82. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.82 (12/23/2026)
+
+- Thanksgiving now runs the same Wall and Desk look as Christmas, with the same settings: background picture, darkness, fog (up to 200), leaf amount and size, wind, and falling leaves in place of snow.
+- Thanksgiving settings: leaf type (mixed, leaf 1, leaf 2, leaf 3), fall branch corner, turkey and cornucopia on or off, leaves on the ground. Lights and the station wraps stay Christmas only.
+- The default Thanksgiving background is still the Christmas tree picture until a fall picture is added with Add photo.
 
 ### v3.81 (12/23/2026)
 

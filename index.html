@@ -878,7 +878,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.81';
+var HUB_VERSION = '3.82';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2172,9 +2172,13 @@ function seasonName() {
 }
 /* the look on screen: 'newyear' and 'winter' use the Christmas Wall code with their own settings (SEASON_VARIANT says which) */
 var SEASON_VARIANT = '';
+/* 3.82 (Doug 12/23): Thanksgiving runs the Christmas Wall and Desk code, with falling leaves in place of snow */
+var SEASON_LEAVES = false, XMAS_KEY_LAST = '';
 function seasonNow() {
   var v = seasonName(); SEASON_VARIANT = (v === 'newyear' || v === 'winter') ? v : '';
-  return SEASON_VARIANT ? 'christmas' : v;
+  SEASON_LEAVES = v === 'thanksgiving';
+  var k = xmasKeyNow(); if (k !== XMAS_KEY_LAST) { XMAS_KEY_LAST = k; XMAS = xmasEffective(); }
+  return (SEASON_VARIANT || SEASON_LEAVES) ? 'christmas' : v;
 }
 /* ===== 3.78 THEMES: picker in the admin section, New Year's Wall (Dec 30 to Jan 1) ===== */
 var NY = { preview: 0, timer: null, raf: 0, done: false, year: 0 };
@@ -2324,10 +2328,11 @@ var XMAS_NY = { background: 'season/newyear/manhattan_weehawken_2560.jpg', backg
 /* 3.82 (Doug 12/23): each theme keeps its own settings. XMAS_THEMES holds them by name:
    christmas, winter (Festive winter), newyear, thanksgiving, spring, summer. An older save with one set of Christmas settings still loads. */
 var XMAS_THEMES = {};
-function xmasKeyNow() { return SEASON_VARIANT === 'newyear' ? 'newyear' : SEASON_VARIANT === 'winter' ? 'winter' : 'christmas'; }
+function xmasKeyNow() { return SEASON_VARIANT === 'newyear' ? 'newyear' : SEASON_VARIANT === 'winter' ? 'winter' : SEASON_LEAVES ? 'thanksgiving' : 'christmas'; }
 function xmasBaseFor(k) {
   if (k === 'newyear') return XMAS_NY;
   if (k === 'winter') return Object.assign({}, XMAS_DEF, { lights: 'off' });
+  if (k === 'thanksgiving') return Object.assign({}, XMAS_DEF, { snow: 60, corners: 'fall', lights: 'off', groundSnow: true, ribbon: false, snowOnPresents: false, turkey: true, cornucopia: true, leafType: 'mixed' });
   return XMAS_DEF;
 }
 function xmasMerge(base, j) {
@@ -2401,6 +2406,7 @@ function xmasSetMsg(m) { XMAS_EDIT.msg = m; var el = $('xe-msg'); if (el) el.tex
 function renderXmasEditor() {
   var box = $('xmas-edit'); if (!box) return;
   var key = xmasEditKey(), d = xmasEditDraft(), ro = !XMAS_EDIT.canEdit, dis = ro ? ' disabled' : '';
+  var leaves = key === 'thanksgiving';
   var tiles = xmasTiles(d); d.backgrounds = tiles;
   var sl = function(id, label, min, max, step, val){ return '<label class="xe-row"><span>' + label + '</span><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"' + dis + '><output>' + val + '</output></label>'; };
   var sel = function(id, opts, val){ return '<select id="' + id + '"' + dis + '>' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
@@ -2416,25 +2422,34 @@ function renderXmasEditor() {
   var btns = ro ? '<p class="xe-note">Only Doug, Derek, Dennis and Bryce can change this. You can see the settings here.</p>'
     : '<div class="xe-send"><button type="button" class="xe-primary" id="xe-save">Send to the stations</button></div>' +
       '<div class="xe-btns"><button type="button" id="xe-undo">Undo last send</button><button type="button" id="xe-reset">Reset this theme to its calendar defaults</button></div>';
+  var atmos = sl('xe-darken', 'Darken', 0, 90, 1, Math.round((+d.darken || 0) * 100)) + sl('xe-fog', 'Fog', 0, 200, 1, +d.fog || 0) +
+    sl('xe-snow', leaves ? 'Leaf amount' : 'Snow amount', 0, 300, 1, +d.snow || 0) + sl('xe-size', leaves ? 'Leaf size' : 'Flake size', 5, 25, 1, Math.round((+d.flakeSize || 1) * 10)) + sl('xe-wind', 'Wind', 0, 100, 1, +d.wind || 0);
+  var decor = leaves
+    ? sel('xe-leaf', [['mixed', 'Mixed leaves'], ['leaf1', 'Leaf 1'], ['leaf2', 'Leaf 2'], ['leaf3', 'Leaf 3']], d.leafType || 'mixed') +
+      sel('xe-corners', [['fall', 'Fall branches'], ['none', 'Off']], d.corners) +
+      chk('xe-turkey', 'Turkey', d.turkey) + chk('xe-cornu', 'Cornucopia', d.cornucopia) + chk('xe-ground', 'Leaves on the ground', d.groundSnow)
+    : sel('xe-lights', [['warm', 'Warm white'], ['multi', 'Multi color'], ['gold', 'Gold'], ['off', 'Off']], d.lights) +
+      sel('xe-corners', [['ornaments', 'Ornaments'], ['garland', 'Pine bough'], ['none', 'Off']], d.corners) +
+      chk('xe-ground', 'Snow on the ground', d.groundSnow) + chk('xe-presents', 'Snow on the presents', d.snowOnPresents) + chk('xe-ribbon', 'Ribbon', d.ribbon) +
+      '<h3>Each station</h3><div class="xe-row"><b>51</b>' + sel('xe-p51', XMAS_PAPERS, pap['51'] || 'redgold') + sel('xe-b51', XMAS_BOWS, bow['51'] || 'red') + '</div>' +
+      '<div class="xe-row"><b>52</b>' + sel('xe-p52', XMAS_PAPERS, pap['52'] || 'navy') + sel('xe-b52', XMAS_BOWS, bow['52'] || 'blue') + '</div>';
   box.innerHTML = '<style>.xe-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.xe-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.xe-tile{aspect-ratio:16/9;border-radius:6px;background-size:cover;background-position:center;border:2px solid transparent;cursor:pointer;display:grid;place-items:center;font-size:12px;color:#fff}.xe-tile.on{border-color:#f0d27a}.xe-add{border:2px dashed #666;background:none;color:#aaa}.xe-row{display:flex;align-items:center;gap:8px;margin:6px 0}.xe-row>span{flex:1}.xe-row input[type=range]{flex:1.3}.xe-row output{width:36px;text-align:right}.xe-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.xe-note,.xe-who{font-size:12px;opacity:.75;margin:8px 0}.xe-msg{font-size:13px;min-height:18px}@media(max-width:900px){.xe-grid{grid-template-columns:1fr}}.tv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.tv-tile{border-radius:10px;padding:6px 12px;background:#1b1b1b;border:1px solid #3a3a3a;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.tv-tile.on{border-color:#e7c46a;background:#2a2412}.tv-tile small{color:#9aa0a6;font-size:12px}.tv-live{font-size:11px;padding:1px 7px;border-radius:999px;background:#1e3a24;color:#9fe3a9}.xe-send{text-align:center;margin:10px 0 6px}.xe-primary{background:#e7c46a;color:#1a1408;border-color:#e7c46a;font-weight:600;min-width:280px}.xe-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}</style>' +
     '<div class="tv-grid">' + grid + '</div>' + btns +
     '<h3>' + esc(name) + ' settings</h3>' +
     '<div class="xe-grid"><div><h3>Background</h3><div class="xe-tiles">' + bgTiles + add + '</div>' + chk('xe-rotate', 'Change background each day', d.rotateDaily) +
-    '<h3>Atmosphere</h3>' + sl('xe-darken', 'Darken', 0, 90, 1, Math.round((+d.darken || 0) * 100)) + sl('xe-fog', 'Fog', 0, 200, 1, +d.fog || 0) + sl('xe-snow', 'Snow amount', 0, 300, 1, +d.snow || 0) + sl('xe-size', 'Flake size', 5, 25, 1, Math.round((+d.flakeSize || 1) * 10)) + sl('xe-wind', 'Wind', 0, 100, 1, +d.wind || 0) +
-    '</div><div><h3>Decorations</h3>' + sel('xe-lights', [['warm', 'Warm white'], ['multi', 'Multi color'], ['gold', 'Gold'], ['off', 'Off']], d.lights) + sel('xe-corners', [['ornaments', 'Ornaments'], ['garland', 'Pine bough'], ['none', 'Off']], d.corners) +
-    chk('xe-ground', 'Snow on the ground', d.groundSnow) + chk('xe-presents', 'Snow on the presents', d.snowOnPresents) + chk('xe-ribbon', 'Ribbon', d.ribbon) +
-    '<h3>Each station</h3><div class="xe-row"><b>51</b>' + sel('xe-p51', XMAS_PAPERS, pap['51'] || 'redgold') + sel('xe-b51', XMAS_BOWS, bow['51'] || 'red') + '</div>' +
-    '<div class="xe-row"><b>52</b>' + sel('xe-p52', XMAS_PAPERS, pap['52'] || 'navy') + sel('xe-b52', XMAS_BOWS, bow['52'] || 'blue') + '</div>' +
-    '</div></div>' +
+    '<h3>Atmosphere</h3>' + atmos + '</div><div><h3>Decorations</h3>' + decor + '</div></div>' +
     '<p class="xe-who" id="xe-who">' + esc(xmasWhen()) + '</p><p class="xe-msg" id="xe-msg">' + esc(XMAS_EDIT.msg) + '</p>';
   wireXmasEditor();
 }
 function xmasReadDraft() {
   var d = xmasEditDraft(), g = function(id){ return $(id); };
-  d.darken = (+g('xe-darken').value) / 100; d.fog = +g('xe-fog').value; d.snow = +g('xe-snow').value; d.flakeSize = (+g('xe-size').value) / 10; d.wind = +g('xe-wind').value;
-  d.rotateDaily = g('xe-rotate').checked; d.lights = g('xe-lights').value; d.corners = g('xe-corners').value;
-  d.groundSnow = g('xe-ground').checked; d.snowOnPresents = g('xe-presents').checked; d.ribbon = g('xe-ribbon').checked;
-  d.paper = { '51': g('xe-p51').value, '52': g('xe-p52').value }; d.bow = { '51': g('xe-b51').value, '52': g('xe-b52').value };
+  var v = function(id, def){ var el = g(id); return el ? el.value : def; }, c = function(id, def){ var el = g(id); return el ? el.checked : def; };
+  d.darken = (+v('xe-darken', Math.round((+d.darken || 0) * 100))) / 100; d.fog = +v('xe-fog', d.fog || 0); d.snow = +v('xe-snow', d.snow || 0);
+  d.flakeSize = (+v('xe-size', Math.round((+d.flakeSize || 1) * 10))) / 10; d.wind = +v('xe-wind', d.wind || 0);
+  d.rotateDaily = c('xe-rotate', !!d.rotateDaily); d.lights = v('xe-lights', d.lights); d.corners = v('xe-corners', d.corners);
+  d.groundSnow = c('xe-ground', !!d.groundSnow); d.snowOnPresents = c('xe-presents', !!d.snowOnPresents); d.ribbon = c('xe-ribbon', !!d.ribbon);
+  d.leafType = v('xe-leaf', d.leafType || 'mixed'); d.turkey = c('xe-turkey', !!d.turkey); d.cornucopia = c('xe-cornu', !!d.cornucopia);
+  if (g('xe-p51')) { d.paper = { '51': g('xe-p51').value, '52': g('xe-p52').value }; d.bow = { '51': g('xe-b51').value, '52': g('xe-b52').value }; }
 }
 function xmasAfterSave(okMsg) {
   return function(r){ return r.json().then(function(j){
@@ -2509,7 +2524,7 @@ function xmasTrees() {
   return '<svg class="xm-trees" viewBox="0 0 1920 520" preserveAspectRatio="none">' + h + '</svg>';
 }
 function xmasLights() {
-  var mode = XMAS.lights; if (mode === 'off') return '';
+  var mode = XMAS.lights; if (mode === 'off' || SEASON_LEAVES) return '';
   var pal = mode === 'gold' ? ['#ffd27a', '#c8343c', '#ffe3a1', '#b02a32'] : mode === 'multi' ? ['#ffcf6e', '#e0525a', '#6fcf97', '#7fb2ff', '#fff0c8'] : ['#ffe3a1', '#ffd27a', '#fff0c8'];
   var wire = '', bulbs = '', n = 0, sw = 6, w = 1920 / sw;
   for (var s = 0; s < sw; s++) {
@@ -2525,14 +2540,14 @@ function xmasBack() {
     (bg ? '<img class="xm-photo" src="' + esc(bg) + '" alt="" onerror="this.remove();var d=document.querySelector(\'.xm-dim\');if(d)d.remove()"><div class="xm-dim" style="opacity:' + (+XMAS.darken || 0) + '"></div>' : '') +
     '<div class="xm-layer" style="opacity:' + Math.min(1, f / 70) + '"><div class="xm-fog a"></div><div class="xm-fog b"></div><div class="xm-fog c"></div></div>' +
     '<div class="xm-layer" style="opacity:' + Math.max(0, Math.min(1, (f - 70) / 80)) + '"><div class="xm-fog d"></div><div class="xm-fog e"></div></div>' +
-    (XMAS.groundSnow ? '<img class="xm-ground" src="season/xmas/ground.webp" alt="" onerror="this.remove()">' : '') +
+    (XMAS.groundSnow ? '<img class="xm-ground" src="' + (SEASON_LEAVES ? 'season/ground.webp' : 'season/xmas/ground.webp') + '" alt="" onerror="this.remove()">' : '') +
     '<canvas class="xm-snow" id="xm-snow-back" width="1920" height="1080"></canvas>';
 }
 function xmasFront() {
   var f = +XMAS.fog || 0, c = XMAS.corners;
-  return (f > 120 ? '<div class="xm-fogfront" style="opacity:' + (Math.min(1, (f - 120) / 80) * .8) + '"><div class="xm-fog c"></div></div>' : '') +
+  return (SEASON_LEAVES ? (XMAS.turkey ? SZ_TURKEY : '') + (XMAS.cornucopia ? SZ_CORNUCOPIA : '') : '') + (f > 120 ? '<div class="xm-fogfront" style="opacity:' + (Math.min(1, (f - 120) / 80) * .8) + '"><div class="xm-fog c"></div></div>' : '') +
     '<canvas class="xm-snow" id="xm-snow-front" width="1920" height="1080"></canvas>' + xmasLights() + (SEASON_VARIANT === 'newyear' ? nyOverlay() : '') +
-    (c === 'garland' ? '<img class="xm-corner gc" src="season/xmas/garland_corner.webp" alt="" onerror="this.remove()"><img class="xm-corner gs" src="season/xmas/garland_sprig.webp" alt="" onerror="this.remove()">'
+    (c === 'fall' ? '<img class="xm-corner tr" src="season/branch.webp" alt="" onerror="this.remove()">' : c === 'garland' ? '<img class="xm-corner gc" src="season/xmas/garland_corner.webp" alt="" onerror="this.remove()"><img class="xm-corner gs" src="season/xmas/garland_sprig.webp" alt="" onerror="this.remove()">'
       : c === 'none' ? '' : '<img class="xm-corner tr" src="season/xmas/branch_tr.webp" alt="" onerror="this.remove()"><img class="xm-corner bl" src="season/xmas/branch_bl.webp" alt="" onerror="this.remove()">');
 }
 /* the wrap around each station on the Today slide */
@@ -2558,10 +2573,32 @@ function xmasFlake(front) {
   var sp = XSNOW.spr[Math.floor(Math.random() * XSNOW.spr.length)];
   return { x: Math.random() * 1920, y: Math.random() * 1120 - 40, z: front ? 1.3 + Math.random() * .6 : .4 + Math.random() * .8, sp: sp, a: Math.random() * 6, rs: (Math.random() - .5) * .01, ph: Math.random() * 6, front: front, op: .35 + Math.random() * .6 };
 }
+/* 3.82: falling leaves for Thanksgiving, drawn with the same engine as the snow */
+var SZ_LEAF_FILES = { mixed: ['season/leaf1.webp', 'season/leaf2.webp', 'season/leaf3.webp'], leaf1: ['season/leaf1.webp'], leaf2: ['season/leaf2.webp'], leaf3: ['season/leaf3.webp'] };
+XSNOW.leafImg = {};
+function xmasLoadLeaf(file) {
+  if (XSNOW.leafImg[file] !== undefined) return;
+  XSNOW.leafImg[file] = null;
+  var im = new Image();
+  im.onload = function(){
+    var s = 56, sc = Math.min(s / im.naturalWidth, s / im.naturalHeight), c = document.createElement('canvas');
+    c.width = c.height = s; var g = c.getContext('2d');
+    g.drawImage(im, (s - im.naturalWidth * sc) / 2, (s - im.naturalHeight * sc) / 2, im.naturalWidth * sc, im.naturalHeight * sc);
+    XSNOW.leafImg[file] = c; if (SEASON_LEAVES && XSNOW.on) xmasStart();
+  };
+  im.src = file;
+}
+function xmasLeafSprites(type) {
+  var files = SZ_LEAF_FILES[type] || SZ_LEAF_FILES.mixed;
+  files.forEach(xmasLoadLeaf);
+  return files.map(function(f){ return XSNOW.leafImg[f]; }).filter(function(c){ return !!c; });
+}
 function xmasStart() {
-  if (!XSNOW.spr) { XSNOW.spr = []; [3, 5, 7].forEach(function(r){ XSNOW.spr.push(xmasSprite(r, 0)); }); [9, 13, 18, 24].forEach(function(r){ XSNOW.spr.push(xmasSprite(r, 1)); XSNOW.spr.push(xmasSprite(r, 2)); }); }
+  if (!XSNOW.snowSpr) { XSNOW.snowSpr = []; [3, 5, 7].forEach(function(r){ XSNOW.snowSpr.push(xmasSprite(r, 0)); }); [9, 13, 18, 24].forEach(function(r){ XSNOW.snowSpr.push(xmasSprite(r, 1)); XSNOW.snowSpr.push(xmasSprite(r, 2)); }); }
+  if (SEASON_LEAVES) { XSNOW.spr = xmasLeafSprites(XMAS.leafType || 'mixed'); if (!XSNOW.spr.length) XSNOW.spr = null; }
+  else XSNOW.spr = XSNOW.snowSpr;
   var n = Math.max(0, Math.min(400, +XMAS.snow || 0)), front = Math.round(n * .12);
-  XSNOW.flakes = []; for (var i = 0; i < n; i++) XSNOW.flakes.push(xmasFlake(i < front));
+  XSNOW.flakes = []; if (XSNOW.spr) for (var i = 0; i < n; i++) XSNOW.flakes.push(xmasFlake(i < front));
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!XSNOW.on) { XSNOW.on = true; XSNOW.last = performance.now(); requestAnimationFrame(xmasTick); }
 }
@@ -2594,7 +2631,7 @@ function applyDeskSeason(t) {
     '<img src="season/branch.webp" alt="" style="position:absolute;top:0;right:0;height:40px;width:auto;opacity:.7;transform:scaleX(-1);' + SZ_DESK_MASK + '">' +
     '<img src="season/cornucopia.webp" alt="" style="position:absolute;left:4px;bottom:16px;width:120px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">' +
     '<img src="season/turkey.webp" alt="" style="position:absolute;right:8px;bottom:22px;height:84px;width:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">';
-  else if (t === 'christmas') h = xmasLights();   /* 3.56 (Doug 12/5): no corner branch on the Desk, just the picture and lights */
+  else if (t === 'christmas') h = SEASON_LEAVES ? ((XMAS.turkey ? SZ_TURKEY : '') + (XMAS.cornucopia ? SZ_CORNUCOPIA : '')) : xmasLights();   /* 3.56 (Doug 12/5): no corner branch on the Desk, just the picture and lights */
   el.innerHTML = h; el.classList.toggle('on', !!h); document.body.classList.toggle('sz-desk', !!h && t === 'thanksgiving');
   var bg = $('season-deskbg');
   if (bg) { bg.innerHTML = t === 'christmas' ? '<div class="xm-scene">' + xmasDeskBack() + '</div>' : ''; bg.classList.toggle('on', t === 'christmas'); deskSceneFit(); }
@@ -2606,14 +2643,14 @@ function xmasDeskBack() {
   return '<div class="xm-night"></div><div class="xm-moon"></div>' + xmasTrees() +
     (bg ? '<img class="xm-photo" src="' + esc(bg) + '" alt="" onerror="this.remove()"><div class="xm-dim" style="opacity:' + dk + '"></div>' : '') +
     '<div class="xm-layer" style="opacity:' + Math.min(1, f / 70) + '"><div class="xm-fog a"></div><div class="xm-fog b"></div><div class="xm-fog c"></div></div>' +
-    (XMAS.groundSnow ? '<img class="xm-ground" src="season/xmas/ground.webp" alt="" onerror="this.remove()">' : '');
+    (XMAS.groundSnow ? '<img class="xm-ground" src="' + (SEASON_LEAVES ? 'season/ground.webp' : 'season/xmas/ground.webp') + '" alt="" onerror="this.remove()">' : '');
 }
 function deskSceneFit() { var bg = $('season-deskbg'); if (bg) bg.style.setProperty('--xs', Math.max(innerWidth / 1920, innerHeight / 1080).toFixed(4)); }
 addEventListener('resize', deskSceneFit);
 function applySeason() {
   var t = MODE === 'wall' ? seasonNow() : '', back = $('season-back'), front = $('season-front');
   var dt = MODE === 'desk' ? seasonNow() : '';
-  if (SEASON.v !== SEASON_VARIANT) { SEASON.v = SEASON_VARIANT; SEASON.cur = null; SEASON.desk = null; nyStop(); XMAS = xmasEffective(); }
+  var sk = xmasKeyNow(); if (SEASON.v !== sk) { SEASON.v = sk; SEASON.cur = null; SEASON.desk = null; nyStop(); XMAS = xmasEffective(); }
   if (!back || (t === SEASON.cur && dt === SEASON.desk)) return;
   if (dt !== SEASON.desk) { SEASON.desk = dt; applyDeskSeason(dt); }
   if (t === SEASON.cur) return;
@@ -2688,7 +2725,7 @@ function wallWeather(idx, n) {
 }
 function wallToday(idx, n) {
   if (isFire()) return wallFireToday(idx, n);
-  var units = shiftUnits(crewDay(0)), dd = crewDate(), xm = MODE === 'wall' && seasonNow() === 'christmas';   /* 3.25: each station wrapped like a present */
+  var units = shiftUnits(crewDay(0)), dd = crewDate(), xm = MODE === 'wall' && seasonNow() === 'christmas' && !SEASON_LEAVES;   /* 3.25: each station wrapped like a present */
   var groups = ['51', '52'].map(function(st){ return { st: st, us: units.filter(function(u){ return u.station === st; }) }; }).filter(function(g){ return g.us.length; });
   var cols = groups.map(function(g){ return 'minmax(0,' + g.us.length + 'fr)'; }).join(' ');
   var bc = dutyBC(), bcLine = bc && bc.bcs.length ? ' · Duty BC: ' + bc.bcs.map(function(x){ return x.title; }).join(' and ') + (bc.tc ? ' · Training chief: ' + bc.tc.title : '') : '';
