@@ -883,7 +883,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.100';
+var HUB_VERSION = '3.101';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2795,6 +2795,12 @@ function wallDuties(idx, n) {
         '</div>';
     }).join('') + '</div></div>';
 }
+/* 3.101 (Doug 12/23): winter operations shows from mid-November to mid-January (Pacific time). */
+function winterOn() {
+  var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+  var m = +p.filter(function(x){ return x.type === 'month'; })[0].value, d = +p.filter(function(x){ return x.type === 'day'; })[0].value;
+  return (m === 11 && d >= 15) || m === 12 || (m === 1 && d <= 15);
+}
 function wallWinter(idx, n) {
   var item = function(t){ return '<div style="font-size:32px;line-height:1.35;margin-bottom:14px">' + esc(t) + '</div>'; };
   var card = function(title, items, extra){ return '<div class="w-panel" style="padding:28px 36px;overflow:hidden' + (extra || '') + '"><div style="font-size:36px;font-weight:700;color:#9ecbff;margin-bottom:16px">' + title + '</div>' + items.map(item).join('') + '</div>'; };
@@ -3007,7 +3013,7 @@ function wallSlides() {
   if (!isFire() && openShifts7().length) list.push(wallShifts);
   if (TC.loaded && (training7().length || trainingNext(1).length)) list.push(wallTraining);
   if (PR.data && PR.data.topic) list.push(wallProtocol);   /* 3.88: also shows the year-end message (no form codes this week) */
-  list.push(wallWinter);   /* 3.100: winter operations, right after the protocol review slide */
+  if (winterOn()) list.push(wallWinter);   /* 3.100: winter operations, right after the protocol review slide; 3.101: mid-Nov to mid-Jan */
   if (FLEET.data && !isFire()) list.push(wallChecks);
   if (isFire() && FCHK.data) list.push(wallFireChecks);   /* 3.18: FD13 rotation only */
   list.push(wallDuties);
