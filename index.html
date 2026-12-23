@@ -883,7 +883,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.103';
+var HUB_VERSION = '3.104';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2804,23 +2804,24 @@ function winterOn() {
 function wallWinter(idx, n) {
   var item = function(t){ return '<div style="font-size:28px;line-height:1.3;margin-bottom:10px">' + esc(t) + '</div>'; };
   var head = function(t){ return '<div style="font-size:32px;font-weight:700;color:#9ecbff;margin-bottom:12px">' + t + '</div>'; };
-  var card = function(inner){ return '<div class="w-panel" style="padding:22px 32px;overflow:hidden">' + inner + '</div>'; };
+  var card = function(inner){ return '<div class="w-panel" style="padding:22px 32px;overflow:hidden;height:100%;box-sizing:border-box">' + inner + '</div>'; };
   var driving = card(head('Driving in snow and ice') +
     item('Keep moving. Drive slow and controlled.') + item('Avoid brake lock-up.') +
     item('Jake brake: use engine compression going downhill. Turn the exhaust brake off on snow or ice.') +
     '<div style="font-size:32px;font-weight:700;color:#9ecbff;margin:18px 0 12px">Disabled vehicle calls</div>' +
     item('Mark the window with the date and a check mark.'));
+  var chains = card(head('Tire chains') +
+    item('When to install.') + item('Quick set, single tire cam, dual tire cam.') + item('If a chain breaks: what to do.') +
+    item('Tighteners.') + item('Never drive onto cribbing.') + item('Speed with chains: 30 mph, or the chain package limit if lower.'));
   var prep = card(head('Station prep') +
     item('Clear walkways, stairs, and public access points. Use boot traction devices on the way in and out.') +
     item('Watch for snow and ice on the roofline, and know where it can fall.') +
     item('Generator: know the bleeder valve, and the heating limits while it is running.'));
-  var chains = card(head('Tire chains') +
-    item('When to install.') + item('Quick set, single tire cam, dual tire cam.') + item('If a chain breaks: what to do.') +
-    item('Tighteners.') + item('Never drive onto cribbing.') + item('Speed with chains: 30 mph, or the chain package limit if lower.'));
   return wHead('Winter operations', 'Hands-on training daily until complete, led by subject matter experts or battalion chiefs', idx, n) +
-    '<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-content:start">' +
-    '<div style="display:flex;flex-direction:column;gap:24px;min-height:0">' + driving + prep + '</div>' +
-    '<div style="display:flex;flex-direction:column;min-height:0">' + chains + '</div></div>';
+    '<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto;gap:24px;align-items:stretch">' +
+    '<div style="min-height:0">' + driving + '</div>' +
+    '<div style="min-height:0">' + chains + '</div>' +
+    '<div style="grid-column:1 / -1">' + prep + '</div></div>';
 }
 function wallWeather(idx, n) {
   var st = STATIONS[STATION], w = WX.data, now = w.hourly[0] || {}, hl = wxHighLow(w);
