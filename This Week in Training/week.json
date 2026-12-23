@@ -1,15 +1,13 @@
 {
-  "topic": "Respiratory Distress",
-  "page": "58",
-  "protocols": "2026 Protocols v1.22",
-  "date": "November 30, 2026",
+  "topic": "Year-End Review",
+  "page": "",
+  "protocols": "",
+  "date": "December 2026",
   "scenario": [
-    "A 62-year-old with known COPD is sitting tripod on the edge of the bed.",
-    "She is speaking in two-word sentences and wheezing throughout.",
-    "Her SpO2 is 86 percent on room air.",
-    "What do you do, and in what order?"
+    "Happy holidays from the NCEMS Training Division.",
+    "Weekly protocol review starts back up in January."
   ],
-  "blsFormId": "icA9FV4JIEqNEDkyGgrKCZLjiVjHWHdPsPGJbyEFNKZUNTQ3RzhFUlNTSVNaSVkzMVVBQ0tFOUNHRS4u",
-  "alsFormId": "icA9FV4JIEqNEDkyGgrKCZLjiVjHWHdPsPGJbyEFNKZURDBXQzk4QVY2MllWTjhNQzJVVUtSTDRQOC4u",
-  "note": "Scan to answer. About three minutes.\nBLS for EMTs, ALS for medics."
+  "blsFormId": "",
+  "alsFormId": "",
+  "note": "No protocol review this week. Look for it again in January."
 }
