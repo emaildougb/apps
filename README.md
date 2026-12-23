@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.104. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.105. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.105 (12/23/2026)
+
+- New Year's Wall: the countdown box sits just above the top of the pole. The place name is larger (30 pixels), sits just under where the ball lands, and is left-aligned so longer names are not cut off.
 
 ### v3.88 (12/23/2026)
 - Weekly Protocol Review is a Year-End Review with a holiday message. The review starts back up in January. The Wall slide shows even without form codes.

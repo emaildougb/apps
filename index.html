@@ -630,7 +630,7 @@ body.fire .ems-only { display: none !important; }
 /* 3.78 New Year's Wall: countdown, skyline, ball drop. Themes picker in the admin section. */
 .ny-count{position:absolute;top:18px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:18px;color:#ffe39a;background:rgba(5,8,26,.55);padding:8px 16px;border-radius:999px;border:1px solid rgba(231,196,106,.45);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 .ny-count b{font-weight:600}
-.ny-lcount{position:absolute;left:-11px;width:200px;text-align:center;top:44px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:32px;font-weight:600;letter-spacing:2px;color:#ffe39a;background:rgba(5,8,26,.6);border:1px solid rgba(231,196,106,.65);border-radius:14px;padding:6px 10px;box-shadow:0 0 18px rgba(231,196,106,.25);text-shadow:0 0 12px #e7c46a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ny-lcount{position:absolute;left:-11px;width:200px;text-align:center;top:calc(14% - 76px);z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:32px;font-weight:600;letter-spacing:2px;color:#ffe39a;background:rgba(5,8,26,.6);border:1px solid rgba(231,196,106,.65);border-radius:14px;padding:6px 10px;box-shadow:0 0 18px rgba(231,196,106,.25);text-shadow:0 0 12px #e7c46a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ny-lcount b{font-weight:600}
 .ny-zone{position:absolute;top:66px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;color:#ffe39a;text-shadow:0 0 10px #05081a;text-align:right}
 .ny-sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;opacity:.9;pointer-events:none;z-index:1}
@@ -640,7 +640,7 @@ body.fire .ems-only { display: none !important; }
 body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 .ny-ball.on,.ny-pole.on{opacity:1}
 .ny-ball img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #ffe39a88)}
-.ny-banner{position:absolute;left:-61px;bottom:26px;width:300px;text-align:center;transform:none;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.2;color:#ffe39a;text-shadow:0 0 26px #e7c46a;opacity:0;transition:opacity .6s;white-space:normal;z-index:4}
+.ny-banner{position:absolute;left:24px;top:74%;width:440px;text-align:left;transform:none;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.1;color:#ffe39a;text-shadow:0 0 26px #e7c46a;opacity:0;transition:opacity .6s;white-space:normal;z-index:4}
 .ny-banner.on{opacity:1}
 .ny-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .tp-h{font-weight:600;margin:4px 0 8px}
@@ -883,7 +883,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.104';
+var HUB_VERSION = '3.105';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
