@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.83. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.84. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.84 (12/23/2026)
+
+- Admin, Themes: the New Year's ball drop button is replaced by **Open a test Wall for this theme**. It opens the Wall for the theme on this page in a new window, with the settings and pictures as they are on the page now (even before Send to the stations). Nothing is saved or sent to the stations.
+- The test window has a red banner saying it is a test. New Year's has a Run the ball drop button on the banner (60 seconds). Close the window when done.
+- Spring and Summer have no Wall look yet, so the button says so.
 
 ### v3.83 (12/23/2026)
 

@@ -878,7 +878,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.83';
+var HUB_VERSION = '3.84';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -914,8 +914,15 @@ function crewDate() { var k = crewDay(0).split('-'); return new Date(+k[0], +k[1
    Pocket on phones and iPads, Desk on computers, Wall when someone tapped Wall on this computer (or ?wall=1). */
 var IS_TOUCH_DEVICE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var MODE = 'desk';
+/* 3.84 (Doug 12/23): Test wall. The admin Themes page opens this Hub with ?testwall=1 and the draft in ncems_test_wall.
+   That window shows the theme as the Wall would, with the draft settings and pictures. Nothing is saved or sent to the stations. */
+var TEST_WALL = null;
+var TEST_KEYS = ['christmas', 'newyear', 'winter', 'thanksgiving'];
 (function(){
   var q = new URLSearchParams(location.search);
+  if (q.get('testwall') === '1') { try { TEST_WALL = JSON.parse(store('ncems_test_wall') || 'null'); } catch (e) { TEST_WALL = null; } }
+  if (TEST_WALL && TEST_KEYS.indexOf(TEST_WALL.key) >= 0) { MODE = 'wall'; return; }
+  TEST_WALL = null;
   if (q.get('wall') === '1') store('ncems_hub_mode', 'wall');
   if (q.get('wall') === '0') store('ncems_hub_mode', null);
   if (store('ncems_hub_mode') === 'wall') MODE = 'wall';
@@ -2157,6 +2164,7 @@ function fitStage() {
 var SEASON = { cur: null };
 (function(){ var q = new URLSearchParams(location.search).get('theme'); if (q) store('ncems_hub_theme', q === 'auto' ? null : q); })();
 function seasonName() {
+  if (TEST_WALL) return TEST_WALL.key;
   var f = store('ncems_hub_theme'); if (f === 'off') return '';
   if (f === 'thanksgiving' || f === 'christmas' || f === 'newyear' || f === 'winter') return f;
   var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
@@ -2190,9 +2198,30 @@ function applyBoxAlpha() { document.documentElement.style.setProperty('--box-a',
 function renderThemePick() {
   var box = $('theme-pick'); if (!box) return;
   if (!XMAS_EDIT.canEdit) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="tp-row"><button type="button" class="tp-chip" onclick="nyPreviewBall()">Run the New Year\'s ball drop now (60 s)</button></div>' +
+  box.innerHTML = '<div class="tp-row"><button type="button" class="tp-chip" onclick="testWallOpen()">Open a test Wall for this theme</button>' +
+    '<span class="sub" style="margin-left:10px">Opens in a new window with the settings and pictures on this page. Nothing is sent to the stations. New Year\'s includes the ball drop.</span></div>' +
     '<div class="tp-box"><label for="box-a">Box opacity on this screen</label><input type="range" id="box-a" min="20" max="100" step="5" value="' + boxAlpha() + '" oninput="setBoxAlpha(this.value)"><output id="box-a-out">' + boxAlpha() + '%</output></div>';
 }
+/* 3.84: the draft on this page, shown as a Wall in a new window (saves nothing) */
+function testWallOpen() {
+  var k = xmasEditKey();
+  if (TEST_KEYS.indexOf(k) < 0) { XMAS_EDIT.msg = 'Spring and Summer have no Wall look yet, so there is nothing to test.'; renderXmasEditor(); return; }
+  store('ncems_test_wall', JSON.stringify({ key: k, settings: JSON.parse(JSON.stringify(xmasEditDraft())) }));
+  window.open(location.pathname + '?testwall=1', 'ncems_test_wall');
+}
+/* 3.84: the banner on a test window, so it can't be mistaken for the station TV */
+function testWallBar() {
+  var names = { christmas: 'Christmas', newyear: "New Year's", winter: 'Festive winter', thanksgiving: 'Thanksgiving' };
+  var bs = 'margin-left:10px;padding:4px 12px;border-radius:6px;border:1px solid #fff;background:#fff;color:#7a1f1f;font:600 13px system-ui,sans-serif;cursor:pointer';
+  var bar = document.createElement('div');
+  bar.id = 'test-wall-bar';
+  bar.setAttribute('style', 'position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#7a1f1f;color:#fff;font:600 14px system-ui,sans-serif');
+  bar.innerHTML = '<span>TEST WALL: ' + names[TEST_WALL.key] + '. Nothing is sent to the stations.</span>' +
+    (TEST_WALL.key === 'newyear' ? '<button type="button" style="' + bs + '" onclick="nyPreviewBall()">Run the ball drop (60 s)</button>' : '') +
+    '<button type="button" style="' + bs + '" onclick="window.close()">Close</button>';
+  document.body.appendChild(bar);
+}
+if (TEST_WALL) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', testWallBar); else testWallBar(); }
 function setThemeTest(k) {
   store('ncems_hub_theme', k === 'auto' ? null : k); SEASON.v = null; applySeason();
   if (MODE === 'wall') renderWall(); renderThemePick();
@@ -2344,7 +2373,10 @@ function xmasMerge(base, j) {
   });
   return x;
 }
-function xmasSettingsFor(k) { return xmasMerge(xmasBaseFor(k), XMAS_THEMES[k]); }
+function xmasSettingsFor(k) {
+  if (TEST_WALL && TEST_WALL.key === k && TEST_WALL.settings) return xmasMerge(xmasBaseFor(k), TEST_WALL.settings);
+  return xmasMerge(xmasBaseFor(k), XMAS_THEMES[k]);
+}
 function xmasEffective() { return xmasSettingsFor(xmasKeyNow()); }
 /* ===== 3.28 CHRISTMAS WALL EDITOR (Doug 12/1) =====
    The saved themes live in ncems-checks 1.28: GET /theme (any signed in), PUT /theme (with a theme name), POST /theme/undo (with a theme name),
