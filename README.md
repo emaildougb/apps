@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.91. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.92. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -157,6 +157,11 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 
 ### v3.88 (12/23/2026)
 - Weekly Protocol Review is a Year-End Review with a holiday message. The review starts back up in January. The Wall slide shows even without form codes.
+
+### v3.92 (12/23/2026)
+
+- New Year's Wall: every hour, at each zone's midnight (Kiribati to Baker Island, then Pacific), the ball gets 5 minutes of prep (it hangs and the countdown runs), then a 1 minute drop, then the midnight celebration with the place name. The US zone shows under the countdown.
+- The Test wall runs a short version: about 10 seconds of prep, then the 60 second drop.
 
 ### v3.91 (12/23/2026)
 
