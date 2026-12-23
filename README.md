@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.86. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.87. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,11 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.87 (12/23/2026)
+
+- New Year's Wall: the countdown now runs to each hour's midnight in turn, from Kiribati through Baker Island, and names the place (for example "Midnight in Auckland, New Zealand").
+- When the countdown is at a US time zone, that zone is shown under the countdown (Atlantic, Eastern, Central, Mountain, Pacific, Alaska, Hawaii). The ball still drops at Pacific midnight.
 
 ### v3.86 (12/23/2026)
 

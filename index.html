@@ -630,6 +630,7 @@ body.fire .ems-only { display: none !important; }
 /* 3.78 New Year's Wall: countdown, skyline, ball drop. Themes picker in the admin section. */
 .ny-count{position:absolute;top:18px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:18px;color:#ffe39a;background:rgba(5,8,26,.55);padding:8px 16px;border-radius:999px;border:1px solid rgba(231,196,106,.45);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 .ny-count b{font-weight:600}
+.ny-zone{position:absolute;top:66px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;color:#ffe39a;text-shadow:0 0 10px #05081a;text-align:right}
 .ny-sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;opacity:.9;pointer-events:none;z-index:1}
 .ny-pole{position:absolute;left:9%;margin-left:-5px;width:10px;top:14%;height:58%;background:linear-gradient(90deg,#4c5566,#e9edf3,#6d7480);border-radius:4px;opacity:0;transition:opacity .6s;z-index:2}
 .ny-ball{position:absolute;left:9%;width:12vw;height:12vw;margin-left:-6vw;top:18%;opacity:0;transition:top .3s linear,opacity .6s;z-index:3}
@@ -878,7 +879,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.86';
+var HUB_VERSION = '3.87';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2237,8 +2238,22 @@ function nyTarget() {
   var y = +p.filter(function(x){ return x.type === 'year'; })[0].value, m = +p.filter(function(x){ return x.type === 'month'; })[0].value;
   return m === 12 ? Date.UTC(y + 1, 0, 1, 8) : 0;   /* midnight Pacific, PST is UTC-8 in January */
 }
+/* 3.87 (Doug 12/23): the countdown runs to each hour's midnight in turn, from Kiribati to Baker Island, and names the place.
+   Jan 1 2027 offsets (standard time). The US zones also show their name under the countdown. */
+var NY_ZONES = [[14,'Kiritimati, Kiribati',null],[13,'Auckland, New Zealand',null],[12,'Fiji',null],[11,'Sydney, Australia',null],[10,'Brisbane, Australia',null],
+  [9,'Tokyo, Japan',null],[8,'Manila, Philippines',null],[7,'Bangkok, Thailand',null],[6,'Dhaka, Bangladesh',null],[5,'Karachi, Pakistan',null],
+  [4,'Dubai, UAE',null],[3,'Moscow, Russia',null],[2,'Cairo, Egypt',null],[1,'Lagos, Nigeria',null],[0,'London, England',null],
+  [-1,'Azores, Portugal',null],[-2,'South Georgia',null],[-3,'Buenos Aires, Argentina',null],
+  [-4,'Atlantic Time (Puerto Rico)','Atlantic Time'],[-5,'Eastern Time (New York)','Eastern Time'],[-6,'Central Time (Chicago)','Central Time'],
+  [-7,'Mountain Time (Denver)','Mountain Time'],[-8,'Pacific Time (Los Angeles)','Pacific Time'],[-9,'Alaska Time (Anchorage)','Alaska Time'],
+  [-10,'Hawaii Time (Honolulu)','Hawaii Time'],[-11,'American Samoa',null],[-12,'Baker Island',null]];
+function nyZoneNext() {
+  var now = Date.now(), n = new Date(), y = n.getMonth() === 11 ? n.getFullYear() + 1 : n.getFullYear(), best = null;
+  NY_ZONES.forEach(function(z){ var t = Date.UTC(y, 0, 1) - z[0] * 3600000; if (t > now && (!best || t < best.t)) best = { t: t, city: z[1], us: z[2] }; });
+  return best;
+}
 function nyOverlay() {
-  return '<div class="ny-count"><span>Midnight in</span> <b id="ny-cd">--d --h --m --s</b></div>' +
+  return '<div class="ny-count"><span id="ny-where">Midnight in</span> <b id="ny-cd">--d --h --m --s</b></div><div class="ny-zone" id="ny-zone"></div>' +
     '<div class="ny-credit">Photo: Manhattan from Weehawken, NJ, by Dmitry Avdeev, CC BY-SA 3.0, via Wikimedia Commons. Resized for this display.</div>' +
     '<div class="ny-pole" id="ny-pole"></div>' +
     '<div class="ny-ball" id="ny-ball"><img src="season/newyear/crystal_ball_transparent.png" alt="" onerror="this.remove()"></div>' +
@@ -2248,11 +2263,15 @@ function nyOverlay() {
 function nyTick() {
   var el = $('ny-cd'); if (!el) return;
   var tgt = nyTarget(), ms = tgt ? tgt - Date.now() : -1, ball = $('ny-ball'), pole = $('ny-pole'), ban = $('ny-banner');
-  if (tgt) {
-    var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  var zn = NY.preview ? null : nyZoneNext(), where = $('ny-where'), zl = $('ny-zone');
+  var dms = zn ? zn.t - Date.now() : ms;
+  if (zn || tgt) {
+    var s = Math.max(0, Math.floor(dms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
     el.textContent = d + 'd ' + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(sec).padStart(2, '0') + 's';
-    NY.year = new Date(tgt).getUTCFullYear();
+    if (tgt) NY.year = new Date(tgt).getUTCFullYear();
   } else el.textContent = 'Happy New Year';
+  if (where) where.textContent = zn ? 'Midnight in ' + zn.city : NY.preview ? 'Test countdown to midnight' : 'Midnight in Pacific Time';
+  if (zl) zl.textContent = zn && zn.us ? zn.us : '';
   /* 3.85 (Doug 12/23): the ball hangs on the left from the start of the countdown and does not move until midnight.
      At midnight it drops over 5 seconds to the bottom of the pole, then stays there. */
   var dropping = tgt && ms <= 0 && ms > -5000;
