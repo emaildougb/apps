@@ -71,7 +71,7 @@ button { font: inherit; }
 .notice.urgent b { color: var(--bad); }
 
 main.desk { padding: 20px 24px 40px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; max-width: 1500px; margin: 0 auto; }
-.panel { background: color-mix(in srgb, var(--surface) 50%, transparent); border-radius: 20px; padding: 20px 22px; min-width: 0; }
+.panel { background: color-mix(in srgb, var(--surface) var(--box-a, 50%), transparent); border-radius: 20px; padding: 20px 22px; min-width: 0; }
 .panel h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .ph .meta { color: var(--faint); font-size: 13px; }
@@ -411,7 +411,7 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-notice.urgent { background: var(--bad-bg); }
 .w-notice.urgent b { color: var(--bad); }
 .w-notice.urgent span { color: #ffd3d7; }
-.w-panel { background: color-mix(in srgb, var(--surface) 50%, transparent); border-radius: 20px; padding: 32px 40px; min-width: 0; }
+.w-panel { background: color-mix(in srgb, var(--surface) var(--box-a, 50%), transparent); border-radius: 20px; padding: 32px 40px; min-width: 0; }
 .w-label { font-size: 30px; color: var(--muted); }
 .w-faint { font-size: 30px; font-weight: 500; color: var(--dim); margin: 0 0 4px; }
 .w-row { display: flex; align-items: center; gap: 28px; min-height: 130px; border-bottom: 1px solid var(--rule); }
@@ -426,7 +426,7 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-cal-legend { display:flex; gap:28px; font-size:22px; color:var(--muted); margin:-6px 0 10px; }
 .w-cal-legend span { display:flex; align-items:center; gap:10px; }
 .w-cal-legend i { display:inline-block; width:18px; height:18px; border-radius:4px; }
-.w-cal-day { background:color-mix(in srgb, var(--surface) 50%, transparent); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
+.w-cal-day { background:color-mix(in srgb, var(--surface) var(--box-a, 50%), transparent); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
 .w-cal-day.today { border:2px solid var(--warn); }
 .w-cal-day.past { opacity:.6; }
 .adm-tabs { display:flex; gap:8px; margin:6px 0 18px; border-bottom:1px solid var(--line, #2a2a2a); }
@@ -643,6 +643,8 @@ body.fire .ems-only { display: none !important; }
 .tp-chip{background:#1b1b1b;color:inherit;border:1px solid #4c4c4c;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
 .tp-chip.on{border-color:#e7c46a;background:#3a2f12;color:#ffe39a}
 .ny-credit{position:absolute;left:14px;bottom:10px;z-index:5;font-family:'Segoe UI',Arial,sans-serif;font-size:11px;color:#c9d2f0;background:rgba(5,8,26,.6);padding:2px 8px;border-radius:4px;max-width:70%}
+.tp-box{display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:14px}
+.tp-box input{width:260px}
 </style>
 </head>
 <body>
@@ -876,7 +878,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.80';
+var HUB_VERSION = '3.81';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2177,14 +2179,15 @@ function seasonNow() {
 /* ===== 3.78 THEMES: picker in the admin section, New Year's Wall (Dec 30 to Jan 1) ===== */
 var NY = { preview: 0, timer: null, raf: 0, done: false, year: 0 };
 var NY_THEMES = [['auto', 'Calendar (automatic)'], ['christmas', 'Christmas'], ['winter', 'Festive winter'], ['newyear', "New Year's"], ['thanksgiving', 'Thanksgiving'], ['off', 'Off']];
+/* 3.81: how solid the boxes are on this screen (the admin Themes tab sets it, for testing on the fly) */
+function boxAlpha() { var v = parseInt(store('ncems_box_alpha'), 10); return isNaN(v) ? 50 : Math.max(20, Math.min(100, v)); }
+function setBoxAlpha(v) { store('ncems_box_alpha', String(v)); document.documentElement.style.setProperty('--box-a', v + '%'); var o = $('box-a-out'); if (o) o.textContent = v + '%'; }
+function applyBoxAlpha() { document.documentElement.style.setProperty('--box-a', boxAlpha() + '%'); }
 function renderThemePick() {
   var box = $('theme-pick'); if (!box) return;
   if (!XMAS_EDIT.canEdit) { box.innerHTML = ''; return; }
-  var cur = store('ncems_hub_theme') || 'auto';
-  box.innerHTML = '<div class="tp-h">Theme on this screen</div><div class="tp-row">' + NY_THEMES.map(function(o){
-    return '<button type="button" class="tp-chip' + (o[0] === cur ? ' on' : '') + '" onclick="setThemeTest(\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="tp-row"><button type="button" class="tp-chip" onclick="nyPreviewBall()">Run the New Year\'s ball drop now (60 s)</button></div>' +
-    '<p class="xe-note">This picks the look for this screen, for testing. Christmas runs to Dec 29, New Year\'s Dec 30 to Jan 1, and festive winter from Jan 2 to Feb 28. Each of these turns on by itself on its dates.</p>';
+  box.innerHTML = '<div class="tp-row"><button type="button" class="tp-chip" onclick="nyPreviewBall()">Run the New Year\'s ball drop now (60 s)</button></div>' +
+    '<div class="tp-box"><label for="box-a">Box opacity on this screen</label><input type="range" id="box-a" min="20" max="100" step="5" value="' + boxAlpha() + '" oninput="setBoxAlpha(this.value)"><output id="box-a-out">' + boxAlpha() + '%</output></div>';
 }
 function setThemeTest(k) {
   store('ncems_hub_theme', k === 'auto' ? null : k); SEASON.v = null; applySeason();
@@ -2318,22 +2321,44 @@ var XMAS = JSON.parse(JSON.stringify(XMAS_DEF)), XMAS_SIG = '', XMAS_SAVED = JSO
 /* 3.78: the New Year's and festive winter looks. The saved Christmas settings (XMAS_SAVED) are never changed by them. */
 var XMAS_NY = { background: 'season/newyear/manhattan_weehawken_2560.jpg', backgrounds: [], rotateDaily: false, darken: .45, fog: 40, snow: 60, flakeSize: 1, wind: 30,
   lights: 'gold', corners: 'none', groundSnow: false, snowOnPresents: true, ribbon: true, paper: { '51': 'navy', '52': 'navy' }, bow: { '51': 'gold', '52': 'silver' } };
-function xmasEffective() {
-  if (SEASON_VARIANT === 'newyear') return JSON.parse(JSON.stringify(XMAS_NY));
-  var x = JSON.parse(JSON.stringify(XMAS_SAVED || XMAS_DEF)); if (SEASON_VARIANT === 'winter') x.lights = 'off'; return x;
+/* 3.82 (Doug 12/23): each theme keeps its own settings. XMAS_THEMES holds them by name:
+   christmas, winter (Festive winter), newyear, thanksgiving, spring, summer. An older save with one set of Christmas settings still loads. */
+var XMAS_THEMES = {};
+function xmasKeyNow() { return SEASON_VARIANT === 'newyear' ? 'newyear' : SEASON_VARIANT === 'winter' ? 'winter' : 'christmas'; }
+function xmasBaseFor(k) {
+  if (k === 'newyear') return XMAS_NY;
+  if (k === 'winter') return Object.assign({}, XMAS_DEF, { lights: 'off' });
+  return XMAS_DEF;
 }
+function xmasMerge(base, j) {
+  var x = JSON.parse(JSON.stringify(base || XMAS_DEF));
+  if (!j || typeof j !== 'object') return x;
+  Object.keys(j).forEach(function(k){
+    if (k === 'paper' || k === 'bow') { x[k] = x[k] || {}; Object.keys(j[k] || {}).forEach(function(s){ x[k][s] = j[k][s]; }); }
+    else x[k] = j[k];
+  });
+  return x;
+}
+function xmasSettingsFor(k) { return xmasMerge(xmasBaseFor(k), XMAS_THEMES[k]); }
+function xmasEffective() { return xmasSettingsFor(xmasKeyNow()); }
 /* ===== 3.28 CHRISTMAS WALL EDITOR (Doug 12/1) =====
-   The saved theme lives in ncems-checks 1.19: GET /theme (any signed in), PUT /theme, POST /theme/undo, POST /theme/photo
-   (editors only: Doug, Derek, Dennis, Bryce). The Wall and Desk read the saved theme every minute. season/christmas.json
-   is used when nothing is saved yet. */
-var XMAS_EDIT = { canEdit: false, theme: null, draft: null, msg: '' };
+   The saved themes live in ncems-checks 1.28: GET /theme (any signed in), PUT /theme (with a theme name), POST /theme/undo (with a theme name),
+   POST /theme/photo (editors only: Doug, Derek, Dennis, Bryce). The Wall and Desk read the saved settings every minute.
+   season/christmas.json is used when nothing is saved yet. */
+var XMAS_EDIT = { canEdit: false, theme: null, drafts: {}, msg: '', key: null };
 var XMAS_PAPERS = [['redgold', 'Red and gold'], ['navy', 'Navy dots'], ['plaid', 'Plaid'], ['silver', 'Silver'], ['kraft', 'Kraft']];
 var XMAS_BOWS = [['red', 'Red bow'], ['blue', 'Blue bow'], ['none', 'No bow']];
 var XMAS_TILES = ['season/xmas/tree1.webp', 'season/xmas/tree2.webp', 'season/xmas/deer.webp'];
+/* 3.82: the Themes page order, calendar January to December; New Year's last */
+var XMAS_CAL = [['winter', 'Festive winter', 'Jan 2 to Feb 28'], ['spring', 'Spring', 'Set up separately'], ['summer', 'Summer', 'Set up separately'],
+  ['thanksgiving', 'Thanksgiving', 'Nov 20 to Thanksgiving Day'], ['christmas', 'Christmas', 'Through Dec 29'], ['newyear', "New Year's", 'Dec 30 to Jan 1']];
 function xmasApply(j) {
-  if (!j) return; var x = JSON.parse(JSON.stringify(XMAS_DEF));
-  Object.keys(j).forEach(function(k){ if (k === 'paper' || k === 'bow') Object.keys(j[k] || {}).forEach(function(s){ x[k][s] = j[k][s]; }); else x[k] = j[k]; });
-  var sig = JSON.stringify(x); if (sig === XMAS_SIG) return; XMAS_SIG = sig; XMAS_SAVED = x; XMAS = xmasEffective();
+  if (!j) return;
+  var th = (j.themes && typeof j.themes === 'object') ? JSON.parse(JSON.stringify(j.themes)) : {};
+  var flat = {}; Object.keys(j).forEach(function(k){ if (k !== 'themes') flat[k] = j[k]; });
+  if (!th.christmas && Object.keys(flat).length) th.christmas = flat;   /* an older save: one set of Christmas settings */
+  XMAS_THEMES = th;
+  var sig = JSON.stringify(th) + '|' + SEASON_VARIANT; if (sig === XMAS_SIG) return; XMAS_SIG = sig; XMAS_SAVED = xmasSettingsFor('christmas'); XMAS = xmasEffective();
   if (SEASON.cur === 'christmas') { SEASON.cur = null; applySeason(); if (MODE === 'wall') renderWall(); }
   if (SEASON.desk === 'christmas') applyDeskSeason('christmas');   /* 3.55: Desk picks up a new picture or fog setting too */
 }
@@ -2364,13 +2389,18 @@ function applyCachedEdit() {
     if (++tries < 40) setTimeout(tick, 500);
   })();
 }
-function xmasEditDraft() { if (!XMAS_EDIT.draft) XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS_SAVED)); return XMAS_EDIT.draft; }
+function xmasEditKey() { if (!XMAS_EDIT.key) XMAS_EDIT.key = xmasKeyNow(); return XMAS_EDIT.key; }
+function xmasEditDraft() {
+  var k = xmasEditKey(); XMAS_EDIT.drafts = XMAS_EDIT.drafts || {};
+  if (!XMAS_EDIT.drafts[k]) XMAS_EDIT.drafts[k] = xmasSettingsFor(k);
+  return XMAS_EDIT.drafts[k];
+}
 function xmasTiles(d) { var t = XMAS_TILES.slice(); (Array.isArray(d.backgrounds) ? d.backgrounds : []).forEach(function(u){ if (t.indexOf(u) < 0) t.push(u); }); return t; }
 function xmasWhen() { return (XMAS_EDIT.theme && XMAS_EDIT.theme.by) ? 'Last saved by ' + XMAS_EDIT.theme.by + ', ' + new Date(XMAS_EDIT.theme.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Nothing saved yet. The Christmas file is in use.'; }
 function xmasSetMsg(m) { XMAS_EDIT.msg = m; var el = $('xe-msg'); if (el) el.textContent = m; }
 function renderXmasEditor() {
   var box = $('xmas-edit'); if (!box) return;
-  var d = xmasEditDraft(), ro = !XMAS_EDIT.canEdit, dis = ro ? ' disabled' : '';
+  var key = xmasEditKey(), d = xmasEditDraft(), ro = !XMAS_EDIT.canEdit, dis = ro ? ' disabled' : '';
   var tiles = xmasTiles(d); d.backgrounds = tiles;
   var sl = function(id, label, min, max, step, val){ return '<label class="xe-row"><span>' + label + '</span><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"' + dis + '><output>' + val + '</output></label>'; };
   var sel = function(id, opts, val){ return '<select id="' + id + '"' + dis + '>' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
@@ -2378,16 +2408,24 @@ function renderXmasEditor() {
   var bgTiles = tiles.map(function(u){ return '<div class="xe-tile' + (u === d.background ? ' on' : '') + '" data-bg="' + esc(u) + '" style="background-image:url(' + esc(u) + ')"></div>'; }).join('');
   var add = ro ? '' : '<label class="xe-tile xe-add">+ Add photo<input type="file" id="xe-file" accept="image/jpeg,image/png,image/webp" hidden></label>';
   var pap = d.paper || {}, bow = d.bow || {};
-  box.innerHTML = '<style>.xe-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.xe-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.xe-tile{aspect-ratio:16/9;border-radius:6px;background-size:cover;background-position:center;border:2px solid transparent;cursor:pointer;display:grid;place-items:center;font-size:12px;color:#fff}.xe-tile.on{border-color:#f0d27a}.xe-add{border:2px dashed #666;background:none;color:#aaa}.xe-row{display:flex;align-items:center;gap:8px;margin:6px 0}.xe-row>span{flex:1}.xe-row input[type=range]{flex:1.3}.xe-row output{width:36px;text-align:right}.xe-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.xe-note,.xe-who{font-size:12px;opacity:.75;margin:8px 0}.xe-msg{font-size:13px;min-height:18px}@media(max-width:900px){.xe-grid{grid-template-columns:1fr}}</style>' +
-    (ro ? '<p class="xe-note">Only Doug, Derek, Dennis and Bryce can change this. You can see the settings here.</p>' : '<p class="xe-note">Save sends the change to the station TVs within about a minute.</p>') +
+  var now = seasonName();
+  var grid = XMAS_CAL.map(function(t){
+    return '<div class="tv-tile' + (t[0] === key ? ' on' : '') + '" data-key="' + t[0] + '"><b>' + t[1] + '</b> <small>' + t[2] + '</small>' + (now === t[0] ? ' <span class="tv-live">On the TVs now</span>' : '') + '</div>';
+  }).join('');
+  var name = (XMAS_CAL.filter(function(t){ return t[0] === key; })[0] || [key, key])[1];
+  var btns = ro ? '<p class="xe-note">Only Doug, Derek, Dennis and Bryce can change this. You can see the settings here.</p>'
+    : '<div class="xe-send"><button type="button" class="xe-primary" id="xe-save">Send to the stations</button></div>' +
+      '<div class="xe-btns"><button type="button" id="xe-undo">Undo last send</button><button type="button" id="xe-reset">Reset this theme to its calendar defaults</button></div>';
+  box.innerHTML = '<style>.xe-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.xe-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.xe-tile{aspect-ratio:16/9;border-radius:6px;background-size:cover;background-position:center;border:2px solid transparent;cursor:pointer;display:grid;place-items:center;font-size:12px;color:#fff}.xe-tile.on{border-color:#f0d27a}.xe-add{border:2px dashed #666;background:none;color:#aaa}.xe-row{display:flex;align-items:center;gap:8px;margin:6px 0}.xe-row>span{flex:1}.xe-row input[type=range]{flex:1.3}.xe-row output{width:36px;text-align:right}.xe-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.xe-note,.xe-who{font-size:12px;opacity:.75;margin:8px 0}.xe-msg{font-size:13px;min-height:18px}@media(max-width:900px){.xe-grid{grid-template-columns:1fr}}.tv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.tv-tile{border-radius:10px;padding:6px 12px;background:#1b1b1b;border:1px solid #3a3a3a;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.tv-tile.on{border-color:#e7c46a;background:#2a2412}.tv-tile small{color:#9aa0a6;font-size:12px}.tv-live{font-size:11px;padding:1px 7px;border-radius:999px;background:#1e3a24;color:#9fe3a9}.xe-send{text-align:center;margin:10px 0 6px}.xe-primary{background:#e7c46a;color:#1a1408;border-color:#e7c46a;font-weight:600;min-width:280px}.xe-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}</style>' +
+    '<div class="tv-grid">' + grid + '</div>' + btns +
+    '<h3>' + esc(name) + ' settings</h3>' +
     '<div class="xe-grid"><div><h3>Background</h3><div class="xe-tiles">' + bgTiles + add + '</div>' + chk('xe-rotate', 'Change background each day', d.rotateDaily) +
-    '<h3>Atmosphere</h3>' + sl('xe-darken', 'Darken', 0, 90, 1, Math.round((+d.darken || 0) * 100)) + sl('xe-fog', 'Fog', 0, 100, 1, +d.fog || 0) + sl('xe-snow', 'Snow amount', 0, 300, 1, +d.snow || 0) + sl('xe-size', 'Flake size', 5, 25, 1, Math.round((+d.flakeSize || 1) * 10)) + sl('xe-wind', 'Wind', 0, 100, 1, +d.wind || 0) +
+    '<h3>Atmosphere</h3>' + sl('xe-darken', 'Darken', 0, 90, 1, Math.round((+d.darken || 0) * 100)) + sl('xe-fog', 'Fog', 0, 200, 1, +d.fog || 0) + sl('xe-snow', 'Snow amount', 0, 300, 1, +d.snow || 0) + sl('xe-size', 'Flake size', 5, 25, 1, Math.round((+d.flakeSize || 1) * 10)) + sl('xe-wind', 'Wind', 0, 100, 1, +d.wind || 0) +
     '</div><div><h3>Decorations</h3>' + sel('xe-lights', [['warm', 'Warm white'], ['multi', 'Multi color'], ['gold', 'Gold'], ['off', 'Off']], d.lights) + sel('xe-corners', [['ornaments', 'Ornaments'], ['garland', 'Pine bough'], ['none', 'Off']], d.corners) +
     chk('xe-ground', 'Snow on the ground', d.groundSnow) + chk('xe-presents', 'Snow on the presents', d.snowOnPresents) + chk('xe-ribbon', 'Ribbon', d.ribbon) +
     '<h3>Each station</h3><div class="xe-row"><b>51</b>' + sel('xe-p51', XMAS_PAPERS, pap['51'] || 'redgold') + sel('xe-b51', XMAS_BOWS, bow['51'] || 'red') + '</div>' +
     '<div class="xe-row"><b>52</b>' + sel('xe-p52', XMAS_PAPERS, pap['52'] || 'navy') + sel('xe-b52', XMAS_BOWS, bow['52'] || 'blue') + '</div>' +
     '</div></div>' +
-    (ro ? '' : '<div class="xe-btns"><button type="button" id="xe-save">Save to station TVs</button><button type="button" id="xe-undo">Undo last change</button><button type="button" id="xe-reset">Reset to Christmas defaults</button></div>') +
     '<p class="xe-who" id="xe-who">' + esc(xmasWhen()) + '</p><p class="xe-msg" id="xe-msg">' + esc(XMAS_EDIT.msg) + '</p>';
   wireXmasEditor();
 }
@@ -2401,13 +2439,13 @@ function xmasReadDraft() {
 function xmasAfterSave(okMsg) {
   return function(r){ return r.json().then(function(j){
     if (!r.ok || !j.ok) throw new Error(j.error || ('error ' + r.status));
-    XMAS_EDIT.theme = j.theme; XMAS_EDIT.draft = null; xmasApply(j.theme.settings);
+    XMAS_EDIT.theme = j.theme; if (XMAS_EDIT.drafts) XMAS_EDIT.drafts[xmasEditKey()] = null; xmasApply(j.theme.settings);
     XMAS_EDIT.msg = okMsg; renderXmasEditor(); }); };
 }
 function xmasPut(settings, okMsg) {
-  xmasSetMsg('Saving...');
-  return idToken().then(function(t){ return fetch(FLEET_URL + '/theme', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ settings: settings }) }); })
-    .then(xmasAfterSave(okMsg)).catch(function(e){ xmasSetMsg('Could not save: ' + (e.message || e)); });
+  xmasSetMsg('Sending...');
+  return idToken().then(function(t){ return fetch(FLEET_URL + '/theme', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ settings: settings, theme: xmasEditKey() }) }); })
+    .then(xmasAfterSave(okMsg)).catch(function(e){ xmasSetMsg('Could not send: ' + (e.message || e)); });
 }
 function wireXmasEditor() {
   if (!XMAS_EDIT.canEdit) return;
@@ -2432,15 +2470,25 @@ function wireXmasEditor() {
       XMAS_EDIT.msg = 'Picture added. Press Save to show it on the TVs.'; renderXmasEditor(); }); })
     .catch(function(e){ xmasSetMsg('Could not add the picture: ' + (e.message || e)); });
   });
+  document.querySelectorAll('#xmas-edit .tv-tile').forEach(function(el){
+    el.addEventListener('click', function(){
+      xmasReadDraft();                                   /* keep what is typed on this theme before switching */
+      XMAS_EDIT.key = el.getAttribute('data-key'); XMAS_EDIT.msg = ''; renderXmasEditor();
+    });
+  });
   var sv = $('xe-save');
-  if (sv) sv.addEventListener('click', function(){ xmasReadDraft(); xmasPut(xmasEditDraft(), 'Saved. Station TVs pick it up within about a minute.'); });
+  if (sv) sv.addEventListener('click', function(){ xmasReadDraft(); xmasPut(xmasEditDraft(), 'Sent to the stations. They pick it up within about a minute.'); });
   var rs = $('xe-reset');
-  if (rs) rs.addEventListener('click', function(){ if (!confirm('Put the Christmas Wall back to the defaults?')) return; XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS_DEF)); xmasPut(XMAS_EDIT.draft, 'Reset to the Christmas defaults.'); });
+  if (rs) rs.addEventListener('click', function(){
+    if (!confirm('Fill in the calendar defaults for this theme? Nothing reaches the stations until you press Send.')) return;
+    XMAS_EDIT.drafts[xmasEditKey()] = JSON.parse(JSON.stringify(xmasBaseFor(xmasEditKey())));
+    XMAS_EDIT.msg = 'Filled in the calendar defaults. Press Send to the stations to show them.'; renderXmasEditor();
+  });
   var un = $('xe-undo');
   if (un) un.addEventListener('click', function(){
     xmasSetMsg('Undoing...');
-    idToken().then(function(t){ return fetch(FLEET_URL + '/theme/undo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); })
-      .then(xmasAfterSave('Put back the save before.')).catch(function(e){ xmasSetMsg('Could not undo: ' + (e.message || e)); });
+    idToken().then(function(t){ return fetch(FLEET_URL + '/theme/undo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: xmasEditKey() }) }); })
+      .then(xmasAfterSave('Put back the last send for this theme.')).catch(function(e){ xmasSetMsg('Could not undo: ' + (e.message || e)); });
   });
 }
 function xmasBg() {
@@ -2536,7 +2584,7 @@ function xmasTick(t) {
   });
   requestAnimationFrame(xmasTick);
 }
-applyCachedEdit(); loadXmasConf(); setInterval(loadXmasConf, 60e3);   /* 3.28: the saved theme every minute */
+applyCachedEdit(); loadXmasConf(); applyBoxAlpha(); setInterval(loadXmasConf, 60e3);   /* 3.28: the saved theme every minute */
 var SZ_DESK_MASK = '-webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 80%)';
 function applyDeskSeason(t) {
   var el = $('season-desk'); if (!el) return;

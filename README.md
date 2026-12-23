@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.80. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.81. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,15 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.81 (12/23/2026)
+
+- Admin, Themes tab: a box opacity slider (20 to 100 percent, default 50) changes how solid the boxes are on that screen, straight away. It is per screen for now.
+- Admin, Themes tab: the themes are laid out by calendar, January to December, three across: Festive winter, Spring, Summer, Thanksgiving, Christmas, New Year's. Pick a theme to see and change its own settings (background, darkness, fog up to 200, snow, lights, corners, paper and bows per station). Each theme keeps its own settings.
+- Send to the stations sends the theme you are editing. Nothing is sent until you press it. Undo last send and Reset this theme to its calendar defaults work on that theme only. Reset fills in the defaults on the page; press Send to put them on the TVs.
+- Test-on-this-screen theme chips were removed. The screens follow the calendar. The New Year's ball drop test and the box opacity slider are still here.
+- Needs ncems-checks 1.28 (per-theme save and undo). Spring and Summer have no dates on the Wall yet, so their settings are stored but not shown.
+
 
 ### v3.80 (12/23/2026)
 
