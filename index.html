@@ -883,7 +883,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.105';
+var HUB_VERSION = '3.106';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2174,13 +2174,13 @@ function seasonName() {
   if (f === 'thanksgiving' || f === 'christmas' || f === 'newyear' || f === 'winter') return f;
   var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
   var m = +p.filter(function(x){ return x.type === 'month'; })[0].value, d = +p.filter(function(x){ return x.type === 'day'; })[0].value;
-  /* 3.78 (Doug 12/23): Thanksgiving Nov 20 to Thanksgiving Day; Christmas to Dec 29; New Year's Dec 30 to Jan 1;
-     festive winter (Christmas with the lights off) Jan 2 to Feb 28. */
+  /* 3.78 (Doug 12/23): Thanksgiving Nov 20 to Thanksgiving Day; Christmas to Dec 28; New Year's Dec 29 to Jan 2;
+     festive winter (Christmas with the lights off) Jan 3 to Feb 28. */
   var y = +p.filter(function(x){ return x.type === 'year'; })[0].value, tg = 22 + (11 - new Date(y, 10, 1).getDay()) % 7;   /* 4th Thursday of November */
   if (m === 11 && d >= 20 && d <= tg) return 'thanksgiving';
-  if ((m === 11 && d > tg) || (m === 12 && d <= 29)) return 'christmas';
-  if ((m === 12 && d >= 30) || (m === 1 && d === 1)) return 'newyear';
-  if ((m === 1 && d >= 2) || (m === 2 && d <= 28)) return 'winter';
+  if ((m === 11 && d > tg) || (m === 12 && d <= 28)) return 'christmas';
+  if ((m === 12 && d >= 29) || (m === 1 && d <= 2)) return 'newyear';
+  if ((m === 1 && d >= 3) || (m === 2 && d <= 28)) return 'winter';
   return '';
 }
 /* the look on screen: 'newyear' and 'winter' use the Christmas Wall code with their own settings (SEASON_VARIANT says which) */
@@ -2193,7 +2193,7 @@ function seasonNow() {
   var k = xmasKeyNow(); if (k !== XMAS_KEY_LAST) { XMAS_KEY_LAST = k; XMAS = xmasEffective(); }
   return (SEASON_VARIANT || SEASON_LEAVES) ? 'christmas' : v;
 }
-/* ===== 3.78 THEMES: picker in the admin section, New Year's Wall (Dec 30 to Jan 1) ===== */
+/* ===== 3.78 THEMES: picker in the admin section, New Year's Wall (Dec 29 to Jan 2) ===== */
 var NY = { preview: 0, timer: null, raf: 0, done: false, year: 0 };
 var NY_THEMES = [['auto', 'Calendar (automatic)'], ['christmas', 'Christmas'], ['winter', 'Festive winter'], ['newyear', "New Year's"], ['thanksgiving', 'Thanksgiving'], ['off', 'Off']];
 /* 3.81: how solid the boxes are on this screen (the admin Themes tab sets it, for testing on the fly) */
@@ -2312,6 +2312,10 @@ function nyStart() {
 function nyStop() { document.body.classList.remove('ny-left'); if (NY.timer) clearInterval(NY.timer); NY.timer = null; if (NY.raf) cancelAnimationFrame(NY.raf); NY.raf = 0; }
 var NY_COLS = ['#ffd978', '#f5f7fb', '#e7c46a', '#ff7a6b', '#9fc3ff'];
 function nyBurst() { var cv = $('ny-fx'); if (!cv || !NY.parts) return; var W = cv.width, H = cv.height; for (var i = 0; i < 160; i++) NY.parts.push({ x: W * (.1 + Math.random() * .8), y: H * .45, vx: (Math.random() - .5) * 6, vy: -2 - Math.random() * 6, life: 1, col: NY_COLS[i % NY_COLS.length], grav: .12, fall: .006, rect: true }); }
+function nyWorkHours() {
+  var h = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false }).format(new Date());
+  return h >= 8 && h < 17;   /* 8:00 AM to 5:00 PM Pacific */
+}
 function nyFrame(t) {
   var cv = $('ny-fx'); if (!cv || !NY.timer) { NY.raf = 0; return; }
   var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2319,8 +2323,9 @@ function nyFrame(t) {
   var g = cv.getContext('2d'), W = cv.width, H = cv.height;
   g.clearRect(0, 0, W, H);
   var fwOn = Date.now() < (NY.fwUntil || 0);
-  if (!fwOn && (NY.rockets.length || NY.parts.length)) { NY.rockets = []; NY.parts = []; NY.next = 0; }   /* 3.93: reset after the 30 seconds */
-  if (fwOn && t > NY.next) { NY.rockets.push({ x: W * (.12 + Math.random() * .76), y: H * .9, ty: H * (.18 + Math.random() * .25), col: NY_COLS[Math.floor(Math.random() * NY_COLS.length)] }); NY.next = t + 1600 + Math.random() * 1600; }
+  var show = fwOn || nyWorkHours();   /* 4.01: midnight shows, plus a light background show during work hours */
+  if (!show && (NY.rockets.length || NY.parts.length)) { NY.rockets = []; NY.parts = []; NY.next = 0; }   /* 3.93: reset after the 30 seconds */
+  if (show && t > NY.next) { NY.rockets.push({ x: W * (.12 + Math.random() * .76), y: H * .9, ty: H * (.18 + Math.random() * .25), col: NY_COLS[Math.floor(Math.random() * NY_COLS.length)] }); NY.next = t + (fwOn ? 1600 + Math.random() * 1600 : 8000 + Math.random() * 6000); }
   NY.rockets = NY.rockets.filter(function(k){ k.y -= 7 * dpr; g.fillStyle = k.col; g.beginPath(); g.arc(k.x, k.y, 2.2 * dpr, 0, 7); g.fill();
     if (k.y <= k.ty) { for (var i = 0; i < 70; i++) { var a = Math.PI * 2 * i / 70, v = 2 + Math.random() * 3; NY.parts.push({ x: k.x, y: k.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: k.col, grav: .04, fall: .012 }); } return false; } return true; });
   NY.parts = NY.parts.filter(function(p){ p.vx *= .97; p.vy = p.vy * .97 + p.grav; p.x += p.vx * dpr; p.y += p.vy * dpr; p.life -= p.fall;
@@ -2428,8 +2433,8 @@ var XMAS_PAPERS = [['redgold', 'Red and gold'], ['navy', 'Navy dots'], ['plaid',
 var XMAS_BOWS = [['red', 'Red bow'], ['blue', 'Blue bow'], ['none', 'No bow']];
 var XMAS_TILES = ['season/xmas/tree1.webp', 'season/xmas/tree2.webp', 'season/xmas/deer.webp'];
 /* 3.82: the Themes page order, calendar January to December; New Year's last */
-var XMAS_CAL = [['winter', 'Festive winter', 'Jan 2 to Feb 28'], ['spring', 'Spring', 'Set up separately'], ['summer', 'Summer', 'Set up separately'],
-  ['thanksgiving', 'Thanksgiving', 'Nov 20 to Thanksgiving Day'], ['christmas', 'Christmas', 'Through Dec 29'], ['newyear', "New Year's", 'Dec 30 to Jan 1']];
+var XMAS_CAL = [['winter', 'Festive winter', 'Jan 3 to Feb 28'], ['spring', 'Spring', 'Set up separately'], ['summer', 'Summer', 'Set up separately'],
+  ['thanksgiving', 'Thanksgiving', 'Nov 20 to Thanksgiving Day'], ['christmas', 'Christmas', 'Through Dec 28'], ['newyear', "New Year's", 'Dec 29 to Jan 2']];
 function xmasApply(j) {
   if (!j) return;
   var th = (j.themes && typeof j.themes === 'object') ? JSON.parse(JSON.stringify(j.themes)) : {};

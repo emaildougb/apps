@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.105. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.106. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.106 (12/23/2026)
+
+- New Year's theme runs Dec 29 to Jan 2 (Christmas through Dec 28, festive winter from Jan 3). Fireworks run quietly in the background from 8:00 AM to 5:00 PM Pacific, one rocket every 8 to 14 seconds, and the midnight shows are unchanged.
 
 ### v3.105 (12/23/2026)
 
