@@ -630,7 +630,7 @@ body.fire .ems-only { display: none !important; }
 /* 3.78 New Year's Wall: countdown, skyline, ball drop. Themes picker in the admin section. */
 .ny-count{position:absolute;top:18px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:18px;color:#ffe39a;background:rgba(5,8,26,.55);padding:8px 16px;border-radius:999px;border:1px solid rgba(231,196,106,.45);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 .ny-count b{font-weight:600}
-.ny-lcount{position:absolute;left:-61px;width:300px;text-align:center;top:76%;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:18px;color:#ffe39a;text-shadow:0 0 10px #05081a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ny-lcount{position:absolute;left:-11px;width:200px;text-align:center;top:44px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:22px;color:#ffe39a;text-shadow:0 0 10px #05081a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ny-lcount b{font-weight:600}
 .ny-zone{position:absolute;top:66px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;color:#ffe39a;text-shadow:0 0 10px #05081a;text-align:right}
 .ny-sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;opacity:.9;pointer-events:none;z-index:1}
@@ -640,7 +640,7 @@ body.fire .ems-only { display: none !important; }
 body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 .ny-ball.on,.ny-pole.on{opacity:1}
 .ny-ball img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #ffe39a88)}
-.ny-banner{position:absolute;left:-61px;width:300px;text-align:center;transform:none;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.2;color:#ffe39a;text-shadow:0 0 26px #e7c46a;opacity:0;transition:opacity .6s;white-space:normal;z-index:4}
+.ny-banner{position:absolute;left:-61px;bottom:26px;width:300px;text-align:center;transform:none;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.2;color:#ffe39a;text-shadow:0 0 26px #e7c46a;opacity:0;transition:opacity .6s;white-space:normal;z-index:4}
 .ny-banner.on{opacity:1}
 .ny-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .tp-h{font-weight:600;margin:4px 0 8px}
@@ -883,7 +883,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.97';
+var HUB_VERSION = '3.98';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -2283,18 +2283,19 @@ function nyTick() {
     NY.year = new Date(ev.t).getUTCFullYear();
   } else el.textContent = 'Happy New Year';
   if (where) where.textContent = NY.preview ? 'Test countdown' : 'Midnight in';
-  if (ban && ev) { ban.innerHTML = NY.preview ? '' : dt > 60000 ? 'Midnight in<br>' + ev.city : dt > 0 ? ev.city : 'Happy New Year from<br>' + ev.city; ban.classList.toggle('on', !!ev && !NY.preview && dt > -60000); }
+  if (ban) { var celOn = !NY.preview && NY.celUntil && Date.now() < NY.celUntil; ban.innerHTML = NY.preview ? '' : celOn ? 'Happy New Year<br>' + NY.celCity : (ev ? ev.city : ''); ban.classList.toggle('on', !!ev && !NY.preview); }
   if (zl) zl.textContent = ev && ev.us && dt > -5000 ? ev.us : '';
-  var top = !ev ? 74 : dt > 60000 ? 18 : dt > 0 ? 18 + (1 - dt / 60000) * 56 : 74;
+  var top = !ev ? 60 : dt > 60000 ? 18 : dt > 0 ? 18 + (1 - dt / 60000) * 42 : 60;   /* 3.98: the ball stops at the pole's end (pole ends at 72%) */
   if (pole) pole.classList.add('on'); if (ball) ball.classList.add('on');
   if (ball) ball.style.top = top + '%';
-  var bn = $('ny-banner'), lcEl = $('ny-lcd'); if (bn) bn.style.top = (top + 12.5) + '%'; if (lcEl) lcEl.style.top = (top + 19) + '%';   /* 3.96: the city and the timer follow the ball */
+  
   if (ev && dt <= 0 && dt > -5000 && NY.cel !== ev.t) { NY.cel = ev.t; NY.fwUntil = Date.now() + 30000; nyCelebrate(true, NY.preview ? '' : ev.city); }
   if (!ev && ban && !ban.classList.contains('on')) nyCelebrate(false, '');
 }
 function nyCelebrate(timed, city) {
-  var ban = $('ny-banner'); if (ban) { ban.innerHTML = city ? 'Happy New Year from<br>' + city : 'Happy New Year<br>' + (NY.year || new Date().getFullYear() + 1); ban.classList.add('on'); }
-  nyBurst(); if (timed) setTimeout(function(){ if (ban) ban.classList.remove('on'); }, 60000);
+  NY.celCity = city || String(NY.year || new Date().getFullYear() + 1); NY.celUntil = Date.now() + 60000;
+  var ban = $('ny-banner'); if (ban) { ban.innerHTML = 'Happy New Year<br>' + NY.celCity; ban.classList.add('on'); }
+  nyBurst();
 }
 function nyPreviewBall() {
   NY.preview = Date.now() + 70000; NY.cel = 0; nyTick();

@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.97. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.98. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -157,6 +157,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 
 ### v3.88 (12/23/2026)
 - Weekly Protocol Review is a Year-End Review with a holiday message. The review starts back up in January. The Wall slide shows even without form codes.
+
+### v3.98 (12/23/2026)
+
+- New Year's Wall: the countdown is a box at the top left and counts down from 59 seconds during the drop. The ball stops at the end of the pole. The place name sits at the bottom, and "Happy New Year" shows above it only from midnight.
 
 ### v3.97 (12/23/2026)
 
