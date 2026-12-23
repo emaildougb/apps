@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.93. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.97. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -157,6 +157,22 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 
 ### v3.88 (12/23/2026)
 - Weekly Protocol Review is a Year-End Review with a holiday message. The review starts back up in January. The Wall slide shows even without form codes.
+
+### v3.97 (12/23/2026)
+
+- New Year's Wall: while the ball drops, the city name alone shows under it. After it lands, "Happy New Year from" and the city show and stay for a minute. The text is centered under the ball and sits just below it.
+
+### v3.96 (12/23/2026)
+
+- New Year's Wall: the city name sits under the ball on two lines ("Midnight in" before midnight, then "Happy New Year from" and the city). The countdown on the left sits under the name. Both follow the ball as it falls.
+
+### v3.95 (12/23/2026)
+
+- New Year's Wall: a countdown also shows on the left, under the ball.
+
+### v3.94 (12/23/2026)
+
+- New Year's Wall: a smaller ball on the far left, and the city name moves to the bottom of the screen.
 
 ### v3.93 (12/23/2026)
 
