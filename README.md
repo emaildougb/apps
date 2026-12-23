@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.82. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.83. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,12 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.83 (12/23/2026)
+
+- Admin, Themes: each theme has its own photo section, titled with the theme's name. Its photos are only the ones approved for it, so Christmas photos no longer show on Festive winter, Thanksgiving or the others.
+- The photo section shows the recommended size (at least 1920 by 1080, landscape, JPEG, PNG or WebP, under 8 MB). An upload smaller than that still goes through, with a note that it may look soft on the TV.
+- Add photo uploads straight from the admin page, as before. Press Send to the stations to show a photo on the TVs.
 
 ### v3.82 (12/23/2026)
 
