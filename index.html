@@ -71,7 +71,7 @@ button { font: inherit; }
 .notice.urgent b { color: var(--bad); }
 
 main.desk { padding: 20px 24px 40px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; max-width: 1500px; margin: 0 auto; }
-.panel { background: var(--surface); border-radius: 20px; padding: 20px 22px; min-width: 0; }
+.panel { background: color-mix(in srgb, var(--surface) 72%, transparent); border-radius: 20px; padding: 20px 22px; min-width: 0; }
 .panel h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .ph .meta { color: var(--faint); font-size: 13px; }
@@ -428,7 +428,8 @@ body.print-sheet #tc-print-sheet .tc-print-url { word-break: break-all; font-siz
 .w-cal-legend i { display:inline-block; width:18px; height:18px; border-radius:4px; }
 .w-cal-day { background:color-mix(in srgb, var(--surface) 95%, transparent); border:1px solid var(--line); border-radius:18px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
 .w-cal-day.today { border:2px solid var(--warn); }
-.w-cal-day.past { opacity:.45; }
+.w-cal-day.past { opacity:.35; }
+.w-cal-day.today { opacity:.7; }
 .adm-tabs { display:flex; gap:8px; margin:6px 0 18px; border-bottom:1px solid var(--line, #2a2a2a); }
 .adm-tab { background:none; border:0; border-bottom:3px solid transparent; color:var(--muted); font-size:18px; font-weight:600; padding:10px 16px; cursor:pointer; }
 .adm-tab.on { color:#fff; border-bottom-color:#fff; }
@@ -627,6 +628,22 @@ body.fire .w-panel { background: #1f0607; }
 .fire-only { display: none; }
 body.fire .fire-only { display: revert; }
 body.fire .ems-only { display: none !important; }
+/* 3.78 New Year's Wall: countdown, skyline, ball drop. Themes picker in the admin section. */
+.ny-count{position:absolute;top:18px;right:24px;z-index:4;font-family:'Segoe UI',Arial,sans-serif;font-size:18px;color:#ffe39a;background:rgba(5,8,26,.55);padding:8px 16px;border-radius:999px;border:1px solid rgba(231,196,106,.45);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.ny-count b{font-weight:600}
+.ny-sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;opacity:.9;pointer-events:none;z-index:1}
+.ny-pole{position:absolute;left:50%;margin-left:-5px;width:10px;top:14%;height:58%;background:linear-gradient(90deg,#4c5566,#e9edf3,#6d7480);border-radius:4px;opacity:0;transition:opacity .6s;z-index:2}
+.ny-ball{position:absolute;left:50%;width:12vw;height:12vw;margin-left:-6vw;top:18%;opacity:0;transition:opacity .6s;z-index:3}
+.ny-ball.on,.ny-pole.on{opacity:1}
+.ny-ball img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #ffe39a88)}
+.ny-banner{position:absolute;left:50%;top:9%;transform:translateX(-50%);font-family:Georgia,'Times New Roman',serif;font-size:4vw;color:#ffe39a;text-shadow:0 0 26px #e7c46a;opacity:0;transition:opacity .6s;white-space:nowrap;z-index:4}
+.ny-banner.on{opacity:1}
+.ny-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.tp-h{font-weight:600;margin:4px 0 8px}
+.tp-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tp-chip{background:#1b1b1b;color:inherit;border:1px solid #4c4c4c;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.tp-chip.on{border-color:#e7c46a;background:#3a2f12;color:#ffe39a}
+.ny-credit{position:absolute;left:14px;bottom:10px;z-index:5;font-family:'Segoe UI',Arial,sans-serif;font-size:11px;color:#c9d2f0;background:rgba(5,8,26,.6);padding:2px 8px;border-radius:4px;max-width:70%}
 </style>
 </head>
 <body>
@@ -801,7 +818,7 @@ body.fire .ems-only { display: none !important; }
       <div class="row"><div class="grow">Duty BC<div class="sub">From Derek's board feed</div></div><span class="tag dim">Live</span></div>
     </section>
 
-    <section class="panel span-12" id="xmas-panel" data-tab="admin" data-desk="admin" ><div class="adm-tabs" role="tablist"><button type="button" class="adm-tab on" id="adm-tab-flash" role="tab" aria-selected="true" onclick="admTab('flash')">Vehicle check flashing button</button><button type="button" class="adm-tab" id="adm-tab-xmas" role="tab" aria-selected="false" onclick="admTab('xmas')">Christmas Wall</button><button type="button" class="adm-tab" id="adm-tab-stations" role="tab" aria-selected="false" onclick="admTab('stations')">Stations</button><button type="button" class="adm-tab" id="adm-tab-fnotice" role="tab" aria-selected="false" onclick="admTab('fnotice')">FD13 notice</button></div><div id="adm-pane-flash" class="adm-pane"><div id="flash-admin"></div></div><div id="adm-pane-xmas" class="adm-pane" hidden><div id="xmas-edit"></div></div><div id="adm-pane-stations" class="adm-pane" hidden><div id="stn-admin"></div></div><div id="adm-pane-fnotice" class="adm-pane" hidden><div id="fn-admin"></div></div></section>
+    <section class="panel span-12" id="xmas-panel" data-tab="admin" data-desk="admin" ><div class="adm-tabs" role="tablist"><button type="button" class="adm-tab on" id="adm-tab-flash" role="tab" aria-selected="true" onclick="admTab('flash')">Vehicle check flashing button</button><button type="button" class="adm-tab" id="adm-tab-xmas" role="tab" aria-selected="false" onclick="admTab('xmas')">Themes</button><button type="button" class="adm-tab" id="adm-tab-stations" role="tab" aria-selected="false" onclick="admTab('stations')">Stations</button><button type="button" class="adm-tab" id="adm-tab-fnotice" role="tab" aria-selected="false" onclick="admTab('fnotice')">FD13 notice</button></div><div id="adm-pane-flash" class="adm-pane"><div id="flash-admin"></div></div><div id="adm-pane-xmas" class="adm-pane" hidden><div id="theme-pick"></div><div id="xmas-edit"></div></div><div id="adm-pane-stations" class="adm-pane" hidden><div id="stn-admin"></div></div><div id="adm-pane-fnotice" class="adm-pane" hidden><div id="fn-admin"></div></div></section>
     <section class="panel span-12" data-tab="apps" data-desk="apps" aria-labelledby="h-apps">
       <div class="ph"><h2 id="h-apps">Apps</h2></div>
       <div id="apps-body"></div>
@@ -860,7 +877,7 @@ body.fire .ems-only { display: none !important; }
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.77';
+var HUB_VERSION = '3.78';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1235,7 +1252,7 @@ function renderAdminTabs() {
   ['flash', 'xmas'].forEach(function(n){ var t = $('adm-tab-' + n); if (t) t.hidden = !all; });
   ['stations', 'fnotice'].forEach(function(n){ var t = $('adm-tab-' + n); if (t) t.hidden = !fire; });
   if (!all && fire) { var on = document.querySelector('.adm-tab.on'); if (!on || on.hidden) admTab('stations'); }
-  renderStationsAdmin(); renderFireNoticeAdmin();
+  renderThemePick(); renderStationsAdmin(); renderFireNoticeAdmin();
 }
 function renderStationsAdmin() {
   var box = $('stn-admin'); if (!box) return;
@@ -2138,16 +2155,102 @@ function fitStage() {
    Everything is drawn here as SVG, no outside images. */
 var SEASON = { cur: null };
 (function(){ var q = new URLSearchParams(location.search).get('theme'); if (q) store('ncems_hub_theme', q === 'auto' ? null : q); })();
-function seasonNow() {
-  var f = store('ncems_hub_theme'); if (f === 'off') return ''; if (f === 'thanksgiving' || f === 'christmas') return f;
+function seasonName() {
+  var f = store('ncems_hub_theme'); if (f === 'off') return '';
+  if (f === 'thanksgiving' || f === 'christmas' || f === 'newyear' || f === 'winter') return f;
   var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
   var m = +p.filter(function(x){ return x.type === 'month'; })[0].value, d = +p.filter(function(x){ return x.type === 'day'; })[0].value;
-  /* 3.25 (Doug 11/30): Thanksgiving Nov 20 through Thanksgiving Day, Christmas from the day after Thanksgiving through Dec 28.
-     New Year's (Dec 29 to Jan 3) comes later as its own theme. */
+  /* 3.78 (Doug 12/23): Thanksgiving Nov 20 to Thanksgiving Day; Christmas to Dec 29; New Year's Dec 30 to Jan 1;
+     festive winter (Christmas with the lights off) Jan 2 to Feb 28. */
   var y = +p.filter(function(x){ return x.type === 'year'; })[0].value, tg = 22 + (11 - new Date(y, 10, 1).getDay()) % 7;   /* 4th Thursday of November */
   if (m === 11 && d >= 20 && d <= tg) return 'thanksgiving';
-  if ((m === 11 && d > tg) || (m === 12 && d <= 28)) return 'christmas';
+  if ((m === 11 && d > tg) || (m === 12 && d <= 29)) return 'christmas';
+  if ((m === 12 && d >= 30) || (m === 1 && d === 1)) return 'newyear';
+  if ((m === 1 && d >= 2) || (m === 2 && d <= 28)) return 'winter';
   return '';
+}
+/* the look on screen: 'newyear' and 'winter' use the Christmas Wall code with their own settings (SEASON_VARIANT says which) */
+var SEASON_VARIANT = '';
+function seasonNow() {
+  var v = seasonName(); SEASON_VARIANT = (v === 'newyear' || v === 'winter') ? v : '';
+  return SEASON_VARIANT ? 'christmas' : v;
+}
+/* ===== 3.78 THEMES: picker in the admin section, New Year's Wall (Dec 30 to Jan 1) ===== */
+var NY = { preview: 0, timer: null, raf: 0, done: false, year: 0 };
+var NY_THEMES = [['auto', 'Calendar (automatic)'], ['christmas', 'Christmas'], ['winter', 'Festive winter'], ['newyear', "New Year's"], ['thanksgiving', 'Thanksgiving'], ['off', 'Off']];
+function renderThemePick() {
+  var box = $('theme-pick'); if (!box) return;
+  if (!XMAS_EDIT.canEdit) { box.innerHTML = ''; return; }
+  var cur = store('ncems_hub_theme') || 'auto';
+  box.innerHTML = '<div class="tp-h">Theme on this screen</div><div class="tp-row">' + NY_THEMES.map(function(o){
+    return '<button type="button" class="tp-chip' + (o[0] === cur ? ' on' : '') + '" onclick="setThemeTest(\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="tp-row"><button type="button" class="tp-chip" onclick="nyPreviewBall()">Run the New Year\'s ball drop now (60 s)</button></div>' +
+    '<p class="xe-note">This picks the look for this screen, for testing. Christmas runs to Dec 29, New Year\'s Dec 30 to Jan 1, and festive winter from Jan 2 to Feb 28. Each of these turns on by itself on its dates.</p>';
+}
+function setThemeTest(k) {
+  store('ncems_hub_theme', k === 'auto' ? null : k); SEASON.v = null; applySeason();
+  if (MODE === 'wall') renderWall(); renderThemePick();
+}
+function nyTarget() {
+  if (NY.preview) return NY.preview;
+  var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric' }).formatToParts(new Date());
+  var y = +p.filter(function(x){ return x.type === 'year'; })[0].value, m = +p.filter(function(x){ return x.type === 'month'; })[0].value;
+  return m === 12 ? Date.UTC(y + 1, 0, 1, 8) : 0;   /* midnight Pacific, PST is UTC-8 in January */
+}
+function nyOverlay() {
+  return '<div class="ny-count"><span>Midnight in</span> <b id="ny-cd">--d --h --m --s</b></div>' +
+    '<div class="ny-credit">Photo: Manhattan from Weehawken, NJ, by Dmitry Avdeev, CC BY-SA 3.0, via Wikimedia Commons. Resized for this display.</div>' +
+    '<div class="ny-pole" id="ny-pole"></div>' +
+    '<div class="ny-ball" id="ny-ball"><img src="season/newyear/crystal_ball_transparent.png" alt="" onerror="this.remove()"></div>' +
+    '<div class="ny-banner" id="ny-banner"></div>' +
+    '<canvas class="ny-fx" id="ny-fx"></canvas>';
+}
+function nyTick() {
+  var el = $('ny-cd'); if (!el) return;
+  var tgt = nyTarget(), ms = tgt ? tgt - Date.now() : -1, ball = $('ny-ball'), pole = $('ny-pole'), ban = $('ny-banner');
+  if (tgt) {
+    var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    el.textContent = d + 'd ' + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(sec).padStart(2, '0') + 's';
+    NY.year = new Date(tgt).getUTCFullYear();
+  } else el.textContent = 'Happy New Year';
+  var dropping = tgt && ms <= 60000 && ms > 0;
+  var show = dropping || ms <= 0 && tgt || !tgt;
+  if (pole) pole.classList.toggle('on', show); if (ball) ball.classList.toggle('on', show);
+  if (ball) ball.style.top = dropping ? (18 + (1 - ms / 60000) * 56) + '%' : (tgt && ms > 0 ? '18%' : '74%');
+  if (tgt && ms <= 0 && !NY.done) { NY.done = true; nyCelebrate(true); }
+  if (tgt && ms > 0) NY.done = false;
+  if (!tgt && ban && !ban.classList.contains('on')) nyCelebrate(false);
+}
+function nyCelebrate(timed) {
+  var ban = $('ny-banner'); if (ban) { ban.textContent = 'Happy New Year ' + (NY.year || new Date().getFullYear() + 1); ban.classList.add('on'); }
+  nyBurst(); if (timed) setTimeout(function(){ if (ban) ban.classList.remove('on'); }, 60000);
+}
+function nyPreviewBall() {
+  NY.preview = Date.now() + 60000; NY.done = false; nyTick();
+  setTimeout(function(){ NY.preview = 0; }, 61500);
+}
+function nyStart() {
+  nyStop(); NY.done = false;
+  NY.timer = setInterval(nyTick, 250); nyTick();
+  NY.parts = []; NY.rockets = []; NY.next = 0;
+  NY.raf = requestAnimationFrame(nyFrame);
+}
+function nyStop() { if (NY.timer) clearInterval(NY.timer); NY.timer = null; if (NY.raf) cancelAnimationFrame(NY.raf); NY.raf = 0; }
+var NY_COLS = ['#ffd978', '#f5f7fb', '#e7c46a', '#ff7a6b', '#9fc3ff'];
+function nyBurst() { var cv = $('ny-fx'); if (!cv || !NY.parts) return; var W = cv.width, H = cv.height; for (var i = 0; i < 160; i++) NY.parts.push({ x: W * (.1 + Math.random() * .8), y: H * .45, vx: (Math.random() - .5) * 6, vy: -2 - Math.random() * 6, life: 1, col: NY_COLS[i % NY_COLS.length], grav: .12, fall: .006, rect: true }); }
+function nyFrame(t) {
+  var cv = $('ny-fx'); if (!cv || !NY.timer) { NY.raf = 0; return; }
+  var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  var g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  if (t > NY.next) { NY.rockets.push({ x: W * (.12 + Math.random() * .76), y: H * .9, ty: H * (.18 + Math.random() * .25), col: NY_COLS[Math.floor(Math.random() * NY_COLS.length)] }); NY.next = t + 1600 + Math.random() * 1600; }
+  NY.rockets = NY.rockets.filter(function(k){ k.y -= 7 * dpr; g.fillStyle = k.col; g.beginPath(); g.arc(k.x, k.y, 2.2 * dpr, 0, 7); g.fill();
+    if (k.y <= k.ty) { for (var i = 0; i < 70; i++) { var a = Math.PI * 2 * i / 70, v = 2 + Math.random() * 3; NY.parts.push({ x: k.x, y: k.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: k.col, grav: .04, fall: .012 }); } return false; } return true; });
+  NY.parts = NY.parts.filter(function(p){ p.vx *= .97; p.vy = p.vy * .97 + p.grav; p.x += p.vx * dpr; p.y += p.vy * dpr; p.life -= p.fall;
+    if (p.life <= 0 || p.y > H + 20) return false; g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.col;
+    if (p.rect) g.fillRect(p.x, p.y, 6 * dpr, 3 * dpr); else { g.beginPath(); g.arc(p.x, p.y, 2 * dpr, 0, 7); g.fill(); } g.globalAlpha = 1; return true; });
+  NY.raf = requestAnimationFrame(nyFrame);
 }
 function szRand(a, b) { return a + Math.random() * (b - a); }
 var SZ_LEAF = ['M12 1 L14 7 L20 5 L17 11 L23 13 L16 15 L18 22 L12 18 L6 22 L8 15 L1 13 L7 11 L4 5 L10 7 Z',
@@ -2212,7 +2315,14 @@ function szLights(side) {
 var XMAS_DEF = { background: 'season/xmas/tree1.webp', backgrounds: [], rotateDaily: false, darken: .55, fog: 70, snow: 90, flakeSize: 1, wind: 35,
   lights: 'warm', corners: 'ornaments', groundSnow: true, snowOnPresents: true, ribbon: true,
   paper: { '51': 'redgold', '52': 'navy' }, bow: { '51': 'red', '52': 'blue' } };
-var XMAS = JSON.parse(JSON.stringify(XMAS_DEF)), XMAS_SIG = '';
+var XMAS = JSON.parse(JSON.stringify(XMAS_DEF)), XMAS_SIG = '', XMAS_SAVED = JSON.parse(JSON.stringify(XMAS_DEF));
+/* 3.78: the New Year's and festive winter looks. The saved Christmas settings (XMAS_SAVED) are never changed by them. */
+var XMAS_NY = { background: 'season/newyear/manhattan_weehawken_2560.jpg', backgrounds: [], rotateDaily: false, darken: .45, fog: 40, snow: 60, flakeSize: 1, wind: 30,
+  lights: 'gold', corners: 'none', groundSnow: false, snowOnPresents: true, ribbon: true, paper: { '51': 'navy', '52': 'navy' }, bow: { '51': 'gold', '52': 'silver' } };
+function xmasEffective() {
+  if (SEASON_VARIANT === 'newyear') return JSON.parse(JSON.stringify(XMAS_NY));
+  var x = JSON.parse(JSON.stringify(XMAS_SAVED || XMAS_DEF)); if (SEASON_VARIANT === 'winter') x.lights = 'off'; return x;
+}
 /* ===== 3.28 CHRISTMAS WALL EDITOR (Doug 12/1) =====
    The saved theme lives in ncems-checks 1.19: GET /theme (any signed in), PUT /theme, POST /theme/undo, POST /theme/photo
    (editors only: Doug, Derek, Dennis, Bryce). The Wall and Desk read the saved theme every minute. season/christmas.json
@@ -2224,7 +2334,7 @@ var XMAS_TILES = ['season/xmas/tree1.webp', 'season/xmas/tree2.webp', 'season/xm
 function xmasApply(j) {
   if (!j) return; var x = JSON.parse(JSON.stringify(XMAS_DEF));
   Object.keys(j).forEach(function(k){ if (k === 'paper' || k === 'bow') Object.keys(j[k] || {}).forEach(function(s){ x[k][s] = j[k][s]; }); else x[k] = j[k]; });
-  var sig = JSON.stringify(x); if (sig === XMAS_SIG) return; XMAS_SIG = sig; XMAS = x;
+  var sig = JSON.stringify(x); if (sig === XMAS_SIG) return; XMAS_SIG = sig; XMAS_SAVED = x; XMAS = xmasEffective();
   if (SEASON.cur === 'christmas') { SEASON.cur = null; applySeason(); if (MODE === 'wall') renderWall(); }
   if (SEASON.desk === 'christmas') applyDeskSeason('christmas');   /* 3.55: Desk picks up a new picture or fog setting too */
 }
@@ -2255,7 +2365,7 @@ function applyCachedEdit() {
     if (++tries < 40) setTimeout(tick, 500);
   })();
 }
-function xmasEditDraft() { if (!XMAS_EDIT.draft) XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS)); return XMAS_EDIT.draft; }
+function xmasEditDraft() { if (!XMAS_EDIT.draft) XMAS_EDIT.draft = JSON.parse(JSON.stringify(XMAS_SAVED)); return XMAS_EDIT.draft; }
 function xmasTiles(d) { var t = XMAS_TILES.slice(); (Array.isArray(d.backgrounds) ? d.backgrounds : []).forEach(function(u){ if (t.indexOf(u) < 0) t.push(u); }); return t; }
 function xmasWhen() { return (XMAS_EDIT.theme && XMAS_EDIT.theme.by) ? 'Last saved by ' + XMAS_EDIT.theme.by + ', ' + new Date(XMAS_EDIT.theme.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Nothing saved yet. The Christmas file is in use.'; }
 function xmasSetMsg(m) { XMAS_EDIT.msg = m; var el = $('xe-msg'); if (el) el.textContent = m; }
@@ -2374,7 +2484,7 @@ function xmasBack() {
 function xmasFront() {
   var f = +XMAS.fog || 0, c = XMAS.corners;
   return (f > 120 ? '<div class="xm-fogfront" style="opacity:' + (Math.min(1, (f - 120) / 80) * .8) + '"><div class="xm-fog c"></div></div>' : '') +
-    '<canvas class="xm-snow" id="xm-snow-front" width="1920" height="1080"></canvas>' + xmasLights() +
+    '<canvas class="xm-snow" id="xm-snow-front" width="1920" height="1080"></canvas>' + xmasLights() + (SEASON_VARIANT === 'newyear' ? nyOverlay() : '') +
     (c === 'garland' ? '<img class="xm-corner gc" src="season/xmas/garland_corner.webp" alt="" onerror="this.remove()"><img class="xm-corner gs" src="season/xmas/garland_sprig.webp" alt="" onerror="this.remove()">'
       : c === 'none' ? '' : '<img class="xm-corner tr" src="season/xmas/branch_tr.webp" alt="" onerror="this.remove()"><img class="xm-corner bl" src="season/xmas/branch_bl.webp" alt="" onerror="this.remove()">');
 }
@@ -2384,7 +2494,7 @@ function xmasWrap(st) {
   return (paper === 'none' ? '' : /\.(webp|png|jpe?g)$/i.test(paper) ? '<div class="xw-paper" style="background-image:url(' + esc(paper) + ')"></div>' : '<div class="xw-paper ' + esc(paper) + '"></div>') +
     (XMAS.ribbon ? '<div class="xw-ribbon"></div>' : '') +
     (XMAS.snowOnPresents ? '<img class="xw-cap" src="season/xmas/cap.webp" alt="" onerror="this.remove()">' : '') +
-    (bow === 'none' ? '' : '<img class="xw-bow ' + (bow === 'blue' ? 'blue' : 'red') + '" src="season/xmas/bow_' + (bow === 'blue' ? 'blue' : 'red') + '.webp" alt="" onerror="this.remove()">');
+    (bow === 'none' ? '' : '<img class="xw-bow ' + (bow === 'blue' ? 'blue' : 'red') + '" src="' + (bow === 'gold' || bow === 'silver' ? 'season/newyear/bow_' + bow + '.png' : 'season/xmas/bow_' + (bow === 'blue' ? 'blue' : 'red') + '.webp') + '" alt="" onerror="this.remove()">');
 }
 /* snow: crystal flakes drawn once, then reused. A few fall in front of the panels, most behind */
 var XSNOW = { on: false, flakes: [], spr: null, last: 0, wind: 0, windTo: 0, gustAt: 0 };
@@ -2456,6 +2566,7 @@ addEventListener('resize', deskSceneFit);
 function applySeason() {
   var t = MODE === 'wall' ? seasonNow() : '', back = $('season-back'), front = $('season-front');
   var dt = MODE === 'desk' ? seasonNow() : '';
+  if (SEASON.v !== SEASON_VARIANT) { SEASON.v = SEASON_VARIANT; SEASON.cur = null; SEASON.desk = null; nyStop(); XMAS = xmasEffective(); }
   if (!back || (t === SEASON.cur && dt === SEASON.desk)) return;
   if (dt !== SEASON.desk) { SEASON.desk = dt; applyDeskSeason(dt); }
   if (t === SEASON.cur) return;
@@ -2464,7 +2575,7 @@ function applySeason() {
     back.innerHTML = '';
     front.innerHTML = szFallers(14, szLeafImg, 18, 28) + SZ_FALL_SCENE + SZ_TURKEY;
   } else if (t === 'christmas') {
-    back.innerHTML = xmasBack(); front.innerHTML = xmasFront(); xmasStart();
+    back.innerHTML = xmasBack(); front.innerHTML = xmasFront(); xmasStart(); if (SEASON_VARIANT === 'newyear') nyStart();
   } else { back.innerHTML = ''; front.innerHTML = ''; }
   if (t !== 'christmas') xmasStop();
   document.body.classList.toggle('sz-xmas', t === 'christmas'); document.body.classList.toggle('xm-cornered', t === 'christmas' && XMAS.corners !== 'none');

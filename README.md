@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.77. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.78. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,16 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.78 (12/23/2026)
+
+- Themes: the admin section tab that said Christmas Wall is now **Themes**. Editors pick the look for the screen they are on (Calendar, Christmas, Festive winter, New Year's, Thanksgiving, Off) for testing, and each new theme goes in this section.
+- New Year's Wall (Dec 30 to Jan 1, Pacific): Manhattan photo background, a countdown to midnight Jan 1, 2027 at the top right, and a crystal ball that drops down the pole during the last 60 seconds, then a "Happy New Year 2027" banner. Station cards use gold (51) and silver (52) bows on navy paper.
+- Festive winter (Jan 2 to Feb 28): the Christmas Wall with the string lights off. Christmas now runs through Dec 29.
+- Panels are see-through (about 72 percent opaque) so the background shows through on the Wall and Desk.
+- Calendar: past days faded to 35 percent, today at 70 percent so it stands out.
+- Admin: "Run the New Year's ball drop now (60 s)" button for testing.
+- Pictures: season/newyear/. The Manhattan photo is by Dmitry Avdeev, CC BY-SA 3.0, via Wikimedia Commons (resized). The credit line shows on the New Year's Wall.
 
 ### v3.77 (12/18/2026)
 
