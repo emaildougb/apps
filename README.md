@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.102. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.103. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -157,6 +157,9 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 
 ### v3.88 (12/23/2026)
 - Weekly Protocol Review is a Year-End Review with a holiday message. The review starts back up in January. The Wall slide shows even without form codes.
+
+### v3.103 (12/23/2026)
+- Winter operations: Disabled vehicle calls moved into the Driving in snow and ice card, and Station prep moved up under it.
 
 ### v3.102 (12/23/2026)
 - Winter operations page fits the screen: smaller text, two columns, station prep moved under tire chains.
