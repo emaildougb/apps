@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.79. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.80. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -155,9 +155,13 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 
 ## Changelog
 
+### v3.80 (12/23/2026)
+
+- Boxes on the Wall and Desk (panels, Wall panels and calendar days) are now 50 percent opaque, on every page. Past calendar days fade a little more.
+
 ### v3.79 (12/23/2026)
 
-- Boxes on the Wall and Desk (panels, Wall panels and calendar days) are now 35 percent opaque, on every page. Past calendar days fade a little more; today is at the full 35 percent.
+- Boxes on the Wall and Desk were set to 35 percent opaque (now 50 percent in 3.80).
 
 ### v3.78 (12/23/2026)
 
