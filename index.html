@@ -650,7 +650,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 .ny-credit{position:absolute;left:14px;bottom:10px;z-index:5;font-family:'Segoe UI',Arial,sans-serif;font-size:11px;color:#c9d2f0;background:rgba(5,8,26,.6);padding:2px 8px;border-radius:4px;max-width:70%}
 .tp-box{display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:14px}
 .tp-box input{width:260px}
-.pro-list{list-style:none;margin:6px 0 12px;padding:0}.pro-list li{padding:7px 0;border-bottom:1px solid rgba(127,127,127,.25);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pro-list small{opacity:.75}.pro-flag{font-weight:600}.pro-head{font-size:15px;margin:10px 0 2px}
+.pro-list{list-style:none;margin:6px 0 12px;padding:0}.pro-list li{padding:7px 0;border-bottom:1px solid rgba(127,127,127,.25);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pro-list small{opacity:.75}.pro-flag{font-weight:600}.pro-head{font-size:15px;margin:10px 0 2px}.pro-hello{font-size:18px;font-weight:600;margin:4px 0 10px}.pro-hero{display:flex;gap:18px;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);margin:6px 0 12px}.pro-pct{font-size:44px;font-weight:700;min-width:110px;text-align:center;line-height:1}.pro-na{opacity:.5}.pro-hero-main{flex:1;min-width:0}.pro-hname{font-size:17px;font-weight:600;margin-bottom:8px}.pro-bar{height:10px;border-radius:999px;background:rgba(127,127,127,.3);overflow:hidden;margin-bottom:6px}.pro-bar span{display:block;height:100%;background:#7fc8a9;border-radius:999px}.pro-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}.pro-tile{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}.pro-tn{font-size:13px;opacity:.85}.pro-tp{font-size:22px;font-weight:700}.pro-grp{margin-top:8px}.pro-grp-h{font-weight:600;margin:6px 0 2px}.pro-grp-h span{opacity:.7;font-weight:400}.pro-red{color:#ff6b6b;font-weight:600}.pro-dbg{margin-top:14px}.pro-raw-btn{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;cursor:pointer}.pro-dbg pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:320px;overflow:auto;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;margin:8px 0 0}.pro-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}.pro-stat{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;text-align:center}.pro-stat b{display:block;font-size:20px}.pro-stat small{font-size:11px;opacity:.6}.pro-yellow{color:#f5c542;font-weight:600}
 </style>
 </head>
 <body>
@@ -890,7 +890,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.108';
+var HUB_VERSION = '3.111';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1366,39 +1366,84 @@ function proPlanStatus(p) {
   if ((p.progress || 0) > 0) return { label: 'In progress', flag: soon };
   return { label: 'Not started', flag: soon };
 }
+function proPct(p) {
+  if (p.required == null || !(p.required > 0)) return null;
+  return Math.min(100, Math.round(((p.progress || 0) / p.required) * 100));
+}
+function proCertGroup(c) {
+  if (c.status === 'expired' || (c.days != null && c.days < 0)) return 'expired';
+  if (c.days != null && c.days <= 90) return 'soon';
+  if (c.days != null && c.days <= 180) return 'mid';
+  return 'later';
+}
+/* TEMPORARY (Hub 3.111): shows a raw Prodigy class sample on screen for Doug only. Remove when classes are built. */
+function proRawShow() {
+  var out = $('pro-raw'); if (!out) return;
+  out.textContent = 'Loading…';
+  idToken().then(function(t){
+    return fetch(FLEET_URL + '/hub/prodigy/raw', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' });
+  }).then(function(r){
+    return r.text().then(function(tx){ return { ok: r.ok, status: r.status, text: tx }; });
+  }).then(function(x){ out.textContent = (x.ok ? '' : 'Status ' + x.status + ': ') + x.text; })
+    .catch(function(e){ out.textContent = 'Error: ' + (e && e.message || e); });
+}
 function renderProdigy() {
   var body = $('prodigy-body'), meta = $('prodigy-meta');
   if (!body) return;
   if (PRO.err) { body.innerHTML = '<p class="empty">Can\u2019t reach Prodigy right now. (' + esc(PRO.err) + ')</p>'; if (meta) meta.textContent = ''; return; }
   if (!PRO.data) { body.innerHTML = '<p class="empty">Loading…</p>'; return; }
   var d = PRO.data, h = '';
-  if (!d.found) { body.innerHTML = '<p class="empty">No Prodigy record was found for your NCEMS email.</p>'; if (meta) meta.textContent = ''; return; }
-  h += '<h3 class="pro-head">Training plan status</h3>';
+  var first = (msalAccount && msalAccount.name) ? String(msalAccount.name).split(' ')[0] : '';
+  if (first) h += '<p class="pro-hello">Hello, ' + esc(first) + '</p>';
+  if (!d.found) { body.innerHTML = h + '<p class="empty">No Prodigy record was found for your NCEMS email.</p>'; if (meta) meta.textContent = ''; return; }
+
   var plans = d.plans || [];
-  if (!plans.length) h += '<p class="empty">No training plans found.</p>';
-  else {
-    h += '<ul class="pro-list">';
-    plans.forEach(function(p){
-      var st = proPlanStatus(p);
-      var hrs = (p.required != null && p.required > 0) ? ((p.progress || 0) + ' of ' + p.required + ' hours') : '';
-      var when = p.renewal ? ('Renews ' + esc(String(p.renewal).slice(0, 10)) + ' (' + proWhen(p.days) + ')') : 'No renewal date';
-      h += '<li><span class="' + (st.flag ? 'pro-flag' : '') + '">' + esc(p.name) + '</span><small>' + esc(st.label) + (hrs ? ' · ' + esc(hrs) : '') + ' · ' + when + '</small></li>';
-    });
-    h += '</ul>';
+  var hero = null, others = [];
+  plans.forEach(function(p){ if (!hero && /PCEP/i.test(p.name || '')) hero = p; else others.push(p); });
+  if (!hero && plans.length) { hero = plans[0]; others = plans.slice(1); }
+  if (hero) {
+    var v = proPct(hero), st = proPlanStatus(hero);
+    h += '<div class="pro-hero"><div class="pro-pct' + (v == null ? ' pro-na' : '') + '">' + (v == null ? '—' : v + '%') + '</div>' +
+      '<div class="pro-hero-main"><div class="pro-hname">' + esc(hero.name) + '</div>' +
+      '<div class="pro-bar"><span style="width:' + (v || 0) + '%"></span></div>' +
+      '<small>' + esc(st.label) + (hero.required ? ' · ' + (hero.progress || 0) + ' of ' + hero.required + ' hours' : '') +
+      (hero.renewal ? ' · Renews ' + esc(String(hero.renewal).slice(0, 10)) : '') + '</small></div></div>' +
+      '<div class="pro-stats"><div class="pro-stat"><b>' + (v == null ? '—' : v + '%') + '</b><small>Complete</small></div>' +
+      '<div class="pro-stat"><b>' + (hero.required ? Math.max(0, Math.round((hero.required - (hero.progress || 0)) * 10) / 10) : '—') + '</b><small>Hours still needed</small></div></div>';
+  } else {
+    h += '<p class="empty">No training plans found.</p>';
   }
+  if (others.length) {
+    h += '<div class="pro-tiles">';
+    others.forEach(function(p){
+      var ov = proPct(p), ost = proPlanStatus(p);
+      h += '<div class="pro-tile"><div class="pro-tn">' + esc(p.name) + '</div><div class="pro-tp">' + (ov == null ? '—' : ov + '%') + '</div><small>' + esc(ost.label) + '</small></div>';
+    });
+    h += '</div>';
+  }
+
   h += '<h3 class="pro-head">Certifications with expiration dates</h3>';
   var certs = (d.certs || []).filter(function(c){ return !c.nonExpiring && c.expires; });
   if (!certs.length) h += '<p class="empty">No certifications with expiration dates.</p>';
   else {
-    h += '<ul class="pro-list">';
-    certs.forEach(function(c){
-      var expired = c.status === 'expired';
-      var label = esc(c.name) + (c.level ? ' (' + esc(c.level) + ')' : '');
-      var when = 'Expires ' + esc(String(c.expires).slice(0, 10)) + ' (' + proWhen(c.days) + ')';
-      h += '<li><span class="' + ((expired || (c.days != null && c.days <= 30)) ? 'pro-flag' : '') + '">' + label + '</span><small>' + (expired ? 'Expired' : 'Active') + ' · ' + when + '</small></li>';
+    var groups = [
+      { key: 'expired', title: 'Expired', cls: 'pro-red' },
+      { key: 'soon', title: 'Within 90 days', cls: 'pro-yellow' },
+      { key: 'mid', title: '90 days to 6 months', cls: '' },
+      { key: 'later', title: 'Over 6 months', cls: '' }
+    ];
+    groups.forEach(function(g){
+      var items = certs.filter(function(c){ return proCertGroup(c) === g.key; });
+      if (!items.length) return;
+      h += '<div class="pro-grp"><div class="pro-grp-h ' + g.cls + '">' + esc(g.title) + ' <span>' + items.length + '</span></div><ul class="pro-list">';
+      items.forEach(function(c){
+        var label = esc(c.name) + (c.level ? ' (' + esc(c.level) + ')' : '');
+        h += '<li><span class="' + g.cls + '">' + label + '</span><small>Expires ' + esc(String(c.expires).slice(0, 10)) + '</small></li>';
+      });
+      h += '</ul></div>';
     });
-    h += '</ul>';
   }
+  if (email() === 'd.boyce@northcountryems.org') h += '<div class="pro-dbg"><button type="button" class="pro-raw-btn" onclick="proRawShow()">Show class sample (temporary)</button><pre id="pro-raw"></pre></div>';
   body.innerHTML = h;
   if (meta) meta.textContent = 'Updated ' + new Date(PRO.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
