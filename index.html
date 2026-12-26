@@ -650,7 +650,23 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 .ny-credit{position:absolute;left:14px;bottom:10px;z-index:5;font-family:'Segoe UI',Arial,sans-serif;font-size:11px;color:#c9d2f0;background:rgba(5,8,26,.6);padding:2px 8px;border-radius:4px;max-width:70%}
 .tp-box{display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:14px}
 .tp-box input{width:260px}
-.pro-list{list-style:none;margin:6px 0 12px;padding:0}.pro-list li{padding:7px 0;border-bottom:1px solid rgba(127,127,127,.25);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pro-list small{opacity:.75}.pro-flag{font-weight:600}.pro-head{font-size:15px;margin:10px 0 2px}.pro-hello{font-size:18px;font-weight:600;margin:4px 0 10px}.pro-hero{display:flex;gap:18px;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);margin:6px 0 12px}.pro-pct{font-size:44px;font-weight:700;min-width:110px;text-align:center;line-height:1}.pro-na{opacity:.5}.pro-hero-main{flex:1;min-width:0}.pro-hname{font-size:17px;font-weight:600;margin-bottom:8px}.pro-bar{height:10px;border-radius:999px;background:rgba(127,127,127,.3);overflow:hidden;margin-bottom:6px}.pro-bar span{display:block;height:100%;background:#7fc8a9;border-radius:999px}.pro-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}.pro-tile{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}.pro-tn{font-size:13px;opacity:.85}.pro-tp{font-size:22px;font-weight:700}.pro-grp{margin-top:8px}.pro-grp-h{font-weight:600;margin:6px 0 2px}.pro-grp-h span{opacity:.7;font-weight:400}.pro-red{color:#ff6b6b;font-weight:600}.pro-green{color:#7fc8a9;font-weight:600}.pro-dbg{margin-top:14px}.pro-raw-btn{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;cursor:pointer}.pro-dbg pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:320px;overflow:auto;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;margin:8px 0 0}.pro-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}.pro-stat{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;text-align:center}.pro-stat b{display:block;font-size:20px}.pro-stat small{font-size:11px;opacity:.6}.pro-yellow{color:#f5c542;font-weight:600}
+.pro-list{list-style:none;margin:6px 0 12px;padding:0}.pro-list li{padding:7px 0;border-bottom:1px solid rgba(127,127,127,.25);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pro-list small{opacity:.75}.pro-flag{font-weight:600}.pro-head{font-size:15px;margin:10px 0 2px}.pro-hello{font-size:18px;font-weight:600;margin:4px 0 10px}.pro-hero{display:flex;gap:18px;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);margin:6px 0 12px}.pro-pct{font-size:44px;font-weight:700;min-width:110px;text-align:center;line-height:1}.pro-na{opacity:.5}.pro-hero-main{flex:1;min-width:0}.pro-hname{font-size:17px;font-weight:600;margin-bottom:8px}.pro-bar{height:10px;border-radius:999px;background:rgba(127,127,127,.3);overflow:hidden;margin-bottom:6px}.pro-bar span{display:block;height:100%;background:#7fc8a9;border-radius:999px}.pro-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}.pro-tile{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}.pro-tn{font-size:13px;opacity:.85}.pro-tp{font-size:22px;font-weight:700}.pro-grp{margin-top:8px}.pro-grp-h{font-weight:600;margin:6px 0 2px}.pro-grp-h span{opacity:.7;font-weight:400}.pro-red{color:#ff6b6b;font-weight:600}.pro-green{color:#7fc8a9;font-weight:600}.pro-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.pro-chip{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);opacity:.85}
+.pro-hero{display:flex;gap:20px;align-items:center;padding:18px;border-radius:18px;background:linear-gradient(135deg,rgba(127,200,169,.16),rgba(255,255,255,.04));border:1px solid rgba(127,200,169,.25);margin:8px 0 12px}
+.pro-ring{width:132px;height:132px;border-radius:50%;flex:0 0 132px;display:grid;place-items:center;position:relative;background:conic-gradient(#7fc8a9 calc(var(--p) * 1%), rgba(255,255,255,.12) 0)}
+.pro-ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:rgba(18,22,24,.92)}
+.pro-ring span{position:relative;font-size:28px;font-weight:700}
+.pro-kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.pro-hero-main{flex:1;min-width:0}.pro-hname{font-size:19px;font-weight:700;margin-bottom:8px}
+.pro-meta{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:13px;opacity:.9}
+.pro-pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap}
+.pro-ok{background:rgba(127,200,169,.2);color:#9fe6c4}.pro-bad{background:rgba(255,107,107,.2);color:#ff9b9b}.pro-warn{background:rgba(245,197,66,.2);color:#ffd96a}.pro-prog{background:rgba(120,170,255,.2);color:#a9c8ff}.pro-idle{background:rgba(255,255,255,.08);opacity:.85}
+.pro-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}.pro-stat{background:rgba(255,255,255,.05);border-radius:14px;padding:12px;text-align:center}.pro-stat b{display:block;font-size:22px}.pro-stat small{font-size:11px;opacity:.6}
+.pro-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:6px}.pro-tile{padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border-top:3px solid rgba(255,255,255,.15);display:grid;gap:4px}.pro-t-ok{border-top-color:#7fc8a9}.pro-t-warn{border-top-color:#f5c542}.pro-t-prog{border-top-color:#78aaff}.pro-tn{font-size:13px;opacity:.85}.pro-tp{font-size:22px;font-weight:700}
+.pro-classes{display:grid;gap:8px}.pro-cls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}.pro-cn{font-weight:600}.pro-cls small{opacity:.65;font-size:12px}
+.pro-grp{margin-top:10px}.pro-grp-h{font-weight:700;font-size:13px;margin:6px 0 6px;letter-spacing:.02em}.pro-count{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.1);font-weight:400;font-size:12px}
+.pro-cert{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.04);border-left:4px solid transparent}.pro-cert small{opacity:.6}.pro-date{font-size:13px;opacity:.8;white-space:nowrap}
+.pro-bar-red{border-left-color:#ff6b6b;color:#ffb3b3}.pro-bar-yellow{border-left-color:#f5c542;color:#ffe08a}.pro-bar-ok{border-left-color:#7fc8a9}
+@media(max-width:600px){.pro-hero{flex-direction:column;text-align:center}.pro-meta{justify-content:center}}.pro-dbg{margin-top:14px}.pro-raw-btn{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;cursor:pointer}.pro-dbg pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:320px;overflow:auto;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;margin:8px 0 0}.pro-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}.pro-stat{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;text-align:center}.pro-stat b{display:block;font-size:20px}.pro-stat small{font-size:11px;opacity:.6}.pro-yellow{color:#f5c542;font-weight:600}
 </style>
 </head>
 <body>
@@ -890,7 +906,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.112';
+var HUB_VERSION = '3.113';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1376,6 +1392,9 @@ function proCertGroup(c) {
   if (c.days != null && c.days <= 180) return 'mid';
   return 'later';
 }
+function proPill(kind) {
+  return kind === 'ok' ? 'pro-ok' : kind === 'bad' ? 'pro-bad' : kind === 'warn' ? 'pro-warn' : kind === 'prog' ? 'pro-prog' : 'pro-idle';
+}
 function renderProdigy() {
   var body = $('prodigy-body'), meta = $('prodigy-meta');
   if (!body) return;
@@ -1383,7 +1402,8 @@ function renderProdigy() {
   if (!PRO.data) { body.innerHTML = '<p class="empty">Loading…</p>'; return; }
   var d = PRO.data, h = '';
   var first = (msalAccount && msalAccount.name) ? String(msalAccount.name).split(' ')[0] : '';
-  if (first) h += '<p class="pro-hello">Hello, ' + esc(first) + '</p>';
+  var upd = 'Updated ' + new Date(PRO.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  h += '<div class="pro-top"><p class="pro-hello">' + (first ? 'Hello, ' + esc(first) : 'Your training') + '</p><span class="pro-chip">' + upd + '</span></div>';
   if (!d.found) { body.innerHTML = h + '<p class="empty">No Prodigy record was found for your NCEMS email.</p>'; if (meta) meta.textContent = ''; return; }
 
   var plans = d.plans || [];
@@ -1391,13 +1411,13 @@ function renderProdigy() {
   plans.forEach(function(p){ if (!hero && /PCEP/i.test(p.name || '')) hero = p; else others.push(p); });
   if (!hero && plans.length) { hero = plans[0]; others = plans.slice(1); }
   if (hero) {
-    var v = proPct(hero), st = proPlanStatus(hero);
-    h += '<div class="pro-hero"><div class="pro-pct' + (v == null ? ' pro-na' : '') + '">' + (v == null ? '—' : v + '%') + '</div>' +
-      '<div class="pro-hero-main"><div class="pro-hname">' + esc(hero.name) + '</div>' +
-      '<div class="pro-bar"><span style="width:' + (v || 0) + '%"></span></div>' +
-      '<small>' + esc(st.label) + (hero.required ? ' · ' + (hero.progress || 0) + ' of ' + hero.required + ' hours' : '') +
-      (hero.renewal ? ' · Renews ' + esc(String(hero.renewal).slice(0, 10)) : '') + '</small></div></div>' +
-      '<div class="pro-stats"><div class="pro-stat"><b>' + (v == null ? '—' : v + '%') + '</b><small>Complete</small></div>' +
+    var v = proPct(hero), st = proPlanStatus(hero), kind = st.label === 'Complete' ? 'ok' : st.flag ? 'warn' : st.label === 'In progress' ? 'prog' : 'idle';
+    h += '<div class="pro-hero"><div class="pro-ring" style="--p:' + (v || 0) + '"><span>' + (v == null ? '—' : v + '%') + '</span></div>' +
+      '<div class="pro-hero-main"><div class="pro-kicker">Featured plan</div><div class="pro-hname">' + esc(hero.name) + '</div>' +
+      '<div class="pro-meta"><span class="pro-pill ' + proPill(kind) + '">' + esc(st.label) + '</span>' +
+      (hero.required ? '<span>' + (hero.progress || 0) + ' of ' + hero.required + ' hours</span>' : '') +
+      (hero.renewal ? '<span>Renews ' + esc(String(hero.renewal).slice(0, 10)) + '</span>' : '') + '</div></div></div>';
+    h += '<div class="pro-stats"><div class="pro-stat"><b>' + (v == null ? '—' : v + '%') + '</b><small>Complete</small></div>' +
       '<div class="pro-stat"><b>' + (hero.required ? Math.max(0, Math.round((hero.required - (hero.progress || 0)) * 10) / 10) : '—') + '</b><small>Hours still needed</small></div></div>';
   } else {
     h += '<p class="empty">No training plans found.</p>';
@@ -1405,8 +1425,8 @@ function renderProdigy() {
   if (others.length) {
     h += '<div class="pro-tiles">';
     others.forEach(function(p){
-      var ov = proPct(p), ost = proPlanStatus(p);
-      h += '<div class="pro-tile"><div class="pro-tn">' + esc(p.name) + '</div><div class="pro-tp">' + (ov == null ? '—' : ov + '%') + '</div><small>' + esc(ost.label) + '</small></div>';
+      var ov = proPct(p), ost = proPlanStatus(p), okind = ost.label === 'Complete' ? 'ok' : ost.flag ? 'warn' : ost.label === 'In progress' ? 'prog' : 'idle';
+      h += '<div class="pro-tile pro-t-' + okind + '"><div class="pro-tn">' + esc(p.name) + '</div><div class="pro-tp">' + (ov == null ? '—' : ov + '%') + '</div><span class="pro-pill ' + proPill(okind) + '">' + esc(ost.label) + '</span></div>';
     });
     h += '</div>';
   }
@@ -1416,40 +1436,41 @@ function renderProdigy() {
   if (d.classesError) h += '<p class="empty">Classes could not be loaded right now.</p>';
   else if (!cls.length) h += '<p class="empty">No classes have been sent to you.</p>';
   else {
-    h += '<ul class="pro-list">';
+    h += '<div class="pro-classes">';
     cls.forEach(function(c){
-      var tag, cl;
-      if (c.complete) { tag = 'Done'; cl = 'pro-green'; }
-      else if (c.days != null && c.days < 0) { tag = 'Overdue'; cl = 'pro-red'; }
-      else if (c.days != null && c.days <= 30) { tag = 'Due soon'; cl = 'pro-yellow'; }
-      else { tag = 'Due'; cl = ''; }
-      h += '<li><span class="' + cl + '">' + esc(c.name) + '</span><small>' + tag + ' · ' + (c.due ? 'Due ' + esc(String(c.due).slice(0, 10)) : 'No due date') + '</small></li>';
+      var tag, kind;
+      if (c.complete) { tag = 'Done'; kind = 'ok'; }
+      else if (c.days != null && c.days < 0) { tag = 'Overdue'; kind = 'bad'; }
+      else if (c.days != null && c.days <= 30) { tag = 'Due soon'; kind = 'warn'; }
+      else { tag = 'Due'; kind = 'idle'; }
+      h += '<div class="pro-cls"><div><div class="pro-cn">' + esc(c.name) + '</div><small>' + (c.due ? 'Due ' + esc(String(c.due).slice(0, 10)) : 'No due date') + '</small></div><span class="pro-pill ' + proPill(kind) + '">' + tag + '</span></div>';
     });
-    h += '</ul>';
+    h += '</div>';
   }
+
   h += '<h3 class="pro-head">Certifications with expiration dates</h3>';
   var certs = (d.certs || []).filter(function(c){ return !c.nonExpiring && c.expires; });
   if (!certs.length) h += '<p class="empty">No certifications with expiration dates.</p>';
   else {
     var groups = [
-      { key: 'expired', title: 'Expired', cls: 'pro-red' },
-      { key: 'soon', title: 'Within 90 days', cls: 'pro-yellow' },
-      { key: 'mid', title: '90 days to 6 months', cls: '' },
-      { key: 'later', title: 'Over 6 months', cls: '' }
+      { key: 'expired', title: 'Expired', bar: 'pro-bar-red', pill: 'pro-bad' },
+      { key: 'soon', title: 'Within 90 days', bar: 'pro-bar-yellow', pill: 'pro-warn' },
+      { key: 'mid', title: '90 days to 6 months', bar: 'pro-bar-ok', pill: 'pro-idle' },
+      { key: 'later', title: 'Over 6 months', bar: 'pro-bar-ok', pill: 'pro-idle' }
     ];
     groups.forEach(function(g){
       var items = certs.filter(function(c){ return proCertGroup(c) === g.key; });
       if (!items.length) return;
-      h += '<div class="pro-grp"><div class="pro-grp-h ' + g.cls + '">' + esc(g.title) + ' <span>' + items.length + '</span></div><ul class="pro-list">';
+      h += '<div class="pro-grp"><div class="pro-grp-h">' + esc(g.title) + ' <span class="pro-count">' + items.length + '</span></div>';
       items.forEach(function(c){
-        var label = esc(c.name) + (c.level ? ' (' + esc(c.level) + ')' : '');
-        h += '<li><span class="' + g.cls + '">' + label + '</span><small>Expires ' + esc(String(c.expires).slice(0, 10)) + '</small></li>';
+        var label = esc(c.name) + (c.level ? ' <small>(' + esc(c.level) + ')</small>' : '');
+        h += '<div class="pro-cert ' + g.bar + '"><span>' + label + '</span><span class="pro-date">Expires ' + esc(String(c.expires).slice(0, 10)) + '</span></div>';
       });
-      h += '</ul></div>';
+      h += '</div>';
     });
   }
   body.innerHTML = h;
-  if (meta) meta.textContent = 'Updated ' + new Date(PRO.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (meta) meta.textContent = '';
 }
 function loadFleet() {
   loadFlash(); loadStations(); loadProdigy();
