@@ -1,6 +1,6 @@
 # NCEMS Hub
 
-Version 3.107. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
+Version 3.108. Three views at one address: **Wall** (the station TV, cycles on its own), **Desk** (station and office computers) and **Pocket** (phones and iPads). Everyone signs in with their NCEMS Microsoft account because the Hub shows crew information. Clinical reference lives at clinical.northcountryems.org (repo `clinical`).
 
 ## Links
 
@@ -154,6 +154,10 @@ If `apps.json` has a typo or can't load, phones keep the last good list, or the 
 3. Firebase is no longer used (2.1). The usage counter is on the `ncems-checks` Worker
 
 ## Changelog
+
+### v3.108 (12/26/2026)
+- Training status: shows every training plan with its status (Complete, In progress, or Not started), progress hours, and renewal date. Plans renewing within 30 days are bolded.
+- Training status: certifications now show only those with an expiration date, with Active or Expired and the date. Certifications that never expire are left out.
 
 ### v3.107 (12/26/2026)
 - Desk: new **Training status** view (sidebar, replaces the Soon placeholder). It shows the signed in person's courses due soon (renewals within 90 days or incomplete hours) and certifications expiring within 90 days, read from Prodigy by their NCEMS email. Nothing is typed in, and nobody can look up someone else.

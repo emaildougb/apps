@@ -890,7 +890,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.107';
+var HUB_VERSION = '3.108';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1360,37 +1360,45 @@ function loadProdigy(force) {
   }).then(function(j){ PRO.busy = false; PRO.data = j; PRO.at = Date.now(); PRO.err = ''; renderProdigy(); })
     .catch(function(e){ PRO.busy = false; PRO.err = String(e && e.message || e); renderProdigy(); });
 }
+function proPlanStatus(p) {
+  var soon = p.days != null && p.days <= 30;
+  if (p.required != null && p.required > 0 && (p.progress || 0) >= p.required) return { label: 'Complete', flag: false };
+  if ((p.progress || 0) > 0) return { label: 'In progress', flag: soon };
+  return { label: 'Not started', flag: soon };
+}
 function renderProdigy() {
   var body = $('prodigy-body'), meta = $('prodigy-meta');
   if (!body) return;
   if (PRO.err) { body.innerHTML = '<p class="empty">Can\u2019t reach Prodigy right now. (' + esc(PRO.err) + ')</p>'; if (meta) meta.textContent = ''; return; }
   if (!PRO.data) { body.innerHTML = '<p class="empty">Loading…</p>'; return; }
   var d = PRO.data, h = '';
-  var plans = (d.plans || []).filter(function(p){ return p.days == null || p.days <= 90 || (p.required && p.progress < p.required); });
-  var certs = (d.certs || []).filter(function(c){ return c.nonExpiring || c.days == null || c.days <= 90; });
-  h += '<h3 class="pro-head">Courses due soon</h3>';
-  if (!plans.length) h += '<p class="empty">Nothing due in the next 90 days.</p>';
+  if (!d.found) { body.innerHTML = '<p class="empty">No Prodigy record was found for your NCEMS email.</p>'; if (meta) meta.textContent = ''; return; }
+  h += '<h3 class="pro-head">Training plan status</h3>';
+  var plans = d.plans || [];
+  if (!plans.length) h += '<p class="empty">No training plans found.</p>';
   else {
     h += '<ul class="pro-list">';
     plans.forEach(function(p){
-      var hrs = (p.required != null) ? (' · ' + (p.progress || 0) + ' of ' + p.required + ' hours') : '';
+      var st = proPlanStatus(p);
+      var hrs = (p.required != null && p.required > 0) ? ((p.progress || 0) + ' of ' + p.required + ' hours') : '';
       var when = p.renewal ? ('Renews ' + esc(String(p.renewal).slice(0, 10)) + ' (' + proWhen(p.days) + ')') : 'No renewal date';
-      h += '<li><span class="' + (p.days != null && p.days <= 30 ? 'pro-flag' : '') + '">' + esc(p.name) + '</span><small>' + when + esc(hrs) + '</small></li>';
+      h += '<li><span class="' + (st.flag ? 'pro-flag' : '') + '">' + esc(p.name) + '</span><small>' + esc(st.label) + (hrs ? ' · ' + esc(hrs) : '') + ' · ' + when + '</small></li>';
     });
     h += '</ul>';
   }
-  h += '<h3 class="pro-head">Certifications and expirations</h3>';
-  if (!certs.length) h += '<p class="empty">Nothing expiring in the next 90 days.</p>';
+  h += '<h3 class="pro-head">Certifications with expiration dates</h3>';
+  var certs = (d.certs || []).filter(function(c){ return !c.nonExpiring && c.expires; });
+  if (!certs.length) h += '<p class="empty">No certifications with expiration dates.</p>';
   else {
     h += '<ul class="pro-list">';
     certs.forEach(function(c){
+      var expired = c.status === 'expired';
       var label = esc(c.name) + (c.level ? ' (' + esc(c.level) + ')' : '');
-      var when = c.nonExpiring ? 'No expiration' : (c.expires ? ('Expires ' + esc(String(c.expires).slice(0, 10)) + ' (' + proWhen(c.days) + ')') : 'No expiration date');
-      h += '<li><span class="' + (c.status === 'expired' || (c.days != null && c.days <= 30) ? 'pro-flag' : '') + '">' + label + '</span><small>' + when + '</small></li>';
+      var when = 'Expires ' + esc(String(c.expires).slice(0, 10)) + ' (' + proWhen(c.days) + ')';
+      h += '<li><span class="' + ((expired || (c.days != null && c.days <= 30)) ? 'pro-flag' : '') + '">' + label + '</span><small>' + (expired ? 'Expired' : 'Active') + ' · ' + when + '</small></li>';
     });
     h += '</ul>';
   }
-  if (!d.found) h = '<p class="empty">No Prodigy record was found for your NCEMS email.</p>';
   body.innerHTML = h;
   if (meta) meta.textContent = 'Updated ' + new Date(PRO.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
