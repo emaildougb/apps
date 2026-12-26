@@ -650,6 +650,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 .ny-credit{position:absolute;left:14px;bottom:10px;z-index:5;font-family:'Segoe UI',Arial,sans-serif;font-size:11px;color:#c9d2f0;background:rgba(5,8,26,.6);padding:2px 8px;border-radius:4px;max-width:70%}
 .tp-box{display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:14px}
 .tp-box input{width:260px}
+.pro-list{list-style:none;margin:6px 0 12px;padding:0}.pro-list li{padding:7px 0;border-bottom:1px solid rgba(127,127,127,.25);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pro-list small{opacity:.75}.pro-flag{font-weight:600}.pro-head{font-size:15px;margin:10px 0 2px}
 </style>
 </head>
 <body>
@@ -677,7 +678,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
     <button type="button" data-v="shifts" class="ems-only">Open shifts</button>
     <button type="button" data-v="duties">Daily tasks</button>
     <button type="button" data-v="training">Training calendar</button>
-    <button type="button" data-v="soon" data-soon="lms">Training Status <span class="s">Soon</span></button>
+    <button type="button" data-v="prodigy">Training status</button>
     <button type="button" data-v="soon" data-soon="videos">Training videos <span class="s">Soon</span></button>
     <button type="button" data-v="weather">Weather</button>
     <button type="button" data-v="map">District map</button>
@@ -719,7 +720,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
   <div class="notice" id="notice" onclick="openInfo()"><b id="notice-kind">Notice</b><span id="notice-text"></span></div>
 
   <main class="desk" id="desk">
-    <div class="title-row on" data-tab="home" data-desk="home schedule shifts duties checks weather map notes soon apps training admin">
+    <div class="title-row on" data-tab="home" data-desk="home schedule shifts duties checks weather map notes soon apps training prodigy admin">
       <div>
         <h1 id="d-title">Today</h1>
         <p id="d-sub"></p>
@@ -731,6 +732,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
       <div class="ph"><h2 id="h-snap">Daily Snapshot</h2><span class="meta" id="snap-meta"></span></div>
       <div id="snap-body"><p class="empty">Loading…</p></div>
     </section>
+
 
     <section class="panel desk-only d8 on" data-tab="home" data-desk="home" aria-labelledby="h-crews">
       <div class="ph"><h2 id="h-crews">Crews today</h2><span class="meta" id="crews-meta"></span></div>
@@ -784,6 +786,11 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
       <p class="stn" style="margin-top:18px">Road cameras</p>
       <div class="cams" id="cams"></div>
       <p class="map-credit">Radar NOAA. Wildfires NIFC. Helicopters from public ADS-B (adsb.lol). Cameras WSDOT. Map Esri, © OpenStreetMap contributors.</p>
+    </section>
+
+    <section class="panel span-12" id="prodigy-panel" data-tab="training" data-desk="prodigy" aria-labelledby="h-prodigy">
+      <div class="ph"><h2 id="h-prodigy">Training status (Prodigy)</h2><span class="meta" id="prodigy-meta"></span></div>
+      <div id="prodigy-body"><p class="empty">Loading…</p></div>
     </section>
 
     <section class="panel span-12" id="pr-panel" data-tab="training" data-desk="training" aria-labelledby="h-pr">
@@ -883,7 +890,7 @@ body.ny-left #stage .slide{transform:scale(.87);transform-origin:100% 50%}
 
 <script>
 /* ===== VERSION + SELF UPDATE ===== Bump HUB_VERSION every time index.html changes. */
-var HUB_VERSION = '3.106';
+var HUB_VERSION = '3.107';
 function checkForUpdate() {
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
     var m = t.match(/HUB_VERSION\s*=\s*'([0-9.]+)'/);
@@ -1334,8 +1341,61 @@ function fnSend(clear) {
     .then(function(){ loadFireNotice(); setTimeout(renderFireNoticeAdmin, 1200); $('fn-say').textContent = clear ? 'Cleared.' : 'Posted.'; })
     .catch(function(e){ $('fn-say').textContent = 'Could not save: ' + (e.message || e); });
 }
+var PRO = { at: 0, busy: false, data: null, err: '' };
+function proWhen(d) {
+  if (d == null) return '';
+  if (d < 0) return 'expired ' + (-d) + (-d === 1 ? ' day' : ' days') + ' ago';
+  if (d === 0) return 'due today';
+  return 'in ' + d + (d === 1 ? ' day' : ' days');
+}
+function loadProdigy(force) {
+  if (!msalAccount || !$('prodigy-body')) return;
+  if (PRO.busy) return;
+  if (!force && PRO.data && Date.now() - PRO.at < 30 * 60e3) return;
+  PRO.busy = true;
+  idToken().then(function(t){
+    return fetch(FLEET_URL + '/hub/prodigy', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' });
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) throw new Error(j.error || ('status ' + r.status)); return j; });
+  }).then(function(j){ PRO.busy = false; PRO.data = j; PRO.at = Date.now(); PRO.err = ''; renderProdigy(); })
+    .catch(function(e){ PRO.busy = false; PRO.err = String(e && e.message || e); renderProdigy(); });
+}
+function renderProdigy() {
+  var body = $('prodigy-body'), meta = $('prodigy-meta');
+  if (!body) return;
+  if (PRO.err) { body.innerHTML = '<p class="empty">Can\u2019t reach Prodigy right now. (' + esc(PRO.err) + ')</p>'; if (meta) meta.textContent = ''; return; }
+  if (!PRO.data) { body.innerHTML = '<p class="empty">Loading…</p>'; return; }
+  var d = PRO.data, h = '';
+  var plans = (d.plans || []).filter(function(p){ return p.days == null || p.days <= 90 || (p.required && p.progress < p.required); });
+  var certs = (d.certs || []).filter(function(c){ return c.nonExpiring || c.days == null || c.days <= 90; });
+  h += '<h3 class="pro-head">Courses due soon</h3>';
+  if (!plans.length) h += '<p class="empty">Nothing due in the next 90 days.</p>';
+  else {
+    h += '<ul class="pro-list">';
+    plans.forEach(function(p){
+      var hrs = (p.required != null) ? (' · ' + (p.progress || 0) + ' of ' + p.required + ' hours') : '';
+      var when = p.renewal ? ('Renews ' + esc(String(p.renewal).slice(0, 10)) + ' (' + proWhen(p.days) + ')') : 'No renewal date';
+      h += '<li><span class="' + (p.days != null && p.days <= 30 ? 'pro-flag' : '') + '">' + esc(p.name) + '</span><small>' + when + esc(hrs) + '</small></li>';
+    });
+    h += '</ul>';
+  }
+  h += '<h3 class="pro-head">Certifications and expirations</h3>';
+  if (!certs.length) h += '<p class="empty">Nothing expiring in the next 90 days.</p>';
+  else {
+    h += '<ul class="pro-list">';
+    certs.forEach(function(c){
+      var label = esc(c.name) + (c.level ? ' (' + esc(c.level) + ')' : '');
+      var when = c.nonExpiring ? 'No expiration' : (c.expires ? ('Expires ' + esc(String(c.expires).slice(0, 10)) + ' (' + proWhen(c.days) + ')') : 'No expiration date');
+      h += '<li><span class="' + (c.status === 'expired' || (c.days != null && c.days <= 30) ? 'pro-flag' : '') + '">' + label + '</span><small>' + when + '</small></li>';
+    });
+    h += '</ul>';
+  }
+  if (!d.found) h = '<p class="empty">No Prodigy record was found for your NCEMS email.</p>';
+  body.innerHTML = h;
+  if (meta) meta.textContent = 'Updated ' + new Date(PRO.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
 function loadFleet() {
-  loadFlash(); loadStations();
+  loadFlash(); loadStations(); loadProdigy();
   return idToken().then(function(t){
     return fetch(FLEET_URL + '/fleet/hub', { headers: { 'Authorization': 'Bearer ' + t }, cache: 'no-store' });
   }).then(function(r){ if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.error || ('status ' + r.status)); }); return r.json(); })
@@ -2013,10 +2073,9 @@ function renderFireCrews(cb) {
 }
 var SOON = {
   videos: ['Training videos', 'Training videos will show here in a later build.'],
-  lms: ['Training Status', 'Training records and completion will show here once the new LMS is connected.'],
   fd13: ['Fire District 13', 'Fire District 13 items will show here in a later build.']
 };
-var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar', admin: 'Admin' };
+var VIEW_TITLE = { home: 'Today', schedule: 'Schedule', shifts: 'Open shifts', duties: 'Daily tasks', checks: 'Vehicle checks', weather: 'Weather', map: 'District map', notes: 'Daily Snapshot', apps: 'Apps', training: 'Training calendar', prodigy: 'Training status', admin: 'Admin' };
 var VIEW = 'home', SOON_KEY = '';
 function goView(v, soonKey) {
   VIEW = VIEW_TITLE[v] || v === 'soon' ? v : 'home'; SOON_KEY = soonKey || '';
